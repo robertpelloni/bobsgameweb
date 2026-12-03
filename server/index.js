@@ -138,7 +138,7 @@ async function searchMemories(query, limit = 5) {
 		});
 		scored.sort((a, b) => b._score - a._score);
 		return scored.filter((r) => r._score > 0).slice(0, limit);
-	} catch {
+	} catch (e) {
 		console.warn("[Memory] Search error:", e?.message || e);
 		return [];
 	}
@@ -163,7 +163,7 @@ async function storeMemory(text, metadata = {}) {
 			},
 		]);
 		return true;
-	} catch {
+	} catch (e) {
 		console.warn("[Memory] Store error:", e?.message || e);
 		return false;
 	}
@@ -207,7 +207,7 @@ function loadLeaderboards() {
 			const data = fs.readFileSync(LEADERBOARD_FILE, "utf-8");
 			return JSON.parse(data);
 		}
-	} catch {
+	} catch (e) {
 		console.error("Failed to load leaderboards:", e);
 	}
 	return { marathon: [], sprint: [], ultra: [] };
@@ -219,7 +219,7 @@ function loadLeaderboards() {
 function saveLeaderboards(leaderboards) {
 	try {
 		fs.writeFileSync(LEADERBOARD_FILE, JSON.stringify(leaderboards, null, 2));
-	} catch {
+	} catch (e) {
 		console.error("Failed to save leaderboards:", e);
 	}
 }
@@ -237,7 +237,7 @@ function loadProfiles() {
 		if (fs.existsSync(PROFILES_FILE)) {
 			return JSON.parse(fs.readFileSync(PROFILES_FILE, "utf-8"));
 		}
-	} catch {
+	} catch (e) {
 		console.error("Failed to load profiles:", e);
 	}
 	return {};
@@ -246,7 +246,7 @@ function loadProfiles() {
 function saveProfiles(profiles) {
 	try {
 		fs.writeFileSync(PROFILES_FILE, JSON.stringify(profiles, null, 2));
-	} catch {
+	} catch (e) {
 		console.error("Failed to save profiles:", e);
 	}
 }
@@ -434,7 +434,7 @@ const httpServer = createServer((req, res) => {
 							}),
 						);
 						return;
-					} catch {
+					} catch (e) {
 						console.error(`[AI] OpenAI ${kind} error:`, e?.message || e);
 					}
 				}
@@ -496,7 +496,7 @@ const httpServer = createServer((req, res) => {
 							}),
 						);
 						return;
-					} catch {
+					} catch (e) {
 						console.error("[AI] OpenAI dialogue error:", e?.message || e);
 					}
 				}
@@ -559,7 +559,7 @@ const httpServer = createServer((req, res) => {
 							}),
 						);
 						return;
-					} catch {
+					} catch (e) {
 						console.error("[AI] OpenAI chat error:", e?.message || e);
 					}
 				}
@@ -1322,7 +1322,7 @@ io.on("connection", (socket) => {
 			fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
 			console.log("RPG Database saved to disk.");
 			socket.emit("rpgDatabaseSaved", { success: true });
-		} catch {
+		} catch (e) {
 			console.error("Failed to save RPG database:", e);
 			socket.emit("rpgDatabaseSaved", { success: false, error: e.message });
 		}
@@ -1339,7 +1339,7 @@ io.on("connection", (socket) => {
 					error: "Database not found",
 				});
 			}
-		} catch {
+		} catch (e) {
 			console.error("Failed to load RPG database:", e);
 			socket.emit("rpgDatabaseLoaded", { success: false, error: e.message });
 		}
@@ -1387,7 +1387,7 @@ io.on("connection", (socket) => {
 				profileId,
 				name: safeName,
 			});
-		} catch {
+		} catch (e) {
 			console.error("Failed to save achievement data:", e);
 			socket.emit("achievementDataSaved", { success: false, error: e.message });
 		}
@@ -1429,7 +1429,7 @@ io.on("connection", (socket) => {
 				success: false,
 				error: "Achievement data not found",
 			});
-		} catch {
+		} catch (e) {
 			console.error("Failed to load achievement data:", e);
 			socket.emit("achievementDataLoaded", {
 				success: false,
@@ -1477,7 +1477,7 @@ io.on("connection", (socket) => {
 				profileId,
 				name: safeName,
 			});
-		} catch {
+		} catch (e) {
 			console.error("Failed to save character:", e);
 			socket.emit("characterSaved", { success: false, error: e.message });
 		}
@@ -1516,7 +1516,7 @@ io.on("connection", (socket) => {
 				success: false,
 				error: "Character not found",
 			});
-		} catch {
+		} catch (e) {
 			console.error("Failed to load character:", e);
 			socket.emit("characterLoaded", { success: false, error: e.message });
 		}
@@ -1551,7 +1551,7 @@ io.on("connection", (socket) => {
 				JSON.stringify({ identity: { profileId, name: safeName }, state }),
 			);
 			console.log(`Emulator state for ${safeName} saved under ${storageKey}.`);
-		} catch {
+		} catch (e) {
 			console.error("Failed to save emulator state:", e);
 		}
 	});
@@ -1589,7 +1589,7 @@ io.on("connection", (socket) => {
 				success: false,
 				error: "State not found",
 			});
-		} catch {
+		} catch (e) {
 			console.error("Failed to load emulator state:", e);
 			socket.emit("emulatorStateLoaded", { success: false, error: e.message });
 		}
@@ -1605,7 +1605,7 @@ io.on("connection", (socket) => {
 			fs.writeFileSync(getMapPath(mapId), JSON.stringify(mapData));
 			console.log(`Map ${mapId} saved to disk.`);
 			socket.emit("mapSaved", { success: true, mapId });
-		} catch {
+		} catch (e) {
 			console.error("Failed to save map:", e);
 			socket.emit("mapSaved", { success: false, error: e.message });
 		}
@@ -1620,7 +1620,7 @@ io.on("connection", (socket) => {
 			} else {
 				socket.emit("mapLoaded", { success: false, error: "Map not found" });
 			}
-		} catch {
+		} catch (e) {
 			console.error("Failed to load map:", e);
 			socket.emit("mapLoaded", { success: false, error: e.message });
 		}
@@ -1652,7 +1652,7 @@ io.on("connection", (socket) => {
 			} else {
 				socket.emit("assetList", { type, files: [] });
 			}
-		} catch {
+		} catch (e) {
 			console.error(`Failed to list assets for ${type}:`, e);
 			socket.emit("assetList", { type, files: [] });
 		}
