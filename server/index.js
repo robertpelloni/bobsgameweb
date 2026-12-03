@@ -343,7 +343,7 @@ const httpServer = createServer((req, res) => {
 	}
 
 	// ---- Memory API (LanceDB vector memory) ----
-	if (req.method === "GET" && url === "/api/memory") {
+	if (req.method === "GET" && url.split("?")[0] === "/api/memory") {
 		const u = new URL(req.url, `http://${req.headers.host}`);
 		const q = u.searchParams.get("q") || "";
 		const limit = parseInt(u.searchParams.get("limit") || "5", 10);
@@ -1809,7 +1809,7 @@ io.on("connection", (socket) => {
 	});
 
 	socket.on("tournamentMatchEnd", (data) => {
-		const { tournamentId, winnerId, loserId } = data;
+		const { tournamentId: _tournamentId, winnerId, loserId } = data;
 		const winner = players.get(winnerId);
 		const loser = players.get(loserId);
 
