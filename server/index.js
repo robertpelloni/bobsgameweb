@@ -61,6 +61,82 @@ let openai = null;
 	}
 })();
 
+// ——— LanceDB Vector Memory (persistent NPC memory) ———
+// Provides semantic memory search/store for NPC dialogue and chat endpoints.
+// Uses the existing `memories` table at `/opt/bobsgameweb/data/lancedb/`.
+let lancedb = null;
+let memoriesTable = null;
+(async () => {
+	try {
+		const mod = await import("@lancedb/lancedb");
+		lancedb = mod.default || mod;
+		const db = await lancedb.connect(path.resolve(__dirname, "..", "data", "lancedb"));
+		const tables = await db.tableNames();
+		if (tables.includes("memories")) {
+			memoriesTable = await db.openTable("memories");
+			const count = await memoriesTable.countRows();
+			console.log(`[Memory] LanceDB connected: ${count} memories in 'memories' table.`);
+		} else {
+			console.log("[Memory] LanceDB connected but no 'memories' table found.");
+		}
+	} catch (err) {
+		console.warn("[Memory] LanceDB unavailable:", err?.message || err);
+	}
+})();
+
+/**
+ * Search lancedb memories by keyword relevance (no embedding model needed).
+ * Returns top-K memories ranked by keyword overlap + heat_score + recency.
+ */
+async function searchMemories(query, limit = 5) {
+	if (!memoriesTable) return [];
+	try {
+		const q = String(query || "").toLowerCase().trim();
+		if (!q) return [];
+		const words = q.split(/\s+/).filter((w) => w.length > 2).slice(0, 10);
+		if (words.length === 0) return [];
+		const rows = await memoriesTable.query().limit(200).toArray();
+		const scored = rows.map((r) => {
+			const text = String(r.text || "").toLowerCase();
+			let overlap = 0;
+			for (const w of words) {
+				if (text.includes(w)) overlap++;
+			}
+			return { ...r, _score: overlap * 10 + (r.heat_score || 0) + (r.last_accessed_at || 0) / 1e12 };
+		});
+		scored.sort((a, b) => b._score - a._score);
+		return scored.filter((r) => r._score > 0).slice(0, limit);
+	} catch {
+		console.warn("[Memory] Search error:", e?.message || e);
+		return [];
+	}
+}
+
+/**
+ * Store a new memory in lancedb with a zero-vector placeholder.
+ * (Full semantic search requires an embedding model; keyword search works now.)
+ */
+async function storeMemory(text, metadata = {}) {
+	if (!memoriesTable) return false;
+	try {
+		const now = Date.now();
+		await memoriesTable.add([
+			{
+				vector: new Array(384).fill(0),
+				text: String(text || "").slice(0, 1000),
+				heat_score: 1.0,
+				last_accessed_at: now,
+				timestamp: now,
+				metadata: JSON.stringify(metadata),
+			},
+		]);
+		return true;
+	} catch {
+		console.warn("[Memory] Store error:", e?.message || e);
+		return false;
+	}
+}
+
 function readJsonBody(req) {
 	return new Promise((resolve, reject) => {
 		let body = "";
@@ -74,7 +150,7 @@ function readJsonBody(req) {
 		req.on("end", () => {
 			try {
 				resolve(body ? JSON.parse(body) : {});
-			} catch (e) {
+			} catch {
 				reject(e);
 			}
 		});
@@ -99,7 +175,7 @@ function loadLeaderboards() {
 			const data = fs.readFileSync(LEADERBOARD_FILE, "utf-8");
 			return JSON.parse(data);
 		}
-	} catch (e) {
+	} catch {
 		console.error("Failed to load leaderboards:", e);
 	}
 	return { marathon: [], sprint: [], ultra: [] };
@@ -111,7 +187,7 @@ function loadLeaderboards() {
 function saveLeaderboards(leaderboards) {
 	try {
 		fs.writeFileSync(LEADERBOARD_FILE, JSON.stringify(leaderboards, null, 2));
-	} catch (e) {
+	} catch {
 		console.error("Failed to save leaderboards:", e);
 	}
 }
@@ -129,7 +205,7 @@ function loadProfiles() {
 		if (fs.existsSync(PROFILES_FILE)) {
 			return JSON.parse(fs.readFileSync(PROFILES_FILE, "utf-8"));
 		}
-	} catch (e) {
+	} catch {
 		console.error("Failed to load profiles:", e);
 	}
 	return {};
@@ -138,7 +214,7 @@ function loadProfiles() {
 function saveProfiles(profiles) {
 	try {
 		fs.writeFileSync(PROFILES_FILE, JSON.stringify(profiles, null, 2));
-	} catch (e) {
+	} catch {
 		console.error("Failed to save profiles:", e);
 	}
 }
@@ -254,6 +330,7 @@ const httpServer = createServer((req, res) => {
 			service: "bobsgameweb-socket-server",
 			version: SERVER_VERSION,
 			openaiConfigured: openai !== null,
+			memoryEnabled: memoriesTable !== null,
 			port: PORT,
 			uptime: Math.floor(process.uptime()),
 			connections: typeof io !== "undefined" ? io.engine.clientsCount : 0,
@@ -262,6 +339,36 @@ const httpServer = createServer((req, res) => {
 		};
 		res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
 		res.end(JSON.stringify(payload));
+		return;
+	}
+
+	// ---- Memory API (LanceDB vector memory) ----
+	if (req.method === "GET" && url === "/api/memory") {
+		const u = new URL(req.url, `http://${req.headers.host}`);
+		const q = u.searchParams.get("q") || "";
+		const limit = parseInt(u.searchParams.get("limit") || "5", 10);
+		searchMemories(q, limit).then((results) => {
+			res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+			res.end(JSON.stringify({ ok: true, query: q, count: results.length, results }));
+		}).catch(() => {
+			res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+			res.end(JSON.stringify({ ok: false, error: "Memory search failed" }));
+		});
+		return;
+	}
+	if (req.method === "POST" && url === "/api/memory") {
+		readJsonBody(req)
+			.then(async (body) => {
+				const text = String(body.text || "").slice(0, 1000);
+				const metadata = body.metadata || {};
+				const ok = await storeMemory(text, metadata);
+				res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+				res.end(JSON.stringify({ ok, stored: ok }));
+			})
+			.catch(() => {
+				res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+				res.end(JSON.stringify({ ok: false, error: "Invalid JSON" }));
+			});
 		return;
 	}
 
@@ -295,7 +402,7 @@ const httpServer = createServer((req, res) => {
 							}),
 						);
 						return;
-					} catch (e) {
+					} catch {
 						console.error(`[AI] OpenAI ${kind} error:`, e?.message || e);
 					}
 				}
@@ -325,6 +432,11 @@ const httpServer = createServer((req, res) => {
 			.then(async (body) => {
 				const prompt = String(body.prompt || "").slice(0, 500);
 				const characterName = String(body.characterName || "Villager").slice(0, 64);
+				// Retrieve relevant NPC memories for contextual dialogue
+				const memories = await searchMemories(`${characterName} ${prompt}`, 3);
+				const memoryContext = memories.length > 0
+					? `\nRelevant memories: ${memories.map((m) => m.text).join(" | ")}`
+					: "";
 				if (openai) {
 					try {
 						const response = await openai.chat.completions.create({
@@ -332,7 +444,7 @@ const httpServer = createServer((req, res) => {
 							messages: [
 								{
 									role: "system",
-									content: `You are an NPC named ${characterName} in 'bob's game'. Return JSON {"lines": ["..."]} with 3-5 short lines of dialogue.`,
+									content: `You are an NPC named ${characterName} in 'bob's game'. Return JSON {"lines": ["..."]} with 3-5 short lines of dialogue.${memoryContext}`,
 								},
 								{ role: "user", content: prompt },
 							],
@@ -340,6 +452,8 @@ const httpServer = createServer((req, res) => {
 						});
 						const content = JSON.parse(response.choices[0].message.content || "{}");
 						const lines = content.lines || content.dialogue || Object.values(content)[0];
+						// Store interaction as a memory for future context
+						await storeMemory(`${characterName}: ${Array.isArray(lines) ? lines.join(" ") : String(lines)}`, { characterName, prompt });
 						res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
 						res.end(
 							JSON.stringify({
@@ -350,7 +464,7 @@ const httpServer = createServer((req, res) => {
 							}),
 						);
 						return;
-					} catch (e) {
+					} catch {
 						console.error("[AI] OpenAI dialogue error:", e?.message || e);
 					}
 				}
@@ -382,10 +496,15 @@ const httpServer = createServer((req, res) => {
 				const characterName = String(body.characterName || "NPC").slice(0, 64);
 				const persona = String(body.persona || "A character in the game 'bob's game'.").slice(0, 300);
 				const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+				// Retrieve relevant NPC memories for contextual chat
+				const memories = await searchMemories(`${characterName} ${prompt}`, 3);
+				const memoryContext = memories.length > 0
+					? `\nRelevant memories: ${memories.map((m) => m.text).join(" | ")}`
+					: "";
 				if (openai) {
 					try {
 						const messages = [
-							{ role: "system", content: `You are ${characterName}. ${persona} Keep responses brief (1-2 sentences).` },
+							{ role: "system", content: `You are ${characterName}. ${persona} Keep responses brief (1-2 sentences).${memoryContext}` },
 							...history.map((h) => ({
 								role: h?.role === "assistant" ? "assistant" : "user",
 								content: String(h?.content || "").slice(0, 300),
@@ -397,6 +516,8 @@ const httpServer = createServer((req, res) => {
 							messages,
 							max_tokens: 120,
 						});
+						// Store interaction as a memory for future context
+						await storeMemory(`${characterName}: ${response.choices[0].message.content}`, { characterName, prompt });
 						res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
 						res.end(
 							JSON.stringify({
@@ -406,7 +527,7 @@ const httpServer = createServer((req, res) => {
 							}),
 						);
 						return;
-					} catch (e) {
+					} catch {
 						console.error("[AI] OpenAI chat error:", e?.message || e);
 					}
 				}
@@ -441,7 +562,7 @@ const httpServer = createServer((req, res) => {
 				const data = fs.readFileSync(mapPath, "utf-8");
 				res.writeHead(200, { "Content-Type": "application/json" });
 				res.end(data);
-			} catch (err) {
+			} catch {
 				res.writeHead(500, { "Content-Type": "application/json" });
 				res.end(JSON.stringify({ ok: false, error: "Failed to read map" }));
 			}
@@ -471,7 +592,7 @@ const httpServer = createServer((req, res) => {
 					console.log(`Map saved: ${mapId} (${parsed.name})`);
 					res.writeHead(200, { "Content-Type": "application/json" });
 					res.end(JSON.stringify({ ok: true, mapId: mapId }));
-				} catch (err) {
+				} catch {
 					res.writeHead(400, { "Content-Type": "application/json" });
 					res.end(JSON.stringify({ ok: false, error: "Invalid JSON" }));
 				}
@@ -497,7 +618,7 @@ const httpServer = createServer((req, res) => {
 				});
 				res.writeHead(200, { "Content-Type": "application/json" });
 				res.end(JSON.stringify(manifest));
-			} catch (err) {
+			} catch {
 				res.writeHead(200, { "Content-Type": "application/json" });
 				res.end(JSON.stringify([]));
 			}
@@ -546,7 +667,7 @@ const httpServer = createServer((req, res) => {
 					console.log(`Profile saved: ${name} (${profilePath})`);
 					res.writeHead(200, { "Content-Type": "application/json" });
 					res.end(JSON.stringify({ ok: true, profile: profiles[profilePath] }));
-				} catch (err) {
+				} catch {
 					res.writeHead(400, { "Content-Type": "application/json" });
 					res.end(JSON.stringify({ ok: false, error: "Invalid JSON" }));
 				}
@@ -616,7 +737,7 @@ const httpServer = createServer((req, res) => {
 				try {
 					return fs.readdirSync(MAPS_DIR).filter((f) => f.endsWith(".json"))
 						.length;
-				} catch (e) {
+				} catch {
 					return 0;
 				}
 			})(),
@@ -1169,7 +1290,7 @@ io.on("connection", (socket) => {
 			fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
 			console.log("RPG Database saved to disk.");
 			socket.emit("rpgDatabaseSaved", { success: true });
-		} catch (e) {
+		} catch {
 			console.error("Failed to save RPG database:", e);
 			socket.emit("rpgDatabaseSaved", { success: false, error: e.message });
 		}
@@ -1186,7 +1307,7 @@ io.on("connection", (socket) => {
 					error: "Database not found",
 				});
 			}
-		} catch (e) {
+		} catch {
 			console.error("Failed to load RPG database:", e);
 			socket.emit("rpgDatabaseLoaded", { success: false, error: e.message });
 		}
@@ -1234,7 +1355,7 @@ io.on("connection", (socket) => {
 				profileId,
 				name: safeName,
 			});
-		} catch (e) {
+		} catch {
 			console.error("Failed to save achievement data:", e);
 			socket.emit("achievementDataSaved", { success: false, error: e.message });
 		}
@@ -1276,7 +1397,7 @@ io.on("connection", (socket) => {
 				success: false,
 				error: "Achievement data not found",
 			});
-		} catch (e) {
+		} catch {
 			console.error("Failed to load achievement data:", e);
 			socket.emit("achievementDataLoaded", {
 				success: false,
@@ -1324,7 +1445,7 @@ io.on("connection", (socket) => {
 				profileId,
 				name: safeName,
 			});
-		} catch (e) {
+		} catch {
 			console.error("Failed to save character:", e);
 			socket.emit("characterSaved", { success: false, error: e.message });
 		}
@@ -1363,7 +1484,7 @@ io.on("connection", (socket) => {
 				success: false,
 				error: "Character not found",
 			});
-		} catch (e) {
+		} catch {
 			console.error("Failed to load character:", e);
 			socket.emit("characterLoaded", { success: false, error: e.message });
 		}
@@ -1398,7 +1519,7 @@ io.on("connection", (socket) => {
 				JSON.stringify({ identity: { profileId, name: safeName }, state }),
 			);
 			console.log(`Emulator state for ${safeName} saved under ${storageKey}.`);
-		} catch (e) {
+		} catch {
 			console.error("Failed to save emulator state:", e);
 		}
 	});
@@ -1436,7 +1557,7 @@ io.on("connection", (socket) => {
 				success: false,
 				error: "State not found",
 			});
-		} catch (e) {
+		} catch {
 			console.error("Failed to load emulator state:", e);
 			socket.emit("emulatorStateLoaded", { success: false, error: e.message });
 		}
@@ -1452,7 +1573,7 @@ io.on("connection", (socket) => {
 			fs.writeFileSync(getMapPath(mapId), JSON.stringify(mapData));
 			console.log(`Map ${mapId} saved to disk.`);
 			socket.emit("mapSaved", { success: true, mapId });
-		} catch (e) {
+		} catch {
 			console.error("Failed to save map:", e);
 			socket.emit("mapSaved", { success: false, error: e.message });
 		}
@@ -1467,7 +1588,7 @@ io.on("connection", (socket) => {
 			} else {
 				socket.emit("mapLoaded", { success: false, error: "Map not found" });
 			}
-		} catch (e) {
+		} catch {
 			console.error("Failed to load map:", e);
 			socket.emit("mapLoaded", { success: false, error: e.message });
 		}
@@ -1478,7 +1599,7 @@ io.on("connection", (socket) => {
 			const files = fs.readdirSync(MAPS_DIR);
 			const maps = files.map((f) => f.replace("map_", "").replace(".json", ""));
 			socket.emit("mapList", maps);
-		} catch (e) {
+		} catch {
 			socket.emit("mapList", []);
 		}
 	});
@@ -1499,7 +1620,7 @@ io.on("connection", (socket) => {
 			} else {
 				socket.emit("assetList", { type, files: [] });
 			}
-		} catch (e) {
+		} catch {
 			console.error(`Failed to list assets for ${type}:`, e);
 			socket.emit("assetList", { type, files: [] });
 		}

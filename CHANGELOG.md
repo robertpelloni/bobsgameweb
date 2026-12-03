@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.40 — 2026-11-15 — LanceDB Vector Memory Wired into NPC Dialogue & Chat
+
+### Added
+
+- **LanceDB Persistent NPC Memory (`server/index.js`):** Connected `@lancedb/lancedb` to the existing `memories` table (7,785 rows) at `data/lancedb/`. NPC `/api/generate/dialogue` and `/api/chat` endpoints now retrieve relevant memories via keyword search and inject them into the system prompt for contextual responses. Generated interactions are stored back as new memories. New `GET /api/memory?q=...` (search) and `POST /api/memory` (store) REST endpoints. `/healthz` now reports `memoryEnabled` status.
+
 ## v3.0.39 — 2026-11-15 — Map Entity Collision Flags Wired into Hit Detection
 
 ### Added
