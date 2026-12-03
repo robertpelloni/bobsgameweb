@@ -143,11 +143,20 @@ export class MainMenuScene extends Scene {
 	private selectedIndex = 0;
 	private selectedCategoryIndex = 0; // Puzzle GameMode index
 
+	// Live type-ahead filter bar state
+	private filterQuery = "";
+	private filterInputActive = false;
+	private filterBarContainer: Container | null = null;
+	private filterBarLabel: Text | null = null;
+	private filterResultCount: Text | null = null;
+	private filteredCards: CardEntry[] = [];
+
 	// Live Hetzner cloud state (`https://ws.bobsgame.com`)
 	private cloudOnline = false;
 	private cloudDetail = "Checking Hetzner Cloud...";
 	private statusPollTimer: number | null = null;
 	private wheelHandler: ((e: WheelEvent) => void) | null = null;
+	private filterKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
 	private tooltip!: Tooltip;
 	private titleBounce = 0;
@@ -308,6 +317,57 @@ export class MainMenuScene extends Scene {
 			passive: false,
 		});
 
+		// Filter text-input handler: captures printable keys when filter is active,
+		// and `/` globally to activate the filter bar.
+		this.filterKeyHandler = (e: KeyboardEvent) => {
+			if (this._paused) return;
+
+			if (this.filterInputActive) {
+				// When filter is active, capture all keystrokes for the search query
+				if (e.key === "Escape") {
+					e.preventDefault();
+					this.filterQuery = "";
+					this.filterInputActive = false;
+					this.applyFilter();
+					this.playMoveSound();
+					return;
+				}
+				if (e.key === "Enter") {
+					e.preventDefault();
+					this.filterInputActive = false;
+					this.buildFilterBar(this.width, this.width < 960);
+					this.playMoveSound();
+					return;
+				}
+				if (e.key === "Backspace") {
+					e.preventDefault();
+					this.filterQuery = this.filterQuery.slice(0, -1);
+					this.applyFilter();
+					return;
+				}
+				// Printable character (single char, no ctrl/meta)
+				if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+					e.preventDefault();
+					this.filterQuery += e.key;
+					this.applyFilter();
+					return;
+				}
+				// Block all other keys from reaching game input while typing
+				e.preventDefault();
+				e.stopPropagation();
+				return;
+			}
+
+			// Not active: `/` activates the filter
+			if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+				e.preventDefault();
+				this.filterInputActive = true;
+				this.buildFilterBar(this.width, this.width < 960);
+				this.playMoveSound();
+			}
+		};
+		window.addEventListener("keydown", this.filterKeyHandler);
+
 		this.statusPollTimer = window.setInterval(() => {
 			if (!this._paused) {
 				void this.refreshServerStatuses();
@@ -319,6 +379,10 @@ export class MainMenuScene extends Scene {
 		if (this.wheelHandler) {
 			this.app.canvas.removeEventListener("wheel", this.wheelHandler);
 			this.wheelHandler = null;
+		}
+		if (this.filterKeyHandler) {
+			window.removeEventListener("keydown", this.filterKeyHandler);
+			this.filterKeyHandler = null;
 		}
 		if (this.statusPollTimer !== null) {
 			window.clearInterval(this.statusPollTimer);
@@ -868,6 +932,9 @@ export class MainMenuScene extends Scene {
 			ax += pw + 8;
 		});
 
+		// ---- 1b. LIVE TYPE-AHEAD FILTER BAR ----
+		this.buildFilterBar(w, compactHeader);
+
 		// ---- 2. VIEWPORT MASK ----
 		this.viewportMask.clear();
 		this.viewportMask.rect(0, this.viewportY, w, this.viewportHeight);
@@ -971,7 +1038,7 @@ export class MainMenuScene extends Scene {
 		this.footerContainer.addChild(footerBg);
 
 		const controlsHint = new Text({
-			text: "🖱️ Wheel / Drag Bar: Scroll   |   ↑↓←→: Select Card   |   Enter: Launch   |   1–5 / Q·E: Jump Section   |   V: FFT Mode",
+			text: "🖱️ Wheel / Drag Bar: Scroll   |   ↑↓←→: Select Card   |   Enter: Launch   |   /: Filter Cards   |   1–5 / Q·E: Jump Section   |   V: FFT Mode",
 			style: new TextStyle({
 				fill: "#7c97b8",
 				fontSize: 11,
@@ -1000,6 +1067,191 @@ export class MainMenuScene extends Scene {
 		this.updateSelectionVisuals();
 		this.updateServerPillsVisuals();
 		this.updateActiveAnchorVisuals();
+	}
+
+	// ============================================================
+	// Live Type-Ahead Filter Bar
+	// ============================================================
+
+	/**
+	 * Builds a live search/filter bar in the pinned header that instantly
+	 * narrows the 37 dashboard cards by keyword. Press `/` to focus,
+	 * `Escape` to clear/dismiss, and type to filter in real time.
+	 */
+	private buildFilterBar(w: number, _compact: boolean): void {
+		// Remove previous filter bar if rebuilding
+		if (this.filterBarContainer) {
+			this.headerContainer.removeChild(this.filterBarContainer);
+			this.filterBarContainer.destroy({ children: true });
+		}
+
+		const barY = this.viewportY - 34; // sit just above viewport edge
+		const barH = 28;
+		const barW = Math.min(w - 40, 460);
+		const barX = 20;
+
+		const container = new Container();
+		container.position.set(barX, barY);
+		this.headerContainer.addChild(container);
+		this.filterBarContainer = container;
+
+		// Background pill
+		const bg = new Graphics();
+		bg.roundRect(0, 0, barW, barH, 6);
+		bg.fill({ color: this.filterInputActive ? 0x0d1f3c : 0x0a1526, alpha: 0.95 });
+		bg.stroke({
+			color: this.filterInputActive ? 0x3b82f6 : 0x1e3050,
+			width: this.filterInputActive ? 1.5 : 1,
+		});
+		container.addChild(bg);
+
+		// Search icon
+		const icon = new Text({
+			text: "🔍",
+			style: new TextStyle({ fontSize: 13 }),
+		});
+		icon.position.set(8, barH / 2 - 8);
+		container.addChild(icon);
+
+		// Placeholder or typed query
+		const displayText =
+			this.filterQuery.length > 0
+				? this.filterQuery
+				: this.filterInputActive
+					? ""
+					: "Press / to filter cards…";
+		const label = new Text({
+			text: displayText,
+			style: new TextStyle({
+				fill: this.filterQuery.length > 0 ? "#eaf2ff" : "#4a6a8e",
+				fontSize: 12,
+				fontFamily: "monospace",
+			}),
+		});
+		label.position.set(30, barH / 2 - 7);
+		container.addChild(label);
+		this.filterBarLabel = label;
+
+		// Blinking cursor when active
+		if (this.filterInputActive) {
+			const cursor = new Graphics();
+			const cursorX = 30 + label.width + 2;
+			cursor.rect(cursorX, barH / 2 - 8, 2, 16);
+			cursor.fill({ color: 0x3b82f6 });
+			container.addChild(cursor);
+		}
+
+		// Result count badge
+		const matchCount = this.filterQuery.length > 0 ? this.filteredCards.length : this.cards.length;
+		const countText = new Text({
+			text: this.filterQuery.length > 0 ? `${matchCount} match${matchCount !== 1 ? "es" : ""}` : `${this.cards.length} cards`,
+			style: new TextStyle({
+				fill: "#5a7a9e",
+				fontSize: 10,
+				fontFamily: "monospace",
+			}),
+		});
+		countText.anchor.set(1, 0.5);
+		countText.position.set(barW - 10, barH / 2);
+		container.addChild(countText);
+		this.filterResultCount = countText;
+
+		// Click handler: activate filter input
+		container.eventMode = "static";
+		container.cursor = "text";
+		container.on("pointerdown", () => {
+			this.filterInputActive = true;
+			this.buildFilterBar(w, _compact);
+		});
+	}
+
+	/**
+	 * Applies the current `filterQuery` to all cards, hiding non-matching
+	 * entries and relaying out the visible cards in a compact grid.
+	 */
+	private applyFilter(): void {
+		const q = this.filterQuery.toLowerCase().trim();
+
+		if (q.length === 0) {
+			// No filter: show all cards at their original positions
+			for (const card of this.cards) {
+				card.container.visible = true;
+			}
+			this.filteredCards = [...this.cards];
+			return;
+		}
+
+		this.filteredCards = [];
+		for (const card of this.cards) {
+			const item = card.item;
+			const searchable = `${item.label} ${item.description} ${item.tooltip}`.toLowerCase();
+			const match = searchable.includes(q);
+			card.container.visible = match;
+			if (match) this.filteredCards.push(card);
+		}
+
+		// Relay out visible cards in a compact grid (preserving section grouping)
+		const padX = 22;
+		const scrollbarGutter = 18;
+		const w = this.width;
+		const usableW = w - padX * 2 - scrollbarGutter;
+		const gapX = 12;
+		const gapY = 10;
+		const cardW = Math.floor((usableW - gapX * (this.gridCols - 1)) / this.gridCols);
+		const cardH = 54;
+
+		let row = 0;
+		let col = 0;
+		const sectionSeen = new Set<string>();
+		let cursorY = 14;
+		const sectionOrder = this.sections.map((s) => s.key);
+
+		for (const sec of sectionOrder) {
+			const secCards = this.filteredCards.filter((c) => c.item.section === sec);
+			if (secCards.length === 0) continue;
+
+			// Section gap
+			if (sectionSeen.size > 0) cursorY += 10;
+			sectionSeen.add(sec);
+
+			row = 0;
+			col = 0;
+			for (const card of secCards) {
+				card.x = padX + col * (cardW + gapX);
+				card.y = cursorY + row * (cardH + gapY);
+				card.container.position.set(card.x, card.y);
+				col++;
+				if (col >= this.gridCols) {
+					col = 0;
+					row++;
+				}
+			}
+			cursorY += (Math.ceil(secCards.length / this.gridCols)) * (cardH + gapY) + 38;
+		}
+
+		// Clamp selection to visible cards
+		if (this.filteredCards.length === 0) {
+			this.selectedIndex = 0;
+		} else {
+			this.selectedIndex = Math.min(this.selectedIndex, this.filteredCards.length - 1);
+		}
+
+		// Update filter bar display in-place (avoids full rebuild)
+		if (this.filterBarLabel) {
+			this.filterBarLabel.text =
+				this.filterQuery.length > 0
+					? this.filterQuery
+					: this.filterInputActive
+						? ""
+						: "Press / to filter cards…";
+		}
+		if (this.filterResultCount) {
+			const matchCount = this.filterQuery.length > 0 ? this.filteredCards.length : this.cards.length;
+			this.filterResultCount.text =
+				this.filterQuery.length > 0
+					? `${matchCount} match${matchCount !== 1 ? "es" : ""}`
+					: `${this.cards.length} cards`;
+		}
 	}
 
 	private createDashboardCard(
@@ -1144,12 +1396,12 @@ export class MainMenuScene extends Scene {
 		container.addChild(label);
 
 		let isActive = false;
-		let isHovered = false;
+		let _isHovered = false;
 		let currentAccent = accentColor;
 
 		const redraw = (active: boolean, hovered: boolean, accentOverride?: number) => {
 			isActive = active;
-			isHovered = hovered;
+			_isHovered = hovered;
 			if (accentOverride !== undefined) currentAccent = accentOverride;
 			bg.clear();
 			bg.roundRect(0, 0, w, h, h / 2);
@@ -1605,7 +1857,13 @@ export class MainMenuScene extends Scene {
 			return;
 		}
 		const data = localStorage.getItem(lastKey)!;
-		const b64 = BobNet.toBase64GZippedGSON(JSON.parse(data));
+		let b64: string;
+		try {
+			b64 = BobNet.toBase64GZippedGSON(JSON.parse(data));
+		} catch {
+			ToastManager.showInfo("Replay data is corrupted and cannot be shared.");
+			return;
+		}
 		const url = `${window.location.origin}${window.location.pathname}#replay=${b64}`;
 		navigator.clipboard
 			.writeText(url)

@@ -1,7 +1,7 @@
 {
   "version": "v3",
-  "timestamp": 1784006647366,
-  "ruleHash": "df673f56bec8cb15",
+  "timestamp": 1796332341317,
+  "ruleHash": "0df34f0e641eec7f",
   "queries": [
     {
       "id": "console-statement",
@@ -216,6 +216,7 @@
       "metavars": [
         "OP"
       ],
+      "defect_class": "correctness",
       "inline_tier": "warning",
       "has_fix": false,
       "filePath": "C:\\Users\\hyper\\.pi\\agent\\npm\\node_modules\\pi-lens\\rules\\tree-sitter-queries\\typescript\\no-equality-in-for-condition.yml"
@@ -230,6 +231,7 @@
       "metavars": [
         "JUMP"
       ],
+      "defect_class": "silent-error",
       "inline_tier": "warning",
       "has_fix": false,
       "filePath": "C:\\Users\\hyper\\.pi\\agent\\npm\\node_modules\\pi-lens\\rules\\tree-sitter-queries\\typescript\\no-jump-in-finally.yml"

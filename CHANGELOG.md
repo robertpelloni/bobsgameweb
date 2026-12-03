@@ -1,8 +1,19 @@
 # CHANGELOG
 
+## v3.0.37 — 2026-11-15 — Live Type-Ahead Dashboard Filter & Replay Share Error Handling
+
+### Added
+
+- **Live Type-Ahead Filter Bar (`MainMenuScene.ts`):** Press `/` to activate a real-time search bar in the pinned dashboard header. Type to instantly filter all 37 dashboard cards by keyword (matching label, description, and tooltip text). Non-matching cards are hidden and matching cards are relayed out in a compact section-grouped grid. Displays live match count (`12 matches`). `Backspace` deletes characters, `Enter` confirms and dismisses the cursor, `Escape` clears and exits filter mode. Clicking the filter bar also activates it. Footer controls hint updated with `/` shortcut.
+
+### Fixed
+
+- **Replay Share Crash Guard (`MainMenuScene.ts`):** Wrapped `JSON.parse(localStorage.getItem(...))` in `try/catch` when generating shareable `#replay=` URLs so corrupted replay data shows a friendly toast instead of throwing an uncaught exception.
+
 ## v3.0.36 — 2026-11-14 — Hetzner Live-Only Architecture (Zero Local Servers) & Unified Live Cloud Deployment
 
 ### Changed
+
 - **Hetzner Live-Only Configuration (`src/shared/Config.ts`, `GenerativeAIManager.ts`, `DemoWorld.ts`, `BobNet.ts`):** Removed all `localhost` / `127.0.0.1` server fallbacks so `SERVER_URL` and `GenerativeAIManager` always connect directly to live Hetzner Cloud (`https://ws.bobsgame.com`) and `https://bobsgame.com`.
 - **Unified Hetzner Backend with Integrated AI Routes (`server/index.js`, `server/VERSION.md`):** Merged Generative AI endpoints (`/api/generate/sprite`, `/api/generate/tileset`, `/api/generate/dialogue`, `/api/chat`) and `openaiConfigured` health reporting directly into `server/index.js` on `https://ws.bobsgame.com`, added dynamic `*.bobsgame.com` `Origin` CORS matching, and archived standalone local `ai_proxy.js` and `local-ops.ps1` into `scripts/archive/`.
 - **Dashboard, Manual & Electron Client Cloud Alignment (`MainMenuScene.ts`, `HelpScene.ts`, `src/main/index.ts`, `src/main/preload.ts`, `start.bat`, `package.json`):** Replaced local server Start/Stop daemon controls on the Consolidated Single-Page Dashboard and Electron System Tray with live Hetzner Cloud (`https://ws.bobsgame.com/healthz`) telemetry, and pointed Electron and `start.bat` directly at live `https://bobsgame.com`.
@@ -11,11 +22,13 @@
 ## v3.0.35 — 2026-11-14 — Consolidated Single-Page Dashboard, Unified Settings, Electron Tray Overhaul & Full Governance
 
 ### Added
+
 - **Consolidated Single-Page Omni-Engine Dashboard (`src/renderer/scenes/MainMenuScene.ts`):** Redesigned the main menu from a 4-tab exclusive switcher into **one singular, consolidated, smoothly scrollable multi-column dashboard** surfacing all 38 gameplay modes, RPG scenes, Creation Studio editors, multiplayer/competitive rankings, and engine tech demos simultaneously. Added visible inline card descriptions, category accent stripes, `ⓘ` hover/focus `Tooltip` badges, mouse-wheel + draggable scrollbar navigation, `1–5` / `Q·E` section quick-jump anchors, inline `[MARATHON] [SPRINT] [ULTRA]` mode pills, and live header telemetry/control pills for **both** `Game WS Server (:6065)` and `AI Proxy (:6066)`.
 - **World HUD Quick-Dashboard Pill (`src/renderer/scenes/WorldScene.ts`):** Added a 1-click `☰ Omni-Dashboard (Esc)` pill button below the status HUD in `WorldScene` and a safe `openConsolidatedDashboard()` transition helper.
 - **Expanded Navigation Keys (`src/renderer/input/InputManager.ts`):** Added `PageUp`, `PageDown`, `Home`, and `End` to `enum Key` for smooth scrollable canvas navigation across `MainMenuScene` and `HelpScene`.
 
 ### Changed
+
 - **Unified Single-Page Settings & Options (`src/renderer/scenes/SettingsScene.ts`, `OptionsScene.ts`):** Consolidated all controls from `OptionsScene` (WebGPU/WebGL2 renderer preference, HQ2X HD Sprites, Mobile Touch HUD override, Haptic Pulse) plus Ghost Piece, Pixel-Perfect scaling, Auto-Login, Audio Mixer, and Player Identity onto **one responsive two-column page** with `Tooltip` descriptions on every control; converted `OptionsScene` into a clean compatibility subclass of `SettingsScene`.
 - **Electron Main/Preload & System Tray Overhaul (`tsconfig.main.json`, `src/main/index.ts`, `src/main/preload.ts`):** Fixed `tsconfig.main.json` (`rootDir: "src/main"`, `"module": "CommonJS"`) and `build:main` (`dist/main/package.json` `{"type":"commonjs"}`) so `dist/main/index.js` and `dist/main/preload.js` execute cleanly under Electron 45; guarded optional `electron-squirrel-startup`; added HTTP `/healthz` JSON service-identity verification (`probeServiceHealth` for `bobsgameweb-socket-server` on `:6065` and `ai-proxy` on `:6066`) so external daemons are recognized without `EADDRINUSE` collisions or false-positive port matches; added `#menu` / `#world` tray navigation and `restartWsServer`/`restartAiServer` IPC bridges; lowered spawned daemon priorities to `BelowNormal`.
 - **AI Proxy Dedicated Port Migration (`server/ai_proxy.js`, `src/renderer/editor/GenerativeAIManager.ts`, `start.bat`, `scripts/local-ops.ps1`):** Moved default `AI_PROXY_PORT` from `8080` to **`6066`** (`0.0.0.0:6066`, paired adjacent to `6065`) to eliminate IPv4 port `8080` collisions with common host Go/Java/Docker services, and added automatic `server/node_modules` dependency verification to `start.bat` and `scripts/local-ops.ps1`.
@@ -23,6 +36,7 @@
 - **Universal Documentation & Master Agent Governance:** Updated `AGENTS.md` as the master instruction file referenced by `CLAUDE.md`, `GEMINI.md`, `GPT.md`, and `copilot-instructions.md`, and comprehensively updated `VISION.md`, `MEMORY.md`, `DEPLOY.md`, `IDEAS.md`, `ROADMAP.md`, `TODO.md`, `STRUCTURAL_MAP.md`, `.memory/main.md`, and `HANDOFF.md`.
 
 ### Fixed
+
 - **Empty Scene-Stack Black Screen on World Exit (`src/renderer/Game.ts`):** Pushed `MainMenuScene` onto `StateManager` beneath `WorldScene` on both `#world` and default `/` startup paths so exiting `WorldScene` transitions cleanly to the Consolidated Dashboard instead of popping to an empty stack, and removed redundant eager `mainMenuScene.create()` prior to `StateManager.push()` (which previously caused `Scene.onEnter()` to construct duplicate child layers).
 - **Vite Dev-Mode `publicDir` Import Crash, Watcher Stall & Electron `file://` Asset Paths (`vite.config.ts`, `src/shared/doors.json`, `WorldScene.ts`, `LegacyMapLoader.ts`, `DemoWorld.ts`):** Mirrored `doors.json` into `src/shared/doors.json` so Vite dev mode no longer rejects `import doorsConfig from ".../data/doors.json"` under `publicDir: "data"`; added `base: "./"`, `optimizeDeps.entries: ["index.html"]`, and `server.watch.ignored` (`data/`, `submodules/`, `dist/`, `cpp_port/`, `logs/`); and converted `DemoWorld.ts` dynamic scene loading to analyzable template imports (`../../scenes/${sceneName}.ts`).
 - **Windows Batch Encoding & Missing `server/node_modules` (`build.bat`, `start.bat`, `setup.bat`, `.gitattributes`):** Normalized all `.bat` files to pure ASCII + CRLF via `.gitattributes` and added automatic `server/node_modules/socket.io` installation checks to `start.bat` and `scripts/local-ops.ps1`.
@@ -30,12 +44,14 @@
 ## v3.0.34 — 2026-11-14 — Repository Synchronization, Single-Source Versioning, REST CORS Fix, BelowNormal Ops & Submodule Governance
 
 ### Added
+
 - **Consolidated Local Operations Orchestrator (`scripts/local-ops.ps1`):** Added a unified PowerShell orchestrator (`status`, `start`, `stop`, `restart`, `logs`, `build`) for `ws` (`6065`), `ai` (`8080`), `web` (`3000`), and `electron` that lowers Windows scheduling priority to `BelowNormal` and records owned PIDs in `logs/pids.json` so `stop` never terminates unrelated host processes.
 - **Root Windows Execution Suite (`build.bat`, `start.bat`, `setup.bat`):** Added root batch scripts supporting full-stack local dev startup (`start.bat`), Electron desktop mode (`--electron`), production preview (`--preview`), backend/AI-proxy standalone launch (`--server`, `--ai-proxy`), `bobui` delegation (`--bobui`), recursive submodule setup (`setup.bat`), and non-destructive full builds (`build.bat`), all lowered to `BelowNormal` CPU scheduling priority. Updated `tools_build.sh` for `submodules/bobui` Go builds and `cpp_port/` Emscripten builds.
 - **Universal REST HTTP CORS & `/api/status` Endpoint (`server/index.js`):** Added `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, `Access-Control-Allow-Headers`, `204` `OPTIONS` preflight handling, and `/api/status` health metadata directly to `httpServer` so browser clients can query `/healthz`, `/api/status`, `/stats`, `/maps/*`, `/players/*`, and `/leaderboards` without CORS failures.
 - **Structural Map (`STRUCTURAL_MAP.md`):** Generated a complete recursive repository & submodule structural map documenting exact remote URLs, tracking branches, commit SHAs, and directory layout across `bobsgameweb`, `submodules/bobui` (`bqt`), `submodules/bobui/submodules/juce` (JUCE `9.0.5`), and `submodules/bobui/submodules/ultimatepp`.
 
 ### Changed
+
 - **Recursive Submodule Synchronization (`submodules/bobui` -> `v1.2.60`):** Fast-forwarded `submodules/bobui` (`https://github.com/robertpelloni/bqt.git`) to `92bb40654b` (`v1.2.60`), retaining nested `submodules/juce` at `origin/master` (`d60b7a78030661574a615b586d9325ba7a7fa7dd`) and `submodules/ultimatepp` at `origin/master` (`1a56dd3a4a02112563eb9e16f62f17bba8a0edd1`).
 - **Single-Source Version Governance (`VERSION.md`):** Wired `vite.config.ts` (`define: { __APP_VERSION__ }`), `src/shared/Config.ts`, `server/index.js`, and `server/ai_proxy.js` to dynamically read `VERSION.md` as the single source of truth rather than duplicating hardcoded version literals across client and backend entrypoints.
 - **Vite Public Directory Build Optimization (`vite.config.ts`):** Added smart `copyPublicDir` detection that skips re-copying the ~2.5 GB `data/` directory (`lancedb/`, `maps/`) when `dist/renderer/maps_v2` is already hydrated on disk (overridable via `VITE_COPY_PUBLIC_DIR=true|false`), eliminating multi-minute build stalls while preserving `emptyOutDir: false`.
@@ -44,46 +60,54 @@
 ## v3.0.25–v3.0.33 (Reconciled Map, Door & Collision Milestones)
 
 ### Added & Fixed
+
 - **Map Layer Pre-Rendering & Coordinate Unification:** Pre-rendered static tile layers to composite textures for frame-rate stability, unified 1X (`8px`) hit-detection coordinate scales across `WorldScene` and `HitDetectionSystem`, and integrated `data/doors.json` arrival/reverse-door overrides in `LegacyMapLoader.ts`.
 - **Hit Layer & Bounds Layer Alignment:** Mapped `hitBounds` to `MapData.MAP_HIT_LAYER` (`!== 0` blocked) and `extra` to `MapData.MAP_CAMERA_BOUNDS_LAYER` (`1` interior walkable override), with `F2` visual debug overlays for both layers.
 
 ## v3.0.13 - System Tray, AI Proxy Integration & Consolidated Dashboard UI
 
 ### Added
+
 - **Electron System Tray (`src/main/index.ts`):** Added native system tray with icon, window visibility toggling, minimize-to-tray handling, dynamic server process lifecycle controls (start/stop/restart AI proxy on port 8080), and graceful exit teardown.
 - **Consolidated Dashboard UI (`MainMenuScene.ts`):** Redesigned the main menu into high-value organized category tabs (Play Games, Creation & Editors, Community & Progress, System & Engine) with contextual Tooltips, keyboard quick-switching (Q/E), and clean navigation.
 - **AI Proxy Server Status & Client Controls (`GenerativeAIManager.ts` & `MainMenuScene.ts`):** Added `/healthz` and `/api/status` endpoints to `server/ai_proxy.js`, wired `checkServerStatus()` in `GenerativeAIManager`, and added an interactive dashboard button under *System & Engine* allowing users to inspect and toggle the AI server via Electron IPC.
 - **Script Archival:** Non-destructively moved legacy deployment scripts to `scripts/archive/`.
 
 ### Fixed
+
 - **TypeScript Compilation:** Stripped merge conflict markers in `WorldScene.ts` and resolved definite assignment checks in `TouchControls.ts` and `LegacyMapLoader.ts`.
 - **Electron Icon Resolution:** Dynamically resolves application icon across dev and packaged layouts.
 
 ## v3.0.12 - Phase 4 Engine Stabilization & Tooling (Hetzner Merge)
 
 ### Added
+
 - **WebGPU Validation Section:** Documented the successful local integration of WebGPU WGSL compute shaders (`WebGPUParticleSystem`) in `WeatherRenderer.ts` within `MEMORY.md`.
 - **Insecure Curl Flags:** Added `-k` (insecure) flags to automated production verification bash scripts (`scripts/verify-production-stack.sh`, etc.) to bypass strict validation blocks caused by an expired SSL certificate on `bobsgame.com`.
 
 ### Notes
+
 - Automated deployment to Hetzner is structurally blocked by sandbox port 22 firewalls.
 - Verified that local `main` engine code is out of sync with the live production deployment.
 
-
 ## v3.0.12 (2026-06-30)
+
 ### Added
+
 - CustomGameEditor tooltips
 - BOM removal from bash scripts for reliable execution
 - WasmPhysicsBridge integration into Physics loop checkBatchCollisions
 
 ### Fixed
+
 - Collision fixes deployed and validated on production
 - Duplicate function definitions in MainMenuScene resolved
 - WeatherSystem instantiation fixed in WorldScene
 
-
 ## v3.0.11 (2026-06-28)
+
 ### Added
+
 - "Blah" dialogue system
 - 8-directional movement support and animations for Yuu
 - HQ2X sprite scaling toggle
@@ -91,11 +115,14 @@
 - FFT visualizer integration to AudioManager and WebGPU
 
 ### Fixed
+
 - Collision parity: Wall checks strictly override floor markers
 - CustomGameEditor PIXIText parameter bugs
+
 ## v3.0.9 — 2026-05-28
 
 ### Added
+
 - **SFX Library Integration**: Mapped legacy SFX IDs (0-87) to available audio assets in `AudioManager`.
 - **8-Directional Yuu Animations**: Implemented 64-frame animation support for Yuu in `DemoWorld`.
 - **Collision Parity**: Integrated `hitBoxFromTop` logic for accurate entity depth-sorting and collisions.
@@ -103,6 +130,7 @@
 ## v3.0.8 — 2026-05-25
 
 ### Changed
+
 - **Map System Refactor:** Centralized `MapData` in `src/shared/MapData.ts` for consistent use between client and server.
 - **Enhanced Map Rendering:** Improved `GameMap` rendering with optimized `zIndex` layering and `blendMode` support for shadows (`multiply`) and lights (`add`).
 - **Robust Collision Detection:** Updated `WorldScene` collision logic with new `WALL_IDS` and `FLOOR_IDS` registries in `MapData` for more accurate tile-based movement.
@@ -112,12 +140,14 @@
 ## v3.0.7 — 2026-05-22
 
 ### Changed
+
 - Synchronized version 3.0.7 across metadata files.
 - Merged feature branches for dialogue audio ('blah' system) and 8-way movement.
 
 ## v3.0.6 — 2026-05-01
 
 ### Added
+
 - **NPC Sprite Registry Recovery:** Extracted and categorized 800+ sprite IDs including Adults, Kids, Animals, Vehicles, and Interactive Objects.
 - **World Graph Completion:** Documented 144 unique maps across 7 regional clusters (Town, School, City, Hospital, Police, City Hall, Stadium).
 - **Dialogue & Scripting Recovery:** Extracted initial dialogue set (IDs 0–21+) and recovered legacy scripting tags (`<SETSPRITEBOX>`, `<NOCANCEL>`, etc.).
@@ -125,12 +155,14 @@
 - **Legacy Import Pipeline:** Implemented `importLegacyMap` in `MapDataRegistry.ts` to convert Java-extracted JSON assets into the TypeScript engine format.
 
 ### Changed
+
 - Refactored `MapDataRegistry` to support data-driven map loading from `data/maps/manifest.json`.
 - Updated `MapEntity` interface to support legacy `warp` and `door` coordinate mapping.
 - Bumped project version to `3.0.6`.
 - Implemented the "Blah System" in `DemoWorld.ts` by using the `AudioManager` to play random pitched sounds while dialogue text is typed.
 
 ### Verified
+
 - Automated unit tests for Legacy Import Pipeline: 15/15 passed.
 - Legacy Sprite and Map data integrity via MD5 hash verification.
 
@@ -221,7 +253,7 @@
 
 ### Fixed
 
-- ClientGameEngine: Removed unused private fields (_mapContainer, _guiContainer, _overlayContainer, _introMode, etc.)
+- ClientGameEngine: Removed unused private fields (_mapContainer,_guiContainer, _overlayContainer,_introMode, etc.)
 - ClientGameEngine: Fixed EventManager import type → value import
 - ClientGameEngine: Cleaned up game save setter methods
 
@@ -243,7 +275,7 @@
 
 ### Fixed
 
-- ClientGameEngine: Removed unused private fields (_mapContainer, _guiContainer, etc.)
+- ClientGameEngine: Removed unused private fields (_mapContainer,_guiContainer, etc.)
 - ClientGameEngine: Fixed EventManager import type → value import
 - ClientGameEngine: Cleaned up game save setter methods
 
@@ -406,6 +438,7 @@ Ported from `okgame/src/Engine/text/` + Java BitmapFont
 ## v2.2.5 - Project Analysis and Submodule Expansion
 
 ### Features & Documentation
+
 - **Massive Documentation Overhaul**: Generated `ROADMAP.md`, `TODO.md`, `VISION.md`, `MEMORY.md`, `IDEAS.md`, and `SUBMODULES.md` representing an extensive analysis of the current project state and future direction towards the ultimate omni-engine.
 - **LLM Agent Instructions**: Created explicit rule files for multiple agent platforms (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `GPT.md`, `copilot-instructions.md`) dictating deep analysis, exhaustive commenting, and autonomous operation.
 - **Submodule Integration**: Initiated integration of 30+ external game dev tools (sprite editors, tile editors, voxel editors) as git submodules into `/submodules/` directory for reference and eventual merging into `bgeditor`.
