@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.39 — 2026-11-15 — Map Entity Collision Flags Wired into Hit Detection
+
+### Added
+
+- **Entity Collision Flags (`WorldScene.ts`):** Wired `nonWalkable`, `ignoreHitPlayer`, `ignoreHitEntities`, and `hitLayerDisabled` flags from map `EntityData` into the collision system. Entity colliders now store all three interaction flags. Player movement collision respects `ignoreHitPlayer` (ghost entities don't block the player). New `isEntityCollision()` and `isPlayerEntityCollision()` public helpers for entity-to-entity and player-to-entity collision checks that respect `ignoreHitEntities` and `ignoreHitPlayer` respectively.
+
 ## v3.0.38 — 2026-11-15 — `#cartridge=` Deep-Link Sharing for Custom Game Creations
 
 ### Added

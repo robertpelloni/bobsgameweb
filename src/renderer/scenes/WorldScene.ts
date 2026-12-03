@@ -80,8 +80,15 @@ export class WorldScene extends Scene {
 	private palette: Palette;
 	private realTileset: RealTileset = new RealTileset();
 	private spriteAtlas: SpriteAtlas = new SpriteAtlas();
-	private entityColliders: { x: number; y: number; w: number; h: number }[] =
-		[];
+	private entityColliders: {
+		x: number;
+		y: number;
+		w: number;
+		h: number;
+		ignoreHitPlayer: boolean;
+		ignoreHitEntities: boolean;
+		hitLayerDisabled: boolean;
+	}[] = [];
 	public playerTransform: TransformComponent | null = null;
 	private remotePlayers: Map<
 		string,
@@ -1099,9 +1106,18 @@ export class WorldScene extends Scene {
 					// Y-based depth sorting: use bottom of sprite as zIndex
 					sprite.zIndex = ent.y + fh;
 
-					// Store collision rectangle for nonWalkable entities
+					// Store collision rectangle for nonWalkable entities, including
+					// interaction flags from the original engine's EntityData.
 					if (ent.nonWalkable) {
-						this.entityColliders.push({ x: ent.x, y: ent.y, w: fw, h: fh });
+						this.entityColliders.push({
+							x: ent.x,
+							y: ent.y,
+							w: fw,
+							h: fh,
+							ignoreHitPlayer: ent.ignoreHitPlayer ?? false,
+							ignoreHitEntities: ent.ignoreHitEntities ?? false,
+							hitLayerDisabled: ent.hitLayerDisabled ?? false,
+						});
 					}
 
 					// Add to entity sprite container (renders below above-layer)
@@ -3433,9 +3449,11 @@ export class WorldScene extends Scene {
 		if (isDoor) return false;
 
 		// 7. Entity collision (furniture bounding boxes)
+		// Respects `ignoreHitPlayer` flag: ghost/non-colliding entities don't block the player.
 		const px = tx * WorldScene.TILE_PX;
 		const py = ty * WorldScene.TILE_PX;
 		for (const ec of this.entityColliders) {
+			if (ec.ignoreHitPlayer) continue; // entity passes through the player
 			if (
 				px + WorldScene.TILE_PX > ec.x &&
 				px < ec.x + ec.w &&
@@ -3446,6 +3464,46 @@ export class WorldScene extends Scene {
 			}
 		}
 		return false; // walkable
+	}
+
+	/**
+	 * Check if a pixel-space rectangle overlaps any entity collider,
+	 * respecting the `ignoreHitEntities` flag (ghost entities pass through).
+	 * Used for entity-to-entity collision detection.
+	 */
+	public isEntityCollision(
+		x: number,
+		y: number,
+		w: number,
+		h: number,
+	): boolean {
+		for (const ec of this.entityColliders) {
+			if (ec.ignoreHitEntities) continue;
+			if (x + w > ec.x && x < ec.x + ec.w && y + h > ec.y && y < ec.y + ec.h) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Check if a pixel-space rectangle overlaps any entity collider,
+	 * respecting the `ignoreHitPlayer` flag.
+	 * Used for player-to-entity collision detection.
+	 */
+	public isPlayerEntityCollision(
+		x: number,
+		y: number,
+		w: number,
+		h: number,
+	): boolean {
+		for (const ec of this.entityColliders) {
+			if (ec.ignoreHitPlayer) continue;
+			if (x + w > ec.x && x < ec.x + ec.w && y + h > ec.y && y < ec.y + ec.h) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
