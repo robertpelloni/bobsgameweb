@@ -72,12 +72,44 @@ let memoriesTable = null;
 		lancedb = mod.default || mod;
 		const db = await lancedb.connect(path.resolve(__dirname, "..", "data", "lancedb"));
 		const tables = await db.tableNames();
-		if (tables.includes("memories")) {
-			memoriesTable = await db.openTable("memories");
-			const count = await memoriesTable.countRows();
-			console.log(`[Memory] LanceDB connected: ${count} memories in 'memories' table.`);
+		// Prefer memories_v2 (clean table); fall back to memories (may have corrupted fragments)
+		const tableName = tables.includes("memories_v2") ? "memories_v2" : tables.includes("memories") ? "memories" : null;
+		if (tableName) {
+			try {
+				memoriesTable = await db.openTable(tableName);
+				const count = await memoriesTable.countRows();
+				console.log(`[Memory] LanceDB connected: ${count} memories in '${tableName}' table.`);
+			} catch (e) {
+				console.warn(`[Memory] Table '${tableName}' is corrupted, creating fresh 'memories_v2':`, e?.message?.slice(0, 100));
+				try {
+					memoriesTable = await db.createTable("memories_v2", [{
+						vector: new Array(384).fill(0),
+						text: "System: bob's game NPC memory initialized.",
+						heat_score: 1.0,
+						last_accessed_at: Date.now(),
+						timestamp: Date.now(),
+						metadata: "{}",
+					}]);
+					console.log("[Memory] Created fresh 'memories_v2' table.");
+				} catch (e2) {
+					console.warn("[Memory] Failed to create fallback table:", e2?.message || e2);
+				}
+			}
 		} else {
-			console.log("[Memory] LanceDB connected but no 'memories' table found.");
+			// No memory table exists; create one
+			try {
+				memoriesTable = await db.createTable("memories_v2", [{
+					vector: new Array(384).fill(0),
+					text: "System: bob's game NPC memory initialized.",
+					heat_score: 1.0,
+					last_accessed_at: Date.now(),
+					timestamp: Date.now(),
+					metadata: "{}",
+				}]);
+				console.log("[Memory] Created fresh 'memories_v2' table.");
+			} catch (e) {
+				console.warn("[Memory] Failed to create table:", e?.message || e);
+			}
 		}
 	} catch (err) {
 		console.warn("[Memory] LanceDB unavailable:", err?.message || err);
