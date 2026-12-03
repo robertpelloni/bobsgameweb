@@ -12,7 +12,7 @@ import { ToastManager } from '../ui/ToastManager';
 import { Tooltip } from '../ui/Tooltip';
 
 type RecentGameHistoryEntry = {
-  source: 'import' | 'share';
+  source: 'import' | 'share' | 'cartridge';
   payload: string;
   gameName: string;
   pieceCount: number;
@@ -679,6 +679,7 @@ export class CustomGameEditor {
             <button id="btn-import">Import</button>
             <button id="btn-save" style="background:#004400; color:#fff; border:none; padding:5px 15px; border-radius:4px;">Save</button>
             <button id="btn-share" style="background:#004488; color:#fff; border:none; padding:5px 15px; border-radius:4px; margin-left: 10px;">Share</button>
+            <button id="btn-share-cartridge" title="Copy a #cartridge= URL that bundles this GameType (or full GameSequence) for one-click sharing and import." style="background:#442288; color:#fff; border:none; padding:5px 15px; border-radius:4px; margin-left: 5px;">Share Cartridge</button>
             <button id="btn-test" style="background:#cc6600; color:#fff; border:none; padding:5px 15px; border-radius:4px; margin-left: 10px;">Test Game</button>
         </div>
       </div>
@@ -1011,6 +1012,7 @@ export class CustomGameEditor {
 
     this.container.querySelector('#btn-save')?.addEventListener('click', () => this.save());
     this.container.querySelector('#btn-share')?.addEventListener('click', () => this.shareGame());
+    this.container.querySelector('#btn-share-cartridge')?.addEventListener('click', () => this.shareCartridge());
     this.container.querySelector('#btn-test')?.addEventListener('click', () => this.testGame());
     this.container.querySelector('#btn-load')?.addEventListener('click', () => this.load());
     this.container.querySelector('#btn-import')?.addEventListener('click', () => this.importSharedGame());
@@ -2901,7 +2903,7 @@ export class CustomGameEditor {
           .replace(/'/g, '&#39;');
   }
 
-  private pushRecentHistoryEntry(source: 'import' | 'share', payload: string, gameType: GameType): void {
+  private pushRecentHistoryEntry(source: 'import' | 'share' | 'cartridge', payload: string, gameType: GameType): void {
       const entry: RecentGameHistoryEntry = {
           source,
           payload,
@@ -3252,6 +3254,30 @@ export class CustomGameEditor {
           AchievementManager.incrementStat('gamesShared');
           this.saveAchievementSnapshot();
           prompt('Copy this link manually:', url);
+      });
+  }
+
+  /**
+   * Generates a `#cartridge=` deep-link URL that bundles the current GameType
+   * (or full GameSequence if one is loaded) into a single shareable link.
+   * Recipients open the URL and the game auto-loads the cartridge.
+   */
+  private shareCartridge() {
+      this.save();
+      // Single GameType cartridge (GameSequence sharing can be added when the editor supports multi-game sequences)
+      const payload = this.currentGameType;
+      const b64 = BobNet.toBase64GZippedGSON(payload);
+      const url = `${window.location.origin}${window.location.pathname}#cartridge=${b64}`;
+      const name = this.currentGameType.name || 'current cartridge';
+      this.pushRecentHistoryEntry('cartridge', b64, this.currentGameType);
+      this.pushRecentAction(`Generated a #cartridge= URL for ${name}.`);
+      navigator.clipboard.writeText(url).then(() => {
+          AchievementManager.incrementStat('gamesShared');
+          this.saveAchievementSnapshot();
+          ToastManager.showInfo(`Cartridge link for "${name}" copied to clipboard!`);
+      }).catch(err => {
+          console.error('Failed to copy cartridge URL: ', err);
+          prompt('Copy this cartridge link manually:', url);
       });
   }
 

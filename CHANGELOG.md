@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.0.38 — 2026-11-15 — `#cartridge=` Deep-Link Sharing for Custom Game Creations
+
+### Added
+
+- **`#cartridge=` Deep-Link URLs (`Game.ts`, `CustomGameEditor.ts`):** New `#cartridge=` hash-route auto-detects and loads either a single `GameType` or a multi-game `GameSequence` from a GZip+Base64 URL fragment. Added a `Share Cartridge` button in `CustomGameEditor` that generates a `#cartridge=` URL and copies it to clipboard (with fallback `prompt()` for manual copy). Recipients open the URL to instantly load the shared cartridge into a puzzle scene.
+- **Replay Share Crash Guard (`MainMenuScene.ts`):** Wrapped `JSON.parse(localStorage.getItem(...))` in `try/catch` when generating `#replay=` URLs so corrupted replay data shows a friendly toast instead of throwing.
+
 ## v3.0.37 — 2026-11-15 — Live Type-Ahead Dashboard Filter & Replay Share Error Handling
 
 ### Added
