@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v3.0.43 — 2026-11-15 — GameSequence `#cartridge=` Serialization & Share Integration
+
+### Added
+- **`GameSequence.toJSON()` / `GameSequence.fromJSON()` (`GameSequence.ts`):** Full JSON serialization for multi-game sequence cartridges — `toJSON()` emits uuid, name, description, nested `gameTypes[]`, randomize flag, difficulty, and creator metadata. `fromJSON()` reconstructs `GameSequence` + `GameType[]` from a parsed payload, enabling the `#cartridge=` deep-link handler in `Game.ts` to launch multi-game sequences.
+
+### Fixed
+- **`GameSequenceEditorScene` share link was a dead URL (`#sequence=` has no handler):** Upgraded `shareSequence()` to generate `#cartridge=` URLs (already handled by `Game.ts` deep-link router) so shared sequence links actually load and play. Updated success message to reflect cartridge semantics.
+
 ## v3.0.42 — 2026-11-15 — Security Hardening (ws, engine.io) & XSS Escaping in CustomGameEditor
 
 ### Fixed
