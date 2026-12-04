@@ -10,9 +10,14 @@
 - [x] **Unify Generative AI endpoints into `server/index.js` (`v3.0.36`)**: Serve `/api/generate/sprite`, `/api/generate/tileset`, `/api/generate/dialogue`, and `/api/chat` directly from `https://ws.bobsgame.com`.
 - [x] **Deploy `v3.0.36` live to Hetzner (`5.161.250.43`)**: Upgrade `deploy-with-rollback.sh`, `deploy-frontend-hetzner.sh`, `deploy-backend-vps.sh`, and `check-backend-host.sh` to preserve live player profiles and big-data assets while deploying and verifying `https://bobsgame.com` and `https://ws.bobsgame.com`.
 
+## Completed (`v3.0.37` – `v3.0.41`)
+- [x] **Live type-ahead dashboard filter bar (`v3.0.37`)**: Press `/` to activate real-time keyword search across all 37 dashboard cards. Filters label/description/tooltip, relays matching cards in a compact grid, live match count, `Backspace`/`Enter`/`Escape` controls.
+- [x] **`#cartridge=` deep-link sharing (`v3.0.38`)**: `Game.ts` auto-detects GameType vs GameSequence payloads and launches puzzle scene. `Share Cartridge` button in `CustomGameEditor` copies URL. Replay share crash guard added.
+- [x] **Map entity collision flags (`v3.0.39`)**: Wired `nonWalkable`, `ignoreHitPlayer`, `ignoreHitEntities`, `hitLayerDisabled` into entity colliders. Player collision respects `ignoreHitPlayer`. New `isEntityCollision()` / `isPlayerEntityCollision()` helpers.
+- [x] **LanceDB vector memory (`v3.0.40`)**: Connected `@lancedb/lancedb` (7,785-row `memories` table + fresh `memories_v2` fallback). NPC dialogue and chat endpoints inject relevant memories into prompts. New `GET/POST /api/memory` REST endpoints. `/healthz` reports `memoryEnabled`. Corruption recovery via auto-recreate.
+- [x] **Procedural door sprite generator (`v3.0.41`)**: `DoorSpriteGenerator.ts` draws all 10 legacy door variants as 32x48 pixel-art canvas textures with Closed/Open frames and full animation sequences. Registered into `SpriteAtlas` after load. SAFETY comments on all `as unknown as` casts.
+
 ## Upcoming / Actionable Backlog
-- [ ] Extract legacy pixel-art `DoorDown*` / `DoorUp*` sprite frames into `data/sprites/sprite_atlas.{png,json}` and `sprite_animations.json` and sync updated sprite sheets to Hetzner `/srv/www/bobsgame.com`.
-- [ ] Wire map entity `nonWalkable`, `ignoreHitLayer`, and `ignoreHitPlayer` flags directly into `HitDetectionSystem` `Collider` instances.
-- [ ] Add live type-ahead filter bar on `MainMenuScene.ts` to filter the 37 dashboard cards by keyword.
-- [ ] Add `#cartridge=` compressed URL sharing for `CustomGameType` + `GameSequence` creations on `https://bobsgame.com`.
-- [ ] Wire Hetzner `lancedb/` vector memory into `server/index.js` (`/api/chat` & `/api/generate/dialogue`) for persistent town NPC memory.
+- [ ] Embed a real 384-dim sentence-transformer model on the server so LanceDB memory search uses semantic vector similarity instead of keyword overlap.
+- [ ] Add live player-avatar rendering with 8-directional walk animations using the registered door sprite pattern for all 568 atlas sprites.
+- [ ] Add `#cartridge=` import/export UI in `CustomGameEditor` for full GameSequence multi-game cartridges (currently single GameType).
