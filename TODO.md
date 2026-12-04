@@ -17,7 +17,13 @@
 - [x] **LanceDB vector memory (`v3.0.40`)**: Connected `@lancedb/lancedb` (7,785-row `memories` table + fresh `memories_v2` fallback). NPC dialogue and chat endpoints inject relevant memories into prompts. New `GET/POST /api/memory` REST endpoints. `/healthz` reports `memoryEnabled`. Corruption recovery via auto-recreate.
 - [x] **Procedural door sprite generator (`v3.0.41`)**: `DoorSpriteGenerator.ts` draws all 10 legacy door variants as 32x48 pixel-art canvas textures with Closed/Open frames and full animation sequences. Registered into `SpriteAtlas` after load. SAFETY comments on all `as unknown as` casts.
 
+## Completed (`v3.0.42` – `v3.0.43`)
+- [x] **Security hardening (`v3.0.42`)**: Forced `ws@>=8.23.1` (GHSA-37g9-w4hg-h9qr pong DoS) and `engine.io@>=6.6.12` (GHSA-v775-f652-7rv6 upgrade DoS) via npm overrides. Root + server `npm audit --omit=dev` now report 0 vulnerabilities.
+- [x] **XSS escaping in CustomGameEditor (`v3.0.42`)**: Applied `escapeHistoryText()` to 10 user-controlled template interpolations in `summaryPanel` and `blockConversionList`. All remaining `innerHTML` sites verified safe.
+- [x] **GameSequence `#cartridge=` serialization (`v3.0.43`)**: Added `toJSON()`/`fromJSON()` to `GameSequence`, upgraded `GameSequenceEditorScene.shareSequence()` from dead `#sequence=` URL to working `#cartridge=` deep link.
+- [x] **8-directional player walk animations**: Verified already fully implemented — `DIR_NAMES` mapping, `has8Dir` detection, walk/run/idle/turn states, smooth interpolation for 8-dir sprites, footstep audio sync.
+
 ## Upcoming / Actionable Backlog
 - [ ] Embed a real 384-dim sentence-transformer model on the server so LanceDB memory search uses semantic vector similarity instead of keyword overlap.
-- [ ] Add live player-avatar rendering with 8-directional walk animations using the registered door sprite pattern for all 568 atlas sprites.
-- [ ] Add `#cartridge=` import/export UI in `CustomGameEditor` for full GameSequence multi-game cartridges (currently single GameType).
+- [ ] Set `OPENAI_API_KEY` in `/etc/bobsgameweb-server.env` on Hetzner to activate live GPT-4o-mini NPC dialogue (currently deterministic fallback).
+- [ ] Refactor 25 pre-existing `innerHTML` usages in `CustomGameEditor.ts` to DOM-safe `createElement`/`textContent` (remaining template-literal rendering paths).
