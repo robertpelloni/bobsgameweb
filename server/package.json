@@ -16,7 +16,8 @@
     "express": "^5.2.1",
     "openai": "^6.35.0",
     "pako": "^2.1.0",
-    "socket.io": "^4.7.2"
+    "socket.io": "^4.7.2",
+    "@lancedb/lancedb": "^0.42.1"
   },
   "overrides": {
     "ws": ">=8.23.1",
