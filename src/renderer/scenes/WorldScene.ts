@@ -58,6 +58,7 @@ import {
 import { TilesetBuilder } from "../engine/map/TilesetBuilder";
 import { RealTileset } from "../engine/map/RealTileset";
 import { SpriteAtlas } from "../engine/map/SpriteAtlas";
+import { registerDoorSprites } from "../engine/map/DoorSpriteGenerator";
 import {
 	loadGameScript,
 	getNPCDialogue,
@@ -285,6 +286,7 @@ export class WorldScene extends Scene {
 		// ============================================================
 		try {
 			await this.spriteAtlas.load();
+			registerDoorSprites(this.spriteAtlas);
 			console.log("[WorldScene] SpriteAtlas loaded successfully");
 		} catch (e) {
 			console.warn("[WorldScene] SpriteAtlas failed to load:", e);
@@ -834,8 +836,14 @@ export class WorldScene extends Scene {
 				g.stroke({ width: 1, color: trimColor });
 				g.circle(12, -8, 1.8);
 				g.fill({ color: trimColor });
+				// SAFETY: Graphics and Sprite both extend PixiJS DisplayObject; the SpriteComponent
+				// type declares sprite as Sprite but we only call DisplayObject-level methods
+				// (position, anchor, zIndex) on it at runtime, so Graphics is safe here.
 				spriteComp.sprite = g as unknown as Sprite;
 			}
+			// SAFETY: SpriteComponent lacks a declared assetId field, but the ECS serialization
+			// path reads it to identify the sprite source on save/load. Adding the field
+			// via structural widening avoids changing the shared component interface.
 			(spriteComp as unknown as { assetId?: string }).assetId = spriteName;
 			this.world.addComponent(entity, spriteComp);
 

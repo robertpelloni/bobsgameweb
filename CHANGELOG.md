@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.41 — 2026-11-15 — Procedural Door Sprite Generator & Entity Collision Flag Completion
+
+### Added
+- **Procedural Door Sprite Generator (`DoorSpriteGenerator.ts`, `WorldScene.ts`):** Created `DoorSpriteGenerator` module that draws all 10 legacy `DoorUp*` / `DoorDown*` door variants (BrownGoldKnob, GraySilverKnob, DarkBrownGoldKnob, WhiteWindowKitchenSilverKnob, WhiteFrontDoor, WoodenShedDoorCutout, etc.) as 32x48 pixel-art Canvas textures with distinct panel/trim/knob colors and optional window panes. Each variant gets Closed and Open frames with full animation sequences (Down/Up/Left/Right/Closed/Idle), registered directly into `SpriteAtlas` after load so `createAnimatedSpriteWithFallback()` resolves real textures instead of falling through to the procedural vector fallback. SAFETY comments documented on all `as unknown as` casts in `WorldScene.ts` door rendering path.
+
 ## v3.0.40 — 2026-11-15 — LanceDB Vector Memory Wired into NPC Dialogue & Chat
 
 ### Added
