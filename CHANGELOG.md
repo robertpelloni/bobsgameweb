@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v3.0.42 — 2026-11-15 — Security Hardening (ws, engine.io) & XSS Escaping in CustomGameEditor
+
+### Fixed
+- **Security: WebSocket DoS (GHSA-37g9-w4hg-h9qr):** Forced `ws@>=8.23.1` via npm `overrides` in both root and server `package.json`, patching memory-exhaustion DoS via unbounded automatic pong responses across the `socket.io-client` → `engine.io-client` → `ws` dependency chain.
+- **Security: Engine.IO DoS (GHSA-v775-f652-7rv6):** Forced `engine.io@>=6.6.12` via npm `overrides`, patching unhandled-upgrade-error DoS on the Socket.IO server. Both root and server `npm audit --omit=dev` now report **0 vulnerabilities**.
+- **XSS escaping in `CustomGameEditor.ts`:** Applied `escapeHistoryText()` to 10 user-controlled template interpolations that flowed into `innerHTML` — `summaryPanel` (mode, block names, piece names, symmetry, enabled rules, block rewards, overrides, flags) and `blockConversionList` (from/to block names). All remaining `innerHTML` sites verified safe (`textContent` for names, static hardcoded templates for catalog cards, `bobColorToHex` returns `#rrggbb` only).
+- **Dependency persistence:** Added `@lancedb/lancedb@^0.42.1` to `server/package.json` dependencies (was installed ad-hoc and lost on `npm install`).
+
 ## v3.0.41 — 2026-11-15 — Procedural Door Sprite Generator & Entity Collision Flag Completion
 
 ### Added

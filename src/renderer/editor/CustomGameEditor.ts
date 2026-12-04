@@ -1789,7 +1789,7 @@ export class CustomGameEditor {
     this.blockConversionList.innerHTML = entries.map((pair, index) => {
       const fromName = this.currentGameType.blockTypes.find((candidate) => candidate.uuid === pair.fromType_UUID)?.name || 'Unknown From';
       const toName = this.currentGameType.blockTypes.find((candidate) => candidate.uuid === pair.toType_UUID)?.name || 'Unknown To';
-      return `<div style="display:flex; gap:8px; align-items:center; justify-content:space-between; background:#1b1b1b; border:1px solid #2f2f2f; border-radius:6px; padding:6px 8px;"><span style="font-size:12px; color:#ddd;">${fromName} → ${toName}</span><button data-conversion-index="${index}">Remove</button></div>`;
+      return `<div style="display:flex; gap:8px; align-items:center; justify-content:space-between; background:#1b1b1b; border:1px solid #2f2f2f; border-radius:6px; padding:6px 8px;"><span style="font-size:12px; color:#ddd;">${this.escapeHistoryText(fromName)} → ${this.escapeHistoryText(toName)}</span><button data-conversion-index="${index}">Remove</button></div>`;
     }).join('');
   }
 
@@ -2398,22 +2398,22 @@ export class CustomGameEditor {
     this.summaryPanel.innerHTML = `
       <h3>Rules Summary</h3>
       <ul>
-        <li><span class="summary-highlight">Mode:</span> ${this.modeSelect.value || this.currentGameType.gameMode}</li>
+        <li><span class="summary-highlight">Mode:</span> ${this.escapeHistoryText(String(this.modeSelect.value || this.currentGameType.gameMode))}</li>
         <li><span class="summary-highlight">Grid:</span> ${this.gridWidthInput.value || this.currentGameType.gridWidth} × ${this.gridHeightInput.value || this.currentGameType.gridHeight}</li>
         <li><span class="summary-highlight">Gravity / Lock:</span> ${this.gravityInput.value || this.currentGameType.gravityRule_ticksToMoveDownBlocksOverBlankSpaces} / ${this.lockDelayInput.value || this.currentGameType.maxLockDelayTicks}</li>
         <li><span class="summary-highlight">Chain / Next:</span> ${this.chainAmountInput.value || this.currentGameType.chainRule_AmountPerChain} / ${this.nextPiecesInput.value || this.currentGameType.numberOfNextPiecesToShow}</li>
         <li><span class="summary-highlight">Pieces:</span> ${pieceCount} total, ${rotationCount} rotations, ${filledCells} filled cells</li>
         <li><span class="summary-highlight">Blocks:</span> ${blockCount} configured block types</li>
-        <li><span class="summary-highlight">Selected block:</span> ${selectedBlock?.name || 'None selected'} (${selectedBlockFlags})</li>
+        <li><span class="summary-highlight">Selected block:</span> ${this.escapeHistoryText(selectedBlock?.name || 'None selected')} (${this.escapeHistoryText(String(selectedBlockFlags))})</li>
         <li><span class="summary-highlight">Special block rules:</span> chance ${selectedBlock?.randomSpecialBlockChanceOneOutOf || 0}, frequency ${selectedBlock?.frequencySpecialBlockTypeOnceEveryNPieces || 0}</li>
-        <li><span class="summary-highlight">Block clear reward:</span> ${selectedBlockReward}</li>
+        <li><span class="summary-highlight">Block clear reward:</span> ${this.escapeHistoryText(String(selectedBlockReward))}</li>
         <li><span class="summary-highlight">Block conversions:</span> ${selectedBlockConversionCount} pair(s)</li>
-        <li><span class="summary-highlight">Editing:</span> ${selectedPieceName} (${selectedRotationCount} rotations)</li>
-        <li><span class="summary-highlight">Piece block override:</span> ${selectedBlockOverride}</li>
+        <li><span class="summary-highlight">Editing:</span> ${this.escapeHistoryText(String(selectedPieceName))} (${selectedRotationCount} rotations)</li>
+        <li><span class="summary-highlight">Piece block override:</span> ${this.escapeHistoryText(String(selectedBlockOverride))}</li>
         <li><span class="summary-highlight">Current rotation:</span> ${this.getRotationBlockCount(selectedRotation)} blocks in a ${this.getRotationBoundingBox(selectedRotation)} box</li>
-        <li><span class="summary-highlight">Current symmetry:</span> ${symmetry}</li>
+        <li><span class="summary-highlight">Current symmetry:</span> ${this.escapeHistoryText(String(symmetry))}</li>
         <li><span class="summary-highlight">Rotation uniqueness:</span> ${analytics.uniqueRotations} unique / ${analytics.duplicateRotations} duplicate</li>
-        <li><span class="summary-highlight">Enabled rules:</span> ${enabledRules.length > 0 ? enabledRules.join(', ') : 'none'}</li>
+        <li><span class="summary-highlight">Enabled rules:</span> ${this.escapeHistoryText(enabledRules.length > 0 ? enabledRules.join(', ') : 'none')}</li>
         <li><span class="summary-highlight">Share payload:</span> ${sharePayload.length} encoded chars</li>
       </ul>
     `;
