@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.0.47 — 2026-12-05 — Dependency Security Hardening: npm Audit Fix (62 → 31 Vulnerabilities)
+
+### Fixed
+- **`npm audit fix --force`**: Reduced Dependabot vulnerabilities from 62 to 31 (12 moderate, 18 high, 1 critical remaining). Addressed `node-tar` DoS (GHSA-9239-v992-p74f), `@electron/asar` glob issues, and transitive dependency CVEs.
+- **`socket.io-client` type resolution**: `npm audit fix` downgraded to 4.2.0 (broken `exports` field for TypeScript). Pinned back to 4.8.1 with `--legacy-peer-deps` to restore `TS7016` type resolution in `NetworkManager.ts` and `LoginScene.ts`.
+- **Remaining 31 vulnerabilities** require `electron-builder@26.18.0` (semver-major breaking change) — deferred to a dedicated migration pass.
+
 ## v3.0.46 — 2026-11-15 — Complete `innerHTML` Elimination Across Editor & Scene Modules
 
 ### Fixed
