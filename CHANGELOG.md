@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.59 — 2026-12-05 — TournamentResultsScene: Real Bracket Visualization
+
+### Added
+- **Tournament bracket rendering** (`TournamentResultsScene.ts`): Replaced stub text with a real multi-round bracket visualization. Each round renders as a column with player match pairs, winners highlighted in green. Rounds connected with arrow separators. Handles empty bracket data gracefully.
+- **`matches` field** on `TournamentResultData` interface: Optional `Array<{round, player1, player2, winner}>` for bracket visualization input.
+
 ## v3.0.58 — 2026-12-05 — DemoWorld: West Field & East Forest Area Implementation
 
 ### Added

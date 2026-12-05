@@ -5,6 +5,8 @@ import { Scene, SceneConfig } from '../state/Scene';
 export interface TournamentResultData {
     winnerName: string;
     finalBracket: any[];
+    /** Match history for bracket visualization: each entry has round, player1, player2, winner. */
+    matches?: Array<{ round?: number; player1?: string; player2?: string; winner?: string }>;
     stats: {
         totalGames: number;
         topCombo: number;
@@ -103,8 +105,36 @@ export class TournamentResultsScene extends Scene<SceneConfig> {
         bracketDiv.style.display = 'flex';
         bracketDiv.style.alignItems = 'center';
         bracketDiv.style.justifyContent = 'center';
-        bracketDiv.style.color = '#888';
-        SafeHTML.set(bracketDiv, 'Final Bracket State Visualization (Stub)');
+        bracketDiv.style.color = '#ccc';
+        bracketDiv.style.overflow = 'auto';
+        // Render the tournament bracket from match history data.
+        // Each round is a column; winners advance to the next column.
+        const matches = this.data.matches || [];
+        const rounds: Array<Array<{ p1: string; p2: string; winner: string }>> = [];
+        for (const m of matches) {
+            const round = m.round ?? 0;
+            if (!rounds[round]) rounds[round] = [];
+            rounds[round].push({ p1: m.player1 ?? '?', p2: m.player2 ?? '?', winner: m.winner ?? '?' });
+        }
+        if (rounds.length === 0) {
+            SafeHTML.set(bracketDiv, '<div style="color:#888; font-size:14px;">No bracket data available</div>');
+        } else {
+            const cols = rounds.map((matches, ri) => {
+                const rows = matches.map((m) => {
+                    const isWinner1 = m.winner === m.p1;
+                    const isWinner2 = m.winner === m.p2;
+                    return `<div style="margin:4px 0; font-size:11px;">
+                        <div style="padding:2px 6px; background:${isWinner1 ? '#2a4a2a' : '#1a1a1a'}; border:1px solid ${isWinner1 ? '#4a8a4a' : '#333'}; border-radius:3px;">${m.p1}</div>
+                        <div style="padding:2px 6px; background:${isWinner2 ? '#2a4a2a' : '#1a1a1a'}; border:1px solid ${isWinner2 ? '#4a8a4a' : '#333'}; border-radius:3px;">${m.p2}</div>
+                    </div>`;
+                }).join('');
+                return `<div style="display:flex; flex-direction:column; justify-content:center; min-width:120px;">
+                    <div style="text-align:center; font-size:10px; color:#888; margin-bottom:4px;">Round ${ri + 1}</div>
+                    ${rows}
+                </div>`;
+            }).join('<div style="display:flex; align-items:center; color:#555; font-size:18px; padding:0 4px;">→</div>');
+            SafeHTML.set(bracketDiv, `<div style="display:flex; align-items:center; justify-content:center; height:100%; gap:0;">${cols}</div>`);
+        }
         
         document.body.appendChild(bracketDiv);
         this.uiElements.push(bracketDiv);
