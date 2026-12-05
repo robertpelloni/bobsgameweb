@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v3.0.65 — 2026-12-05 — C++ → TS Port: StringConverterHelper
+
+### Added
+- **`StringConverterHelper.ts`** (`src/renderer/engine/shared/`): Ported from okgame C++ `Utility/stringconverter.h` (Tangible Software Solutions template class). Type-to-string and string-to-type conversion utilities: `toString()`, `toInt()`, `toFloat()`, `toBool()` with explicit error handling. Replaces C++ `ostringstream`/`istringstream` templates with JS `String()`/`Number.parseInt`/`Number.parseFloat`.
+
+### Note
+- `OKString` is identical to `BobString` (same API, OK* naming convention) — `BobString.ts` covers both.
+- Remaining unported Utility classes are Gwen GUI toolkit (`BobFont`/`BobConsole`/`Console`/`ConsoleText`/`OKFont`/`OKMenu`/`BobBool`/`OKBool`), platform-specific (`SteamManager`/`LuaManager`), or trivially replaced (`BufferedImage` → PixiJS `Texture`).
+
 ## v3.0.64 — 2026-12-05 — C++ → TS Port: BobMath & BobString Utility Classes
 
 ### Added
