@@ -1,8 +1,8 @@
-# HANDOFF: `bobsgameweb` (`okgame`) — `v3.0.57` (Hetzner Live-Only)
+# HANDOFF: `bobsgameweb` (`okgame`) — `v3.0.63` (Hetzner Live-Only)
 
 **Timestamp:** 2026-12-05  
 **Repository:** `https://github.com/robertpelloni/bobsgameweb.git` (`main` & `master` synchronized)  
-**Current Version:** **`v3.0.57`** (single-sourced from `VERSION.md`, deployed live on Hetzner)  
+**Current Version:** **`v3.0.63`** (single-sourced from `VERSION.md`, deployed live on Hetzner)  
 **Live Production Endpoints (Hetzner `5.161.250.43`):**
 - **Frontend:** `https://bobsgame.com` (`/srv/www/bobsgame.com` — live `v3.0.36`)
 - **Unified Backend:** `https://ws.bobsgame.com` (`/opt/bobsgameweb/server`, `systemd` `bobsgameweb-server` = `active`, `version: "3.0.36"`)
@@ -59,6 +59,38 @@
 - Set `OPENAI_API_KEY` in `/etc/bobsgameweb-server.env` on Hetzner (NPC dialogue fallback).
 - 9 npm vulnerabilities (8 moderate, 1 high) — need `electron-builder@25.1.0` downgrade or `esbuild@0.28.2` major bump.
 - Continue C++ → TS engine porting (map, nd, network, stadium subsystems).
+
+
+---
+
+## Session Summary (2026-12-05, part 2): v3.0.58 → v3.0.63 — Game Content & C++ → TS Porting
+
+### Key Accomplishments
+
+**1. Game Content (v3.0.58–3.0.59)**
+- **West Field & East Forest areas** (`DemoWorld.ts`): Procedural grassland (scattered trees, dark grass patches, pond) and dense forest (sinusoidal winding path). Area transition notifications with descriptive subtitles.
+- **Tournament bracket visualization** (`TournamentResultsScene.ts`): Multi-round bracket rendering with winner highlights, arrow separators, empty-state handling. `matches` field added to `TournamentResultData`.
+
+**2. C++ → TS Engine Porting (v3.0.60–3.0.63)**
+- **AreaData/LightData C++-parity API** (`v3.0.60`): `getTypeIDString()` (`AREA.<id>`/`LIGHT.<id>`), HQ coordinate accessors (`get*PixelsHQ()`), `getRadiusPixelsHQ()`. Consolidated duplicate implementations into existing `Area.ts`/`Light.ts`.
+- **BobsGameStadium** (`v3.0.61`): Ported from C++ `Engine/stadium/BobsGameStadium.h`. Extends `BobsGame` with `StadiumScreen` + `AreaData` context, `tryToCloseGame()` teardown.
+- **ServerObject** (`v3.0.62`): Ported from C++ `Engine/network/ServerObject.h`. Server sync base with request throttling (`REQUEST_THROTTLE_MS = 1000`), `getInitialized_S`/`setInitialized_S` parity.
+- **FriendData** (`v3.0.63`): Ported from C++ `Engine/network/UDPPeerConnection.h`. Friend/social profile with `encode()`/`decode()` pipe-delimited wire-format parity, `FriendType` constants, `initWithGameSave()`.
+
+**3. Documentation**
+- ROADMAP.md: Marked LanceDB vector memory into `/api/chat` complete.
+- HANDOFF.md: Updated to v3.0.63 with both session summaries.
+
+### Porting Coverage Status (network, stadium, map subsystems)
+- **map**: All 13 C++ classes ported (AreaData, DoorData, LightData, MapData, MapStateData, WarpArea + extras like AutoTiler, HitDetectionSystem, DoorSpriteGenerator).
+- **stadium**: All 3 C++ classes ported (BobsGameStadium, OKGameStadium, StadiumScreen) + TournamentManager (TS-only addition).
+- **network**: Data classes ported (ServerStats, FriendData, ServerObject, GameSave, BobNet). Socket layers (TCPServerConnection, UDPPeerConnection) architecturally translated as ServerConnection/GameClientTCP/PeerConnection (WebSocket + WebRTC instead of raw TCP/UDP + mutex threads).
+
+### Critical Learnings
+- **C++ socket layers don't port literally** — the web uses WebSocket + WebRTC DataChannels. The ported surface is the wire-format data classes, not the socket management.
+- **Duplicate class consolidation**: When porting, always check for existing implementations in `Area.ts`/`Light.ts` etc. before creating new files. Merge superior API into existing classes rather than duplicating.
+- **`override` modifier requires base class declaration** — `getTypeIDString()` must be declared in `EntityData` before `LightData` can use `override`.
+- **`??` on a number multiplication is unreachable** — TypeScript flags `a * b ?? 0` as dead code. Use explicit nullish check on the operand instead.
 
 ---
 
