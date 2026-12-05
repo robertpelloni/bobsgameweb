@@ -23,7 +23,10 @@
 - [x] **GameSequence `#cartridge=` serialization (`v3.0.43`)**: Added `toJSON()`/`fromJSON()` to `GameSequence`, upgraded `GameSequenceEditorScene.shareSequence()` from dead `#sequence=` URL to working `#cartridge=` deep link.
 - [x] **8-directional player walk animations**: Verified already fully implemented — `DIR_NAMES` mapping, `has8Dir` detection, walk/run/idle/turn states, smooth interpolation for 8-dir sprites, footstep audio sync.
 
+### Completed (`v3.0.44`)
+- [x] **DOM-safe rendering (`v3.0.44`)**: Created `SafeHTML` utility (`DOMParser` + `replaceChildren`, zero `innerHTML`). Eliminated all 25 `innerHTML` XSS vectors in `CustomGameEditor.ts` via `SafeHTML.set()`. Also converted 14 `forEach` → `for...of` and added missing `parseInt` radix parameters.
+
 ## Upcoming / Actionable Backlog
 - [ ] Embed a real 384-dim sentence-transformer model on the server so LanceDB memory search uses semantic vector similarity instead of keyword overlap.
 - [ ] Set `OPENAI_API_KEY` in `/etc/bobsgameweb-server.env` on Hetzner to activate live GPT-4o-mini NPC dialogue (currently deterministic fallback).
-- [ ] Refactor 25 pre-existing `innerHTML` usages in `CustomGameEditor.ts` to DOM-safe `createElement`/`textContent` (remaining template-literal rendering paths).
+- [ ] Refactor `MainMenuScene.ts` and `WorldScene.ts` template-literal HTML rendering paths to use `SafeHTML.set()` for consistency with the new DOM-safe pattern.
