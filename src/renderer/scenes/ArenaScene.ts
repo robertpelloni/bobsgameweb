@@ -296,7 +296,7 @@ export class ArenaScene extends Scene {
 		this.statusText.text = `⚔ ${match.fighter1.name} vs ${match.fighter2.name}`;
 
 		const y = 35;
-		[match.fighter1, match.fighter2].forEach((f, i) => {
+		for (const [i, f] of [match.fighter1, match.fighter2].entries()) {
 			const fx = i === 0 ? 10 : this.width / 2 + 5;
 			const fw = this.width / 2 - 15;
 
@@ -320,7 +320,8 @@ export class ArenaScene extends Scene {
 			});
 			stats.position.set(fx + 6, y + 18);
 			this.uiContainer.addChild(stats);
-		});
+		}
+
 
 		this.detailText.text = "Choose your action!\n1:Attack  2:Defend  3:Special";
 		this.detailText.position.set(this.width / 2, this.height / 2 + 90);
@@ -335,7 +336,7 @@ export class ArenaScene extends Scene {
 
 		// Fighter displays with HP bars
 		const y = 30;
-		[{ f: f1, x: 10 }, { f: f2, x: this.width / 2 + 5 }].forEach(({ f, x }) => {
+		for (const { f, x } of [{ f: f1, x: 10 }, { f: f2, x: this.width / 2 + 5 }]) {
 			const w = this.width / 2 - 15;
 
 			const card = new Graphics();
@@ -365,7 +366,8 @@ export class ArenaScene extends Scene {
 			});
 			hpLabel.position.set(x + 4, y + 18);
 			this.uiContainer.addChild(hpLabel);
-		});
+		}
+
 
 		// Battle log (last 6 lines)
 		const logText = this.battleLog.slice(-6).join("\n");

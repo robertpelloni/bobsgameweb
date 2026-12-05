@@ -347,7 +347,7 @@ export class BestiaryScene extends Scene {
 			{ label: "Gold", value: String(entry.gold), color: 0xffdd44 },
 		];
 
-		stats.forEach((stat, i) => {
+		for (const [i, stat] of stats.entries()) {
 			const col = i % 5;
 			const x = 12 + col * 68;
 
@@ -366,7 +366,8 @@ export class BestiaryScene extends Scene {
 			});
 			val.position.set(x, 58);
 			container.addChild(val);
-		});
+		}
+
 
 		// HP bar
 		const barY = 82;

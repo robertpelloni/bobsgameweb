@@ -132,7 +132,7 @@ export class TournamentResultsScene extends Scene<SceneConfig> {
     }
 
     protected async destroy(): Promise<void> {
-        this.uiElements.forEach(el => el.remove());
+        for (const el of this.uiElements) el.remove();
         this.uiElements = [];
     }
 }

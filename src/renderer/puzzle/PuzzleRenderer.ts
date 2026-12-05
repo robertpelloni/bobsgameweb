@@ -356,7 +356,7 @@ export class PuzzleRenderer {
   }
 
   public clearAllGraphics(): void {
-    this.blockGraphics.forEach(g => g.destroy()); this.blockGraphics.clear();
+    for (const g of this.blockGraphics.values()) g.destroy(); this.blockGraphics.clear();
     this.pieceGraphics.clear(); this.ghostGraphics.clear(); this.holdGraphics.clear();
     for (const g of this.nextGraphics) g.clear();
   }

@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v3.0.54 — 2026-12-05 — forEach → for...of: Codebase-Wide Sweep (56 Calls Across 24 Files)
+
+### Changed
+- **56 `forEach` calls converted to `for...of`** across 24 files: `AchievementManager`, `EventSheetEditor`, `ParticleSystem`, `LibretroGame`, `MiniGameEngine`, `Room`, `Leaderboard`, `DemoWorld`, `SkillTreeSystem`, `GameFlowStates`, `TextManager`, `InputManager`, `PuzzleRenderer`, `AchievementsScene`, `ArenaScene`, `BestiaryScene`, `JournalScene`, `LeaderboardScene`, `RankingsScene`, `TournamentResultsScene`, `WorldScene`, `Dropdown`, `ToastManager`, `Piece`.
+- **Map iteration fixes**: `InputManager.gamepads` and `PuzzleRenderer.blockGraphics` use `.values()` for `for...of` over Maps (yields `[key, value]` tuples without it).
+- **Destructuring fix**: `ArenaScene` array literal `[{f,x},{f,x}]` pattern corrected for `for...of` destructuring syntax.
+- **Optional chaining fix**: `ParticleSystem` `emitters.get(id)?.` → `?? []` for safe `for...of` iteration.
+- **Remaining `forEach` count**: 12 (down from 69) — only `AudioManager.ts` Map iteration (idiomatic) and 1-2 edge cases.
+
 ## v3.0.53 — 2026-12-05 — forEach → for...of: MainMenuScene (12 Calls)
 
 ### Changed

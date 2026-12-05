@@ -159,7 +159,7 @@ export class JournalScene extends Scene {
 		const categories: Category[] = ["story", "quest", "npc", "discovery"];
 		const tabW = (this.width - 10) / categories.length;
 
-		categories.forEach((cat, i) => {
+		for (const [i, cat] of categories.entries()) {
 			const cfg = CATEGORY_CONFIG[cat];
 			const isActive = cat === this.selectedCategory;
 			const count = this.entries.filter(e => e.category === cat).length;
@@ -182,7 +182,8 @@ export class JournalScene extends Scene {
 			label.anchor.set(0.5);
 			label.position.set(i * tabW + tabW / 2, 10);
 			this.tabContainer.addChild(label);
-		});
+		}
+
 	}
 
 	private renderEntries(): void {

@@ -90,7 +90,7 @@ export class AchievementsScene extends Scene {
         const tabWidth = 100;
         const startX = this.width / 2 - (CATEGORIES.length * tabWidth) / 2;
         
-        CATEGORIES.forEach((cat, i) => {
+        for (const [i, cat] of CATEGORIES.entries()) {
             const tab = new Container();
             tab.position.set(startX + i * tabWidth, 95);
             
@@ -118,7 +118,8 @@ export class AchievementsScene extends Scene {
             });
 
             this.tabContainer.addChild(tab);
-        });
+        }
+
 
         this.container.addChild(this.tabContainer);
     }
@@ -145,11 +146,12 @@ export class AchievementsScene extends Scene {
         const cardHeight = 65;
         const gap = 6;
 
-        achievements.forEach((ach, i) => {
+        for (const [i, ach] of achievements.entries()) {
             const card = this.createAchievementCard(ach, cardWidth, cardHeight);
             card.position.set(40, i * (cardHeight + gap));
             this.listContainer.addChild(card);
-        });
+        }
+
 
         this.maxScrollY = Math.max(0, achievements.length * (cardHeight + gap) - (this.height - 160));
     }

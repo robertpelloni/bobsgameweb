@@ -53,18 +53,19 @@ export class Piece {
     }
 
     public init(): void {
-        this.blocks.forEach(b => b.setRandomBlockTypeColor());
+        for (const b of this.blocks) b.setRandomBlockTypeColor();
     }
 
     public setRotation(rot: number): void {
         this.currentRotation = rot % this.pieceType.rotationSet.size();
         const r = this.pieceType.rotationSet.get(this.currentRotation);
-        r.blockOffsets.forEach((o, i) => {
+        for (const [i, o] of r.blockOffsets.entries()) {
             if (this.blocks[i]) {
                 this.blocks[i].xInPiece = o.x;
                 this.blocks[i].yInPiece = o.y;
             }
-        });
+        }
+
     }
 
     public rotateCW(): void { this.setRotation(this.currentRotation + 1); }

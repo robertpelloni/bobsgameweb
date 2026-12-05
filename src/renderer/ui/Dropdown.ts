@@ -214,7 +214,7 @@ export class Dropdown extends EventEmitter<DropdownEvents> {
     this.dropdownBg.drawRect(0, 0, this.style.width, totalHeight);
     this.dropdownBg.endFill();
 
-    this.options.forEach((opt, idx) => {
+    for (const [idx, opt] of this.options.entries()) {
       const itemContainer = new Container();
       itemContainer.position.set(0, idx * itemHeight);
       itemContainer.cursor = 'pointer';
@@ -258,6 +258,7 @@ export class Dropdown extends EventEmitter<DropdownEvents> {
       });
 
       this.dropdownContainer.addChild(itemContainer);
-    });
+    }
+
   }
 }

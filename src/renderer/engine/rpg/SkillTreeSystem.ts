@@ -38,7 +38,7 @@ export class SkillTreeSystem {
 			{ id: "meditation", name: "Meditation", description: "Regen 5% Mana/sec", spCost: 1, tier: 1, prerequisites: [], passive: true, icon: "🧘" },
 			{ id: "fireball", name: "Fireball", description: "AOE fire damage", spCost: 3, tier: 2, prerequisites: ["meditation"], passive: false, icon: "🔥" },
 		];
-		list.forEach(s => this.skills.set(s.id, s));
+		for (const s of list) this.skills.set(s.id, s);
 	}
 
 	unlockSkill(id: string): { success: boolean; msg: string } {

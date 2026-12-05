@@ -30,18 +30,19 @@ export class ParticleSystem extends System {
                 }
 
                 const entityEmitters = this.emitters.get(entityId)!;
-                entityEmitters.forEach(emitter => {
+                for (const emitter of entityEmitters) {
                     emitter.setPosition(transform.x, transform.y);
                     emitter.update(dt / 1000);
                     emitter.render();
-                });
+                }
+
             }
         }
 
         // Clean up emitters for removed entities
         for (const entityId of this.emitters.keys()) {
             if (!entities.has(entityId)) {
-                this.emitters.get(entityId)?.forEach(e => e.destroy());
+                for (const e of this.emitters.get(entityId) ?? []) e.destroy();
                 this.emitters.delete(entityId);
             }
         }

@@ -132,13 +132,14 @@ export class Room {
 
         // Calculate results
         const sorted = [...this.players].sort((a, b) => b.score - a.score);
-        sorted.forEach((player, i) => {
+        for (const [i, player] of sorted.entries()) {
             this.results.set(player.userID, {
                 rank: i + 1,
                 score: player.score,
                 linesCleared: 0,
             });
-        });
+        }
+
     }
 
     returnToLobby(): void {

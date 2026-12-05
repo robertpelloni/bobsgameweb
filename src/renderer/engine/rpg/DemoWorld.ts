@@ -2950,7 +2950,7 @@ export class DemoWorld {
 		this.container.addChild(sep);
 
 		// Options
-		this.pauseOptions.forEach((opt, i) => {
+		for (const [i, opt] of this.pauseOptions.entries()) {
 			const selected = i === this.pauseCursorPos;
 			const optStyle = new TextStyle({
 				fontFamily: "Arial, sans-serif",
@@ -2964,7 +2964,8 @@ export class DemoWorld {
 			optText.anchor.set(0.5);
 			optText.position.set(this.width / 2, panelY + 60 + i * 36);
 			this.container.addChild(optText);
-		});
+		}
+
 
 		// Player stats at bottom
 		const statsStyle = new TextStyle({

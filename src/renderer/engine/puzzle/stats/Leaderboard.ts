@@ -59,9 +59,10 @@ export class Leaderboard {
 
     private sortAndRank(): void {
         this.entries.sort((a, b) => b.score - a.score);
-        this.entries.forEach((entry, i) => {
+        for (const [i, entry] of this.entries.entries()) {
             entry.rank = i + 1;
-        });
+        }
+
     }
 
     getCount(): number { return this.entries.length; }

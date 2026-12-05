@@ -102,7 +102,7 @@ export class LibretroGame extends NDGameEngine {
     title.position.set(128, 30);
     this.menuContainer.addChild(title);
 
-    this.cores.forEach((core, i) => {
+    for (const [i, core] of this.cores.entries()) {
         const btn = new Container();
         btn.position.set(128, 70 + i * 30);
         
@@ -118,7 +118,8 @@ export class LibretroGame extends NDGameEngine {
         btn.eventMode = 'static';
         btn.on('pointerdown', () => this.loadCore(core.url));
         this.menuContainer!.addChild(btn);
-    });
+    }
+
 
     const romBtn = new Container();
     romBtn.position.set(128, 160);
