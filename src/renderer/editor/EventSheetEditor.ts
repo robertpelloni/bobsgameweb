@@ -109,7 +109,7 @@ export class EventSheetEditor extends EventEmitter {
         let indent = 0;
 
         // Render each command based on its type and functionName from BobEvent
-        this.currentEvent.commands.forEach((cmd, i) => {
+        for (const [i, cmd] of this.currentEvent.commands.entries()) {
             let prefix = "";
             let color = 0xcccccc;
 
@@ -131,6 +131,7 @@ export class EventSheetEditor extends EventEmitter {
             this.eventsListContainer.addChild(text);
 
             yOffset += 25;
-        });
+        }
+
     }
 }

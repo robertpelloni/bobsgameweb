@@ -150,7 +150,7 @@ class AchievementManagerClass {
             const raw = localStorage.getItem(STORAGE_KEY_UNLOCKS);
             if (raw) {
                 const arr: string[] = JSON.parse(raw);
-                arr.forEach(id => this.unlockedIds.add(id));
+                for (const id of arr) this.unlockedIds.add(id);
             }
         } catch { /* fresh start */ }
 

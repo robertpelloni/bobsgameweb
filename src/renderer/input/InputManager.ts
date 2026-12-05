@@ -250,9 +250,10 @@ class InputManagerClass extends EventEmitter<InputEvents> {
 
   getConnectedGamepadCount(): number {
     let count = 0;
-    this.gamepads.forEach((state) => {
+    for (const state of this.gamepads.values()) {
       if (state.connected) count++;
-    });
+    }
+
     return count;
   }
 

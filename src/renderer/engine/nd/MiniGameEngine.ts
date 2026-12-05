@@ -183,7 +183,7 @@ export abstract class MiniGameEngine {
             fontSize: 16,
             fill: 0xcccccc,
         });
-        this.titleOptions.forEach((opt, i) => {
+        for (const [i, opt] of this.titleOptions.entries()) {
             const color = i === this.titleMenuCursorPosition ? 0xffff88 : 0x888888;
             const text = new Text({
                 text: `${i === this.titleMenuCursorPosition ? '▸ ' : '  '}${opt}`,
@@ -192,7 +192,8 @@ export abstract class MiniGameEngine {
             text.anchor.set(0.5);
             text.position.set(this.width / 2, this.height / 2 + i * 30);
             this.container.addChild(text);
-        });
+        }
+
     }
 
     protected renderPauseMenu(): void {
@@ -212,7 +213,7 @@ export abstract class MiniGameEngine {
         title.position.set(this.width / 2, this.height / 3);
         this.container.addChild(title);
 
-        this.pauseOptions.forEach((opt, i) => {
+        for (const [i, opt] of this.pauseOptions.entries()) {
             const color = i === this.pauseMenuCursorPosition ? 0xffff88 : 0x888888;
             const text = new Text({
                 text: `${i === this.pauseMenuCursorPosition ? '▸ ' : '  '}${opt}`,
@@ -221,7 +222,8 @@ export abstract class MiniGameEngine {
             text.anchor.set(0.5);
             text.position.set(this.width / 2, this.height / 2 + i * 30);
             this.container.addChild(text);
-        });
+        }
+
     }
 
     protected renderGameOver(): void {

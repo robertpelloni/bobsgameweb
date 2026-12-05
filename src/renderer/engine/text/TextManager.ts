@@ -307,7 +307,7 @@ export class TextManager {
         this.container.addChild(bg);
 
         // Options
-        this.answerOptions.forEach((opt, i) => {
+        for (const [i, opt] of this.answerOptions.entries()) {
             const selected = i === this.selectedAnswer;
             const style = new TextStyle({
                 fontFamily: 'Arial, sans-serif',
@@ -320,7 +320,8 @@ export class TextManager {
             });
             text.position.set(boxX + 16, boxY + 12 + i * 28);
             this.container.addChild(text);
-        });
+        }
+
     }
 
     private renderKeyboard(): void {

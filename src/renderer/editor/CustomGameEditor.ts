@@ -10,6 +10,7 @@ import { AchievementManager } from '../data/AchievementManager';
 import { getAchievementIdentity } from '../data/AchievementIdentity';
 import { ToastManager } from '../ui/ToastManager';
 import { Tooltip } from '../ui/Tooltip';
+import { SafeHTML } from '../ui/SafeHTML';
 
 type RecentGameHistoryEntry = {
   source: 'import' | 'share' | 'cartridge';
@@ -590,7 +591,7 @@ export class CustomGameEditor {
   }
 
   private buildUI() {
-    this.container.innerHTML = `
+    SafeHTML.set(this.container, `
       <style>
         .custom-game-editor {
           display: none;
@@ -940,7 +941,7 @@ export class CustomGameEditor {
           </div>
         </div>
       </div>
-    `;
+    `);
 
     this.nameInput = this.container.querySelector('#game-name') as HTMLInputElement;
     this.modeSelect = this.container.querySelector('#game-mode') as HTMLSelectElement;
@@ -1003,12 +1004,13 @@ export class CustomGameEditor {
   }
 
   private setupEventListeners() {
-    this.container.querySelectorAll('.tab-btn').forEach(btn => {
+    for (const btn of this.container.querySelectorAll('.tab-btn')) {
       btn.addEventListener('click', (e) => {
         const tab = (e.target as HTMLElement).dataset.tab;
         this.switchTab(tab!);
       });
-    });
+    }
+
 
     this.container.querySelector('#btn-save')?.addEventListener('click', () => this.save());
     this.container.querySelector('#btn-share')?.addEventListener('click', () => this.shareGame());
@@ -1124,7 +1126,7 @@ export class CustomGameEditor {
       }
     });
 
-    [
+    for (const input of [
       this.nameInput,
       this.modeSelect,
       this.gridWidthInput,
@@ -1148,10 +1150,11 @@ export class CustomGameEditor {
       this.pieceClimbingCheckbox,
       this.flip180Checkbox,
       this.floorKickCheckbox,
-    ].forEach((input) => {
+    ]) {
       input.addEventListener('input', () => this.updateSummary());
       input.addEventListener('change', () => this.updateSummary());
-    });
+    }
+
     
     this.container.querySelector('#btn-add-block')?.addEventListener('click', () => {
         const bt = new BlockType();
@@ -1203,7 +1206,7 @@ export class CustomGameEditor {
         this.pushRecentAction(`Updated special block color for ${block.name || 'selected block'}.`);
     });
 
-    [this.blockSpecialChanceInput, this.blockSpecialFrequencyInput].forEach((input) => {
+    for (const input of [this.blockSpecialChanceInput, this.blockSpecialFrequencyInput]) {
       input.addEventListener('change', () => {
         const block = this.getSelectedBlock();
         if (!block) return;
@@ -1212,7 +1215,8 @@ export class CustomGameEditor {
         this.updateSummary();
         this.pushRecentAction(`Updated special spawning rules for ${block.name || 'selected block'}.`);
       });
-    });
+    }
+
 
     this.blockPaletteList.addEventListener('click', (event) => {
       const target = (event.target as HTMLElement).closest('button[data-palette-index]') as HTMLButtonElement | null;
@@ -1254,7 +1258,7 @@ export class CustomGameEditor {
       this.pushRecentAction(`Removed palette color from ${block.name || 'selected block'}.`);
     });
 
-    [
+    for (const checkbox of [
       this.blockNormalCheckbox,
       this.blockGarbageCheckbox,
       this.blockFillerCheckbox,
@@ -1268,7 +1272,7 @@ export class CustomGameEditor {
       this.blockAddToExplodingChainCheckbox,
       this.blockRemoveColorFieldCheckbox,
       this.blockDiamondColorFieldCheckbox,
-    ].forEach((checkbox) => {
+    ]) {
       checkbox.addEventListener('change', () => {
         const block = this.getSelectedBlock();
         if (!block) return;
@@ -1289,7 +1293,8 @@ export class CustomGameEditor {
         this.updateSummary();
         this.pushRecentAction(`Updated block behavior flags for ${block.name || 'selected block'}.`);
       });
-    });
+    }
+
 
     this.container.querySelector('#btn-block-reward-selected-piece')?.addEventListener('click', () => {
       this.assignSelectedPieceAsBlockReward();
@@ -1437,11 +1442,11 @@ export class CustomGameEditor {
       if (pieceNameDisplay) {
           pieceNameDisplay.textContent = pt.name || `Piece ${ptIndex + 1}`;
       }
-      grid.innerHTML = '';
+      grid.replaceChildren();
       const maxRot = pt.rotationSet.size();
       if (maxRot <= 0) {
           this.container.querySelector('#rot-label')!.textContent = 'Rotation: none';
-          grid.innerHTML = '<div style="grid-column: span 4; color:#888;">Add a rotation to start editing this piece.</div>';
+          SafeHTML.set(grid, '<div style="grid-column: span 4; color:#888;">Add a rotation to start editing this piece.</div>');
           this.renderRotationOverview();
           this.updateSummary();
           return;
@@ -1478,12 +1483,14 @@ export class CustomGameEditor {
   }
 
   private switchTab(tabName: string) {
-    this.container.querySelectorAll('.tab-btn').forEach(btn => {
+    for (const btn of this.container.querySelectorAll('.tab-btn')) {
       btn.classList.toggle('active', (btn as HTMLElement).dataset.tab === tabName);
-    });
-    this.container.querySelectorAll('.tab-content').forEach(content => {
+    }
+
+    for (const content of this.container.querySelectorAll('.tab-content')) {
       content.classList.toggle('hidden', content.id !== `tab-${tabName}`);
-    });
+    }
+
   }
 
   private loadFromGameType() {
@@ -1524,13 +1531,14 @@ export class CustomGameEditor {
 
   private updateBlockList() {
     const previousValue = this.blockList.value;
-    this.blockList.innerHTML = '';
-    this.currentGameType.blockTypes.forEach(bt => {
+    this.blockList.replaceChildren();
+    for (const bt of this.currentGameType.blockTypes) {
       const option = document.createElement('option');
       option.value = bt.uuid;
       option.textContent = bt.name || 'Unnamed Block';
       this.blockList.appendChild(option);
-    });
+    }
+
     if (this.currentGameType.blockTypes.length === 0) {
       this.blockList.selectedIndex = -1;
     } else if (previousValue) {
@@ -1610,7 +1618,7 @@ export class CustomGameEditor {
       this.blockRemoveColorFieldCheckbox.checked = false;
       this.blockDiamondColorFieldCheckbox.checked = false;
       this.blockRewardLabel.textContent = 'No reward piece assigned.';
-      this.blockPaletteList.innerHTML = '';
+      this.blockPaletteList.replaceChildren();
       this.currentBlockPaletteIndex = 0;
       return;
     }
@@ -1642,10 +1650,10 @@ export class CustomGameEditor {
       ? this.currentGameType.pieceTypes.find((piece) => piece.uuid === block.makePieceTypeWhenCleared_UUID[0])?.name || 'custom reward piece'
       : null;
     this.blockRewardLabel.textContent = rewardPiece ? `Reward piece on clear: ${rewardPiece}` : 'No reward piece assigned.';
-    this.blockPaletteList.innerHTML = block.colors.map((color, index) => {
+    SafeHTML.set(this.blockPaletteList, block.colors.map((color, index) => {
       const activeClass = index === this.currentBlockPaletteIndex ? ' active' : '';
       return `<button type="button" class="block-palette-swatch${activeClass}" data-palette-index="${index}" style="background:${this.bobColorToHex(color)}" title="Palette color ${index + 1}"></button>`;
-    }).join('');
+    }).join(''));
     this.syncBlockConversionControls();
   }
 
@@ -1653,13 +1661,14 @@ export class CustomGameEditor {
     if (!this.pieceBlockOverrideSelect) return;
     const selectedPiece = this.currentGameType.pieceTypes[this.pieceList.selectedIndex] ?? null;
     const currentOverride = selectedPiece?.overrideBlockTypes_UUID?.[0] ?? '';
-    this.pieceBlockOverrideSelect.innerHTML = '<option value="">Use random/default block pool</option>';
-    this.currentGameType.blockTypes.forEach((block) => {
+    SafeHTML.set(this.pieceBlockOverrideSelect, '<option value="">Use random/default block pool</option>');
+    for (const block of this.currentGameType.blockTypes) {
       const option = document.createElement('option');
       option.value = block.uuid;
       option.textContent = block.name || 'Unnamed Block';
       this.pieceBlockOverrideSelect.appendChild(option);
-    });
+    }
+
     this.pieceBlockOverrideSelect.value = currentOverride;
     this.pieceBlockOverrideSelect.disabled = this.pieceList.selectedIndex === -1;
   }
@@ -1680,12 +1689,14 @@ export class CustomGameEditor {
     const removedUuid = block.uuid;
     const removedName = block.name || 'Unnamed Block';
     this.currentGameType.blockTypes = this.currentGameType.blockTypes.filter((candidate) => candidate.uuid !== removedUuid);
-    this.currentGameType.pieceTypes.forEach((piece) => {
+    for (const piece of this.currentGameType.pieceTypes) {
       piece.overrideBlockTypes_UUID = piece.overrideBlockTypes_UUID.filter((uuid) => uuid !== removedUuid);
-    });
-    this.currentGameType.blockTypes.forEach((candidate) => {
+    }
+
+    for (const candidate of this.currentGameType.blockTypes) {
       candidate.whenSetTurnAllTouchingBlocksOfFromTypesIntoToTypeAndFadeOut = candidate.whenSetTurnAllTouchingBlocksOfFromTypesIntoToTypeAndFadeOut.filter((pair) => pair.fromType_UUID !== removedUuid && pair.toType_UUID !== removedUuid);
-    });
+    }
+
     this.updateBlockList();
     this.updateSummary();
     this.pushRecentAction(`Removed block: ${removedName}`);
@@ -1768,29 +1779,29 @@ export class CustomGameEditor {
   private syncBlockConversionControls(): void {
     const block = this.getSelectedBlock();
     const options = ['<option value="">Select block</option>']
-      .concat(this.currentGameType.blockTypes.map((candidate) => `<option value="${candidate.uuid}">${candidate.name || 'Unnamed Block'}</option>`));
-    this.blockConversionFromSelect.innerHTML = options.join('');
-    this.blockConversionToSelect.innerHTML = options.join('');
+      .concat(this.currentGameType.blockTypes.map((candidate) => `<option value="${candidate.uuid}">${this.escapeHistoryText(candidate.name || "Unnamed Block")}</option>`));
+    SafeHTML.set(this.blockConversionFromSelect, options.join(''));
+    SafeHTML.set(this.blockConversionToSelect, options.join(''));
     const disabled = !block;
     this.blockConversionFromSelect.disabled = disabled;
     this.blockConversionToSelect.disabled = disabled;
 
     if (!block) {
-      this.blockConversionList.innerHTML = '<div style="font-size:12px; color:#888;">Select a block to edit conversion pairs.</div>';
+      SafeHTML.set(this.blockConversionList, '<div style="font-size:12px; color:#888;">Select a block to edit conversion pairs.</div>');
       return;
     }
 
     const entries = block.whenSetTurnAllTouchingBlocksOfFromTypesIntoToTypeAndFadeOut;
     if (!entries.length) {
-      this.blockConversionList.innerHTML = '<div style="font-size:12px; color:#888;">No conversion pairs configured.</div>';
+      SafeHTML.set(this.blockConversionList, '<div style="font-size:12px; color:#888;">No conversion pairs configured.</div>');
       return;
     }
 
-    this.blockConversionList.innerHTML = entries.map((pair, index) => {
+    SafeHTML.set(this.blockConversionList, entries.map((pair, index) => {
       const fromName = this.currentGameType.blockTypes.find((candidate) => candidate.uuid === pair.fromType_UUID)?.name || 'Unknown From';
       const toName = this.currentGameType.blockTypes.find((candidate) => candidate.uuid === pair.toType_UUID)?.name || 'Unknown To';
       return `<div style="display:flex; gap:8px; align-items:center; justify-content:space-between; background:#1b1b1b; border:1px solid #2f2f2f; border-radius:6px; padding:6px 8px;"><span style="font-size:12px; color:#ddd;">${this.escapeHistoryText(fromName)} → ${this.escapeHistoryText(toName)}</span><button data-conversion-index="${index}">Remove</button></div>`;
-    }).join('');
+    }).join(''));
   }
 
   private addSelectedBlockConversionPair(): void {
@@ -1844,13 +1855,14 @@ export class CustomGameEditor {
   }
 
   private updatePieceList() {
-    this.pieceList.innerHTML = '';
-    this.currentGameType.pieceTypes.forEach(pt => {
+    this.pieceList.replaceChildren();
+    for (const pt of this.currentGameType.pieceTypes) {
       const option = document.createElement('option');
       option.value = pt.uuid;
       option.textContent = pt.name || 'Unnamed Piece';
       this.pieceList.appendChild(option);
-    });
+    }
+
     this.updateSummary();
   }
 
@@ -1861,7 +1873,7 @@ export class CustomGameEditor {
       const pieceNameDisplay = this.container.querySelector('#piece-name-display');
       if (pieceNameDisplay) pieceNameDisplay.textContent = 'Select a piece';
       const grid = this.container.querySelector('#piece-shape-editor');
-      if (grid) grid.innerHTML = '<div style="grid-column: span 4; color:#888;">Add a piece to start editing.</div>';
+      if (grid) SafeHTML.set(grid, '<div style="grid-column: span 4; color:#888;">Add a piece to start editing.</div>');
       const rotLabel = this.container.querySelector('#rot-label');
       if (rotLabel) rotLabel.textContent = 'Rotation: none';
       this.updateSummary();
@@ -2100,12 +2112,13 @@ export class CustomGameEditor {
       return;
     }
 
-    duplicateIndices.forEach((index) => {
+    for (const index of duplicateIndices) {
       pt.rotationSet.rotations.splice(index, 1);
       if (this.currentEditingRotation >= index && this.currentEditingRotation > 0) {
         this.currentEditingRotation -= 1;
       }
-    });
+    }
+
 
     this.currentEditingRotation = Math.min(this.currentEditingRotation, Math.max(0, pt.rotationSet.size() - 1));
     this.renderPieceShapeEditor();
@@ -2139,12 +2152,13 @@ export class CustomGameEditor {
       return;
     }
 
-    emptyIndices.forEach((index) => {
+    for (const index of emptyIndices) {
       pt.rotationSet.rotations.splice(index, 1);
       if (this.currentEditingRotation >= index && this.currentEditingRotation > 0) {
         this.currentEditingRotation -= 1;
       }
-    });
+    }
+
 
     this.currentEditingRotation = Math.min(this.currentEditingRotation, Math.max(0, pt.rotationSet.size() - 1));
     this.renderPieceShapeEditor();
@@ -2268,16 +2282,16 @@ export class CustomGameEditor {
     const list = this.container.querySelector('#rotation-overview-list');
     if (!list) return;
 
-    list.innerHTML = '';
+    list.replaceChildren();
     const ptIndex = this.pieceList.selectedIndex;
     if (ptIndex === -1) {
-      list.innerHTML = '<div style="color:#777; font-size:12px;">Select a piece to inspect its rotations.</div>';
+      SafeHTML.set(list, '<div style="color:#777; font-size:12px;">Select a piece to inspect its rotations.</div>');
       return;
     }
 
     const pt = this.currentGameType.pieceTypes[ptIndex];
     if (!pt || pt.rotationSet.size() === 0) {
-      list.innerHTML = '<div style="color:#777; font-size:12px;">No rotations yet.</div>';
+      SafeHTML.set(list, '<div style="color:#777; font-size:12px;">No rotations yet.</div>');
       return;
     }
 
@@ -2327,11 +2341,12 @@ export class CustomGameEditor {
 
   private getTotalFilledCellCount(): number {
     let total = 0;
-    this.currentGameType.pieceTypes.forEach((pt) => {
+    for (const pt of this.currentGameType.pieceTypes) {
       for (let i = 0; i < pt.rotationSet.size(); i++) {
         total += pt.rotationSet.get(i).blockOffsets.length;
       }
-    });
+    }
+
     return total;
   }
 
@@ -2395,7 +2410,7 @@ export class CustomGameEditor {
       : 'none';
     const selectedBlockConversionCount = selectedBlock?.whenSetTurnAllTouchingBlocksOfFromTypesIntoToTypeAndFadeOut?.length || 0;
 
-    this.summaryPanel.innerHTML = `
+    SafeHTML.set(this.summaryPanel, `
       <h3>Rules Summary</h3>
       <ul>
         <li><span class="summary-highlight">Mode:</span> ${this.escapeHistoryText(String(this.modeSelect.value || this.currentGameType.gameMode))}</li>
@@ -2416,18 +2431,18 @@ export class CustomGameEditor {
         <li><span class="summary-highlight">Enabled rules:</span> ${this.escapeHistoryText(enabledRules.length > 0 ? enabledRules.join(', ') : 'none')}</li>
         <li><span class="summary-highlight">Share payload:</span> ${sharePayload.length} encoded chars</li>
       </ul>
-    `;
+    `);
   }
 
   private applyFormValuesToGameType(): void {
     this.currentGameType.name = this.nameInput.value;
     this.currentGameType.gameMode = this.modeSelect.value as GamePlayMode;
-    this.currentGameType.gridWidth = parseInt(this.gridWidthInput.value);
-    this.currentGameType.gridHeight = parseInt(this.gridHeightInput.value);
-    this.currentGameType.gravityRule_ticksToMoveDownBlocksOverBlankSpaces = parseInt(this.gravityInput.value);
-    this.currentGameType.maxLockDelayTicks = parseInt(this.lockDelayInput.value);
-    this.currentGameType.chainRule_AmountPerChain = parseInt(this.chainAmountInput.value);
-    this.currentGameType.numberOfNextPiecesToShow = parseInt(this.nextPiecesInput.value);
+    this.currentGameType.gridWidth = parseInt(this.gridWidthInput.value, 10);
+    this.currentGameType.gridHeight = parseInt(this.gridHeightInput.value, 10);
+    this.currentGameType.gravityRule_ticksToMoveDownBlocksOverBlankSpaces = parseInt(this.gravityInput.value, 10);
+    this.currentGameType.maxLockDelayTicks = parseInt(this.lockDelayInput.value, 10);
+    this.currentGameType.chainRule_AmountPerChain = parseInt(this.chainAmountInput.value, 10);
+    this.currentGameType.numberOfNextPiecesToShow = parseInt(this.nextPiecesInput.value, 10);
     this.currentGameType.moveDownAllLinesOverBlankSpacesAtOnce = this.cascadeGravityCheckbox.checked;
     this.currentGameType.gravityRule_onlyMoveDownDisconnectedBlocks = this.disconnectedGravityCheckbox.checked;
     this.currentGameType.chainRule_CheckRow = this.chainRowCheckbox.checked;
@@ -2547,7 +2562,7 @@ export class CustomGameEditor {
         : '';
 
       const cards = `${builtInCards}${slotCards}${historyCards}` || `<div class="library-card"><div class="library-title">No templates found matching filters.</div></div>`;
-      this.unifiedTemplateLibraryPanel.innerHTML = `<h3>Unified Template Library</h3><div class="library-filter-row">${filterButtons}</div><div class="library-grid">${cards}</div>`;
+      SafeHTML.set(this.unifiedTemplateLibraryPanel, `<h3>Unified Template Library</h3><div class="library-filter-row">${filterButtons}</div><div class="library-grid">${cards}</div>`);
   }
 
   private deletePresetSlot(slot: number): void {
@@ -2596,7 +2611,7 @@ export class CustomGameEditor {
           </div>
         </div>
       `).join('');
-      this.templateCatalogPanel.innerHTML = `<h3>Template Browser</h3><div class="template-catalog-filters">${filterButtons}</div><div class="template-catalog-grid">${cards}</div>`;
+      SafeHTML.set(this.templateCatalogPanel, `<h3>Template Browser</h3><div class="template-catalog-filters">${filterButtons}</div><div class="template-catalog-grid">${cards}</div>`);
   }
 
   private getPresetSlotMetadata(slot: number): PresetSlotMetadata | null {
@@ -2640,7 +2655,7 @@ export class CustomGameEditor {
               </div>
             </div>`;
       }).join('');
-      this.presetSlotsPanel.innerHTML = `<h3>Saved Template Slots</h3>${rows}`;
+      SafeHTML.set(this.presetSlotsPanel, `<h3>Saved Template Slots</h3>${rows}`);
   }
 
   private applyPresetToGameType(target: GameType, preset: PresetCatalogEntry['key']): void {
@@ -2871,10 +2886,10 @@ export class CustomGameEditor {
   private renderRecentActions(): void {
       if (!this.recentActionsPanel) return;
       if (this.recentActions.length === 0) {
-          this.recentActionsPanel.innerHTML = `
+          SafeHTML.set(this.recentActionsPanel, `
             <h3>Recent Actions</h3>
             <div class="recent-actions-empty">No recent editor actions yet.</div>
-          `;
+          `);
           return;
       }
 
@@ -2891,7 +2906,7 @@ export class CustomGameEditor {
           `;
       }).join('');
 
-      this.recentActionsPanel.innerHTML = `<h3>Recent Actions</h3>${rows}`;
+      SafeHTML.set(this.recentActionsPanel, `<h3>Recent Actions</h3>${rows}`);
   }
 
   private escapeHistoryText(value: string): string {
@@ -2921,10 +2936,10 @@ export class CustomGameEditor {
       if (!this.recentHistoryPanel) return;
       const entries = this.getRecentHistory();
       if (entries.length === 0) {
-          this.recentHistoryPanel.innerHTML = `
+          SafeHTML.set(this.recentHistoryPanel, `
             <h3>Recent Share / Import History</h3>
             <div class="recent-history-empty">No recent shared or imported rulesets yet.</div>
-          `;
+          `);
           return;
       }
 
@@ -2946,7 +2961,7 @@ export class CustomGameEditor {
           `;
       }).join('');
 
-      this.recentHistoryPanel.innerHTML = `<h3>Recent Share / Import History</h3>${rows}`;
+      SafeHTML.set(this.recentHistoryPanel, `<h3>Recent Share / Import History</h3>${rows}`);
   }
 
   private loadRecentHistoryEntry(index: number): void {

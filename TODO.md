@@ -23,7 +23,13 @@
 - [x] **GameSequence `#cartridge=` serialization (`v3.0.43`)**: Added `toJSON()`/`fromJSON()` to `GameSequence`, upgraded `GameSequenceEditorScene.shareSequence()` from dead `#sequence=` URL to working `#cartridge=` deep link.
 - [x] **8-directional player walk animations**: Verified already fully implemented — `DIR_NAMES` mapping, `has8Dir` detection, walk/run/idle/turn states, smooth interpolation for 8-dir sprites, footstep audio sync.
 
+### Completed (`v3.0.44`)
+- [x] **DOM-safe rendering (`v3.0.44`)**: Created `SafeHTML` utility (`DOMParser` + `replaceChildren`, zero `innerHTML`). Eliminated all 25 `innerHTML` XSS vectors in `CustomGameEditor.ts` via `SafeHTML.set()`. Also converted 14 `forEach` → `for...of` and added missing `parseInt` radix parameters.
+
+### Completed (`v3.0.56`)
+- [x] **Semantic vector search (`v3.0.56`)**: `@xenova/transformers` + `Xenova/all-MiniLM-L6-v2` (384-dim ONNX) deployed on server. `searchMemories()` uses cosine similarity (70% semantic + 20% heat + 10% recency) with keyword fallback. `storeMemory()` generates real embeddings.
+
 ## Upcoming / Actionable Backlog
-- [ ] Embed a real 384-dim sentence-transformer model on the server so LanceDB memory search uses semantic vector similarity instead of keyword overlap.
 - [ ] Set `OPENAI_API_KEY` in `/etc/bobsgameweb-server.env` on Hetzner to activate live GPT-4o-mini NPC dialogue (currently deterministic fallback).
-- [ ] Refactor 25 pre-existing `innerHTML` usages in `CustomGameEditor.ts` to DOM-safe `createElement`/`textContent` (remaining template-literal rendering paths).
+- [x] ~~Refactor `MainMenuScene.ts` and `WorldScene.ts` template-literal HTML rendering paths~~ — verified: both use Pixi.js rendering, no DOM `innerHTML` present. Item satisfied.
+- [ ] Address remaining 9 npm vulnerabilities (8 moderate, 1 high) — requires `electron-builder@25.1.0` downgrade or `esbuild@0.28.2` major bump. Reduced from 62 → 9 over the session (0 critical).

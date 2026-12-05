@@ -1,3 +1,4 @@
+import { SafeHTML } from "../ui/SafeHTML";
 import { Container, Graphics, Application, FederatedPointerEvent, Texture, Sprite } from 'pixi.js';
 import { MapData } from '../../shared/MapData';
 import { GameMap } from '../engine/map/GameMap';
@@ -92,7 +93,7 @@ export class MapEditor {
     }
 
     private buildUI(): void {
-        this.container.innerHTML = `
+        SafeHTML.set(this.container, `
             <style>
                 .map-editor-ui {
                     position: absolute; top: 0; left: 0; width: 100%; height: 100%;
@@ -223,7 +224,7 @@ export class MapEditor {
                 <div style="flex-grow:1"></div>
                 <div id="coords-text">X: 0, Y: 0</div>
             </div>
-        `;
+        `);
 
         this.setupEventListeners();
         this.renderLayerList();
@@ -232,12 +233,13 @@ export class MapEditor {
     }
 
     private setupEventListeners(): void {
-        this.container.querySelectorAll('.tab-btn').forEach(btn => {
+        for (const btn of this.container.querySelectorAll('.tab-btn')) {
             btn.addEventListener('click', (e) => {
                 const tab = (e.target as HTMLElement).dataset.tab!;
                 this.switchTab(tab);
             });
-        });
+        }
+
 
         this.container.querySelector('#btn-save-server')?.addEventListener('click', () => this.saveToServer());
         this.container.querySelector('#btn-load-server')?.addEventListener('click', () => this.loadFromServer());
@@ -286,13 +288,13 @@ export class MapEditor {
 
         this.container.querySelector('#sprite-tool-pencil')?.addEventListener('click', (e) => {
             this.spriteTool = 'pencil';
-            this.container.querySelectorAll('#sprite-tool-pencil, #sprite-tool-fill').forEach(btn => btn.classList.remove('selected'));
+            for (const btn of this.container.querySelectorAll('#sprite-tool-pencil, #sprite-tool-fill')) btn.classList.remove('selected');
             (e.target as HTMLElement).classList.add('selected');
         });
 
         this.container.querySelector('#sprite-tool-fill')?.addEventListener('click', (e) => {
             this.spriteTool = 'fill';
-            this.container.querySelectorAll('#sprite-tool-pencil, #sprite-tool-fill').forEach(btn => btn.classList.remove('selected'));
+            for (const btn of this.container.querySelectorAll('#sprite-tool-pencil, #sprite-tool-fill')) btn.classList.remove('selected');
             (e.target as HTMLElement).classList.add('selected');
         });
 
@@ -321,8 +323,8 @@ export class MapEditor {
 
     private renderAssetList(files: string[]): void {
         const list = this.container.querySelector('#asset-browser-list')!;
-        list.innerHTML = '';
-        files.forEach(file => {
+        list.replaceChildren();
+        for (const file of files) {
             const item = document.createElement('div');
             item.style.padding = '5px';
             item.style.borderBottom = '1px solid #333';
@@ -333,12 +335,13 @@ export class MapEditor {
                 alert(`Selected asset: ${file}`);
             };
             list.appendChild(item);
-        });
+        }
+
     }
 
     private updateTimeline(): void {
         const timeline = this.container.querySelector('#timeline')!;
-        timeline.innerHTML = '';
+        timeline.replaceChildren();
         for (let i = 0; i < this.spriteFrames.length; i++) {
             const frame = document.createElement('div');
             frame.style.minWidth = '20px';
@@ -479,13 +482,13 @@ export class MapEditor {
 
     private switchTab(tab: string): void {
         this.activeTab = tab;
-        this.container.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', (btn as HTMLElement).dataset.tab === tab));
-        this.container.querySelectorAll('.editor-panel').forEach(panel => panel.classList.add('hidden'));
+        for (const btn of this.container.querySelectorAll('.tab-btn')) btn.classList.toggle('active', (btn as HTMLElement).dataset.tab === tab);
+        for (const panel of this.container.querySelectorAll('.editor-panel')) panel.classList.add('hidden');
         this.container.querySelector(`#panel-${tab}`)?.classList.remove('hidden');
     }
 
     private updateMapToolUI(target: HTMLElement): void {
-        this.container.querySelectorAll('#tool-pencil, #tool-fill, #tool-rect, #tool-entity, #tool-autotile').forEach(btn => btn.classList.remove('selected'));
+        for (const btn of this.container.querySelectorAll('#tool-pencil, #tool-fill, #tool-rect, #tool-entity, #tool-autotile')) btn.classList.remove('selected');
         target.classList.add('selected');
     }
 
@@ -549,7 +552,7 @@ export class MapEditor {
 
     private renderLayerList(): void {
         const list = this.container.querySelector('#layer-list')!;
-        list.innerHTML = '';
+        list.replaceChildren();
         const layerNames = ["GROUND", "G-DETAIL", "G-SHADOW", "OBJECT", "O-DETAIL", "O-SHADOW", "ABOVE", "A-DETAIL", "S-SHADOW", "HIT", "L-MASK", "CAMERA", "ENTITY", "LIGHT", "AREA", "DOOR", "SHADER"];
         for (let i = 0; i < MapData.layers; i++) {
             const item = document.createElement('div');
@@ -562,7 +565,7 @@ export class MapEditor {
 
     private renderTileList(): void {
         const list = this.container.querySelector('#tile-list')!;
-        list.innerHTML = '';
+        list.replaceChildren();
         for (let i = 0; i < 100; i++) {
             const item = document.createElement('div');
             item.className = `tile-item ${this.selectedTile === i ? 'selected' : ''}`;

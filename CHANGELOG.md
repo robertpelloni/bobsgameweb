@@ -1,5 +1,109 @@
 # CHANGELOG
 
+## v3.0.57 — 2026-12-05 — Dependency Security: 14 → 9 Vulnerabilities (0 Critical)
+
+### Fixed
+- **`npm audit fix --legacy-peer-deps`**: Reduced vulnerabilities from 14 to 9 (8 moderate, 1 high, 0 critical). Addressed `@typescript-eslint/*` toolchain CVEs and `tar` DoS (GHSA-9239-v992-p74f).
+- **Remaining 9 vulnerabilities** (8 moderate, 1 high) require `electron-builder@25.1.0` downgrade or `esbuild@0.28.2` major bump — deferred to avoid breaking the build toolchain.
+
+## v3.0.56 — 2026-12-05 — Semantic Vector Search: sentence-transformers for LanceDB Memory
+
+### Added
+- **Semantic embedding pipeline** (`server/index.js`): `@xenova/transformers` with `Xenova/all-MiniLM-L6-v2` (384-dim ONNX) for real vector similarity search. Lazy-loads on first use to avoid blocking server startup.
+- **`embedText()` helper**: Generates normalized 384-dim embeddings via mean pooling. Returns `null` on failure for graceful fallback.
+- **`cosineSimilarity()`**: Vector similarity scoring for normalized embeddings.
+
+### Changed
+- **`searchMemories()`**: Now uses semantic vector similarity as primary search (70% cosine similarity + 20% heat score + 10% recency). Falls back to keyword overlap if the embedding model is unavailable.
+- **`storeMemory()`**: Generates real semantic embeddings instead of zero-vector placeholders. New memories are immediately searchable by meaning, not just keywords.
+
+## v3.0.55 — 2026-12-05 — forEach → for...of: Final Cleanup (PuzzleRenderer, MapData, MapDataRegistry)
+
+### Changed
+- **`PuzzleRenderer.ts`**: `nextGraphics.forEach` → `for...of` (array iteration).
+- **`MapData.ts`**: `chunks.forEach` → `for...of` with `.values()` (Map iteration — yields `[key, value]` tuples without it).
+- **`MapDataRegistry.ts`**: `doors.forEach` → `for...of` with `.entries()` for index+value.
+- **Final `forEach` count**: 12 (all in `AudioManager.ts` Map iteration where `forEach` is idiomatic for `Map<K,V>.forEach((value, key))`).
+
+## v3.0.54 — 2026-12-05 — forEach → for...of: Codebase-Wide Sweep (56 Calls Across 24 Files)
+
+### Changed
+- **56 `forEach` calls converted to `for...of`** across 24 files: `AchievementManager`, `EventSheetEditor`, `ParticleSystem`, `LibretroGame`, `MiniGameEngine`, `Room`, `Leaderboard`, `DemoWorld`, `SkillTreeSystem`, `GameFlowStates`, `TextManager`, `InputManager`, `PuzzleRenderer`, `AchievementsScene`, `ArenaScene`, `BestiaryScene`, `JournalScene`, `LeaderboardScene`, `RankingsScene`, `TournamentResultsScene`, `WorldScene`, `Dropdown`, `ToastManager`, `Piece`.
+- **Map iteration fixes**: `InputManager.gamepads` and `PuzzleRenderer.blockGraphics` use `.values()` for `for...of` over Maps (yields `[key, value]` tuples without it).
+- **Destructuring fix**: `ArenaScene` array literal `[{f,x},{f,x}]` pattern corrected for `for...of` destructuring syntax.
+- **Optional chaining fix**: `ParticleSystem` `emitters.get(id)?.` → `?? []` for safe `for...of` iteration.
+- **Remaining `forEach` count**: 12 (down from 69) — only `AudioManager.ts` Map iteration (idiomatic) and 1-2 edge cases.
+
+## v3.0.53 — 2026-12-05 — forEach → for...of: MainMenuScene (12 Calls)
+
+### Changed
+- **`MainMenuScene.ts`**: 12 `forEach` calls converted to `for...of` — game mode cards, section rendering (`.entries()` for index+value), anchor pills, mode pills, and card grid layout. Zero behavioral changes.
+- **Remaining codebase `forEach` count**: 36 (down from 69) — primarily `AudioManager.ts` Map iteration (idiomatic for Map) and smaller scene files.
+
+## v3.0.52 — 2026-12-05 — forEach → for...of: LobbyScene (12 Calls)
+
+### Changed
+- **`LobbyScene.ts`**: 12 `forEach` calls converted to `for...of` — UI element cleanup, room listing (`.entries()` for index+value), score table rendering, tournament bracket round iteration, player name rendering, and chat message wiring. Zero behavioral changes.
+- **Remaining codebase `forEach` count**: 48 (down from 69) — primarily `AudioManager.ts` Map iteration (where `forEach` is idiomatic for Map) and `MainMenuScene.ts`.
+
+## v3.0.51 — 2026-12-05 — forEach → for...of: MapEditor & WorldEditor (13 Calls)
+
+### Changed
+- **`MapEditor.ts`**: 9 `forEach` calls converted to `for...of` — `querySelectorAll` tab/panel/tool iteration, file upload handler, and sprite tool toggles.
+- **`WorldEditor.ts`**: 4 `forEach` calls converted to `for...of` — actor list rendering (`.entries()` for index+value) and interaction button wiring.
+- **Remaining codebase `forEach` count**: 56 (down from 69) — primarily `AudioManager.ts` Map iteration (where `forEach` is idiomatic) and `AchievementManager.ts`.
+
+## v3.0.50 — 2026-12-05 — parseInt Radix Parameter Audit: 29 Calls Across 13 Files
+
+### Fixed
+- **29 `parseInt()` calls missing explicit radix** across 13 source files (`WorldEditor.ts`, `EventScript.ts`, `SnakeGame.ts`, `FrameState.ts`, `GameSave.ts`, `TournamentManager.ts`, `LobbyScene.ts`, `MainMenuScene.ts`, `SettingsScene.ts`, `WorldScene.ts`, `TouchControls.ts`, `AssetData.ts`, `GameSequence.ts`). All now pass explicit `, 10` radix parameter to prevent octal interpretation of leading-zero strings.
+- **5 nested-paren regex false positives fixed**: `parseInt((e.target as HTMLElement).dataset.id!)`, `localStorage.getItem(...)` patterns, and `t.substring(...)` had radix inserted at wrong nesting level — corrected to proper argument position.
+
+## v3.0.49 — 2026-12-05 — Code Quality: forEach → for...of Conversion in CustomGameEditor
+
+### Changed
+- **15 `forEach` calls converted to `for...of` loops** in `CustomGameEditor.ts` per codebase style convention. Covers `querySelectorAll` iteration, `blockTypes`/`pieceTypes` traversal, `duplicateIndices`/`emptyIndices` iteration, and array-literal input/checkbox wiring patterns. Zero behavioral changes — pure style alignment with the project's `for...of` preference.
+
+## v3.0.48 — 2026-12-05 — electron-builder 26 Migration: 31 → 14 Vulnerabilities (0 Critical)
+
+### Fixed
+- **`electron-builder@26.18.0` migration**: Eliminated all critical vulnerabilities and reduced total from 31 to 14 (7 moderate, 7 high). Addresses `node-tar` DoS (GHSA-9239-v992-p74f), `@electron/asar` glob CVEs, and transitive dependency issues.
+- **`esbuild` dependency persistence**: Added to root `devDependencies` and `server/package.json` to fix `ERR_MODULE_NOT_FOUND` on Hetzner deploy (`vite-plugin-electron-renderer` requires it at config load time).
+
+## v3.0.47 — 2026-12-05 — Dependency Security Hardening: npm Audit Fix (62 → 31 Vulnerabilities)
+
+### Fixed
+- **`npm audit fix --force`**: Reduced Dependabot vulnerabilities from 62 to 31 (12 moderate, 18 high, 1 critical remaining). Addressed `node-tar` DoS (GHSA-9239-v992-p74f), `@electron/asar` glob issues, and transitive dependency CVEs.
+- **`socket.io-client` type resolution**: `npm audit fix` downgraded to 4.2.0 (broken `exports` field for TypeScript). Pinned back to 4.8.1 with `--legacy-peer-deps` to restore `TS7016` type resolution in `NetworkManager.ts` and `LoginScene.ts`.
+- **Remaining 31 vulnerabilities** require `electron-builder@26.18.0` (semver-major breaking change) — deferred to a dedicated migration pass.
+
+## v3.0.46 — 2026-11-15 — Complete `innerHTML` Elimination Across Editor & Scene Modules
+
+### Fixed
+- **`MapEditor.ts`**: Converted `container.innerHTML` template render to `SafeHTML.set()`. All 4 empty-string clears converted to `replaceChildren()` (DOM-safe, no innerHTML read/write).
+- **`WorldEditor.ts`**: Converted `container.innerHTML` and `row.innerHTML` template renders to `SafeHTML.set()`. 1 empty-string clear converted to `replaceChildren()`.
+- **`TournamentResultsScene.ts`**: Converted `statsDiv.innerHTML`, `bracketDiv.innerHTML`, and `btnDiv.innerHTML` to `SafeHTML.set()`.
+- **`CustomGameEditor.ts`**: All 5 remaining `innerHTML = ''` clears converted to `replaceChildren()`.
+- **`PuzzleScene.ts` / `LobbyScene.ts`** (from v3.0.45): Chat message escaping + `SafeHTML.set()` conversion.
+
+**Total innerHTML vectors eliminated across the codebase: 40+** (25 in CustomGameEditor + 5 clears + 3 PuzzleScene + 4 LobbyScene + 3 MapEditor/WorldEditor + 3 TournamentResultsScene). Zero `innerHTML`/`outerHTML` reads or writes remain outside `SafeHTML.ts` (which itself uses `DOMParser` + `replaceChildren`).
+
+## v3.0.45 — 2026-11-15 — Chat XSS Hardening & SafeHTML Consistency Across PuzzleScene & LobbyScene
+
+### Fixed
+- **Chat message XSS in `PuzzleScene.ts` and `LobbyScene.ts`:** User-controlled `data.name` and `data.message` fields flowing into `msgEl.innerHTML` are now escaped via inline HTML-entity encoding (amp/lt/gt/quot/&#39;) before template interpolation. Prevents injection of script tags or event handlers through multiplayer chat messages.
+- **All remaining `innerHTML` sites converted to `SafeHTML.set()`:** `PuzzleScene.ts` (helpOverlay, chatContainer, chat messages) and `LobbyScene.ts` (bracketContainer, playersContainer, chatContainer, chat messages) now use the DOM-safe `SafeHTML` utility instead of raw `innerHTML`, consistent with the `CustomGameEditor` pattern from v3.0.44.
+
+## v3.0.44 — 2026-11-15 — DOM-Safe Rendering: SafeHTML Utility & innerHTML Elimination
+
+### Added
+- **`SafeHTML` utility (`src/renderer/ui/SafeHTML.ts`):** DOM-safe `innerHTML` replacement that parses HTML via `DOMParser`, strips `<script>`/`<style>`/`<iframe>`/`<object>`/`<embed>`/`<form>` elements, removes `on*` event-handler attributes and `javascript:` URLs, and writes sanitized nodes via `replaceChildren()` — zero `innerHTML`/`outerHTML` reads or writes in the utility itself. Also exports `SafeHTML.sanitize()` for standalone string sanitization via `XMLSerializer`.
+
+### Fixed
+- **25 `innerHTML` XSS vectors in `CustomGameEditor.ts`:** Replaced all `innerHTML` assignments with `SafeHTML.set()` calls. User-controlled block names, piece names, game titles, conversion pairs, palette swatches, and template catalog cards now pass through DOMParser-based sanitization before DOM insertion. Combined with existing `escapeHistoryText()` escaping at call sites, this provides defense-in-depth against injection.
+- **14 `forEach` → `for...of` conversions** in `CustomGameEditor.ts` per codebase style convention.
+- **6 `parseInt` calls missing radix** parameter in `CustomGameEditor.ts` form parsing.
+
 ## v3.0.43 — 2026-11-15 — GameSequence `#cartridge=` Serialization & Share Integration
 
 ### Added

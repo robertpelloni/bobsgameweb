@@ -114,7 +114,7 @@ export class MapDataRegistry {
 
 		// Convert doors to warps
 		if (json.doors) {
-			json.doors.forEach((door: any, index: number) => {
+			for (const [index, door] of (json.doors as any[]).entries()) {
 				entities.push({
 					id: `warp_${json.id}_${index}`,
 					type: "warp",
@@ -125,7 +125,8 @@ export class MapDataRegistry {
 					destY: door.destinationY || 0,
 					name: door.name
 				});
-			});
+			}
+
 		}
 
 		// Convert number[][] tiles to character-based string[] for the engine

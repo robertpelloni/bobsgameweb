@@ -1,3 +1,4 @@
+import { SafeHTML } from "../ui/SafeHTML";
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { Scene, SceneConfig } from '../state/Scene';
 
@@ -69,7 +70,7 @@ export class TournamentResultsScene extends Scene<SceneConfig> {
         statsDiv.style.border = '1px solid #ffcc00';
         statsDiv.style.fontFamily = 'monospace';
 
-        statsDiv.innerHTML = `
+        SafeHTML.set(statsDiv, `
             <h3 style="margin-top:0; color:#ffcc00; text-align:center;">TOURNAMENT STATS</h3>
             <div style="display:flex; justify-content:space-between; margin: 10px 0;">
                 <span>Total Matches:</span>
@@ -83,7 +84,7 @@ export class TournamentResultsScene extends Scene<SceneConfig> {
                 <span>Highest Chain:</span>
                 <span>${this.data.stats.topChain}</span>
             </div>
-        `;
+        `);
 
         document.body.appendChild(statsDiv);
         this.uiElements.push(statsDiv);
@@ -103,7 +104,7 @@ export class TournamentResultsScene extends Scene<SceneConfig> {
         bracketDiv.style.alignItems = 'center';
         bracketDiv.style.justifyContent = 'center';
         bracketDiv.style.color = '#888';
-        bracketDiv.innerHTML = 'Final Bracket State Visualization (Stub)';
+        SafeHTML.set(bracketDiv, 'Final Bracket State Visualization (Stub)');
         
         document.body.appendChild(bracketDiv);
         this.uiElements.push(bracketDiv);
@@ -115,9 +116,9 @@ export class TournamentResultsScene extends Scene<SceneConfig> {
         btnDiv.style.left = '50%';
         btnDiv.style.bottom = '50px';
         btnDiv.style.transform = 'translateX(-50%)';
-        btnDiv.innerHTML = `
+        SafeHTML.set(btnDiv, `
             <button id="exitTourneyBtn" style="padding: 15px 30px; font-size: 20px; background: #ffcc00; color: black; border: none; font-weight: bold; cursor: pointer; border-radius: 4px;">RETURN TO LOBBY</button>
-        `;
+        `);
         document.body.appendChild(btnDiv);
         this.uiElements.push(btnDiv);
 
@@ -131,7 +132,7 @@ export class TournamentResultsScene extends Scene<SceneConfig> {
     }
 
     protected async destroy(): Promise<void> {
-        this.uiElements.forEach(el => el.remove());
+        for (const el of this.uiElements) el.remove();
         this.uiElements = [];
     }
 }

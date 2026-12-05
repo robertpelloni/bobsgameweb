@@ -116,16 +116,84 @@ let memoriesTable = null;
 	}
 })();
 
+// ============================================================
+// Semantic Embedding (sentence-transformers via ONNX)
+// Uses all-MiniLM-L6-v2 (384-dim) for real vector similarity.
+// Lazy-loads on first use to avoid blocking server startup.
+// ============================================================
+let _embedder = null;
+let _embedderLoading = null;
+
+async function getEmbedder() {
+	if (_embedder) return _embedder;
+	if (_embedderLoading) return _embedderLoading;
+	_embedderLoading = (async () => {
+		try {
+			const { pipeline } = await import("@xenova/transformers");
+			// all-MiniLM-L6-v2 produces 384-dim embeddings, matching our LanceDB schema
+			_embedder = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
+			console.log("[Memory] Semantic embedder loaded (all-MiniLM-L6-v2, 384-dim)");
+			return _embedder;
+		} catch (e) {
+			console.warn("[Memory] Embedder unavailable, falling back to keyword search:", e?.message || e);
+			_embedderLoading = null;
+			return null;
+		}
+	})();
+	return _embedderLoading;
+}
+
+async function embedText(text) {
+	const embedder = await getEmbedder();
+	if (!embedder) return null;
+	try {
+		const output = await embedder(String(text || ""), { pooling: "mean", normalize: true });
+		return Array.from(output.data);
+	} catch (e) {
+		console.warn("[Memory] Embed error:", e?.message || e);
+		return null;
+	}
+}
+
 /**
- * Search lancedb memories by keyword relevance (no embedding model needed).
- * Returns top-K memories ranked by keyword overlap + heat_score + recency.
+ * Cosine similarity between two vectors (both assumed normalized).
+ */
+function cosineSimilarity(a, b) {
+	if (!a || !b || a.length !== b.length) return 0;
+	let dot = 0;
+	for (let i = 0; i < a.length; i++) dot += a[i] * b[i];
+	return dot;
+}
+
+/**
+ * Search lancedb memories by semantic vector similarity.
+ * Falls back to keyword overlap if the embedding model is unavailable.
+ * Returns top-K memories ranked by cosine similarity + heat_score + recency boost.
  */
 async function searchMemories(query, limit = 5) {
 	if (!memoriesTable) return [];
 	try {
-		const q = String(query || "").toLowerCase().trim();
+		const q = String(query || "").trim();
 		if (!q) return [];
-		const words = q.split(/\s+/).filter((w) => w.length > 2).slice(0, 10);
+
+		// Try semantic search first
+		const queryVec = await embedText(q);
+		if (queryVec) {
+			const rows = await memoriesTable.query().limit(500).toArray();
+			const scored = rows.map((r) => {
+				const vec = Array.isArray(r.vector) ? r.vector : JSON.parse(r.vector || "[]");
+				const sim = cosineSimilarity(queryVec, vec);
+				// Blend: 70% semantic similarity + 20% heat + 10% recency
+				const heat = (r.heat_score || 0) / 10;
+				const recency = (r.last_accessed_at || 0) / 1e12 / 100;
+				return { ...r, _score: sim * 0.7 + heat * 0.2 + recency * 0.1 };
+			});
+			scored.sort((a, b) => b._score - a._score);
+			return scored.filter((r) => r._score > 0.1).slice(0, limit);
+		}
+
+		// Fallback: keyword overlap (original behavior)
+		const words = q.toLowerCase().split(/\s+/).filter((w) => w.length > 2).slice(0, 10);
 		if (words.length === 0) return [];
 		const rows = await memoriesTable.query().limit(200).toArray();
 		const scored = rows.map((r) => {
@@ -152,9 +220,11 @@ async function storeMemory(text, metadata = {}) {
 	if (!memoriesTable) return false;
 	try {
 		const now = Date.now();
+		// Generate a real semantic embedding for the memory text
+		const vec = await embedText(text) || new Array(384).fill(0);
 		await memoriesTable.add([
 			{
-				vector: new Array(384).fill(0),
+				vector: vec,
 				text: String(text || "").slice(0, 1000),
 				heat_score: 1.0,
 				last_accessed_at: now,

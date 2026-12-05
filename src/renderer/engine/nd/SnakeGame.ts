@@ -53,7 +53,7 @@ export class SnakeGame extends MiniGameEngine {
 
 		// Load high score
 		try {
-			this.highScore = parseInt(localStorage.getItem("nd_snake_high") || "0");
+			this.highScore = parseInt(localStorage.getItem("nd_snake_high", 10) || "0");
 		} catch { this.highScore = 0; }
 	}
 

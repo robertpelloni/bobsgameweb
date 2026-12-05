@@ -58,7 +58,7 @@ export class RankingsScene extends Scene {
         headers.position.set(this.width / 2 - 250, 120);
         this.listContainer.addChild(headers);
 
-        scores.forEach((s, i) => {
+        for (const [i, s] of scores.entries()) {
             const row = new Container();
             row.position.set(this.width / 2 - 250, 160 + i * 35);
             
@@ -95,7 +95,8 @@ export class RankingsScene extends Scene {
             }
 
             this.listContainer.addChild(row);
-        });
+        }
+
     }
 
     private playReplay(replayB64: string): void {

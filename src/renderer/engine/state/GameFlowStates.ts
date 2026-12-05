@@ -65,7 +65,7 @@ export class TitleScreenState {
         this.container.addChild(sub);
 
         // Menu options
-        this.menuOptions.forEach((opt, i) => {
+        for (const [i, opt] of this.menuOptions.entries()) {
             const selected = i === this.menuCursorPos;
             const style = new TextStyle({
                 fontFamily: 'Arial, sans-serif',
@@ -79,7 +79,8 @@ export class TitleScreenState {
             text.anchor.set(0.5);
             text.position.set(this.width / 2, this.height / 2 + 40 + i * 32);
             this.container.addChild(text);
-        });
+        }
+
 
         // Version
         const verStyle = new TextStyle({ fontFamily: 'monospace', fontSize: 11, fill: 0x444444 });
@@ -250,7 +251,7 @@ export class LobbyState {
             empty.position.set(this.width / 2, this.height / 2);
             this.container.addChild(empty);
         } else {
-            this.rooms.forEach((room, i) => {
+            for (const [i, room] of this.rooms.entries()) {
                 const selected = i === this.cursorPos;
                 const rowBg = new Graphics();
                 rowBg.rect(40, 65 + i * 28, this.width - 80, 26);
@@ -268,7 +269,8 @@ export class LobbyState {
                 });
                 text.position.set(48, 68 + i * 28);
                 this.container.addChild(text);
-            });
+            }
+
         }
 
         return this.container;

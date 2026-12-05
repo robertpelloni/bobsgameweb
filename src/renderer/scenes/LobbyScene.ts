@@ -1,4 +1,5 @@
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { SafeHTML } from '../ui/SafeHTML';
 import { Scene, SceneConfig } from '../state/Scene';
 import { StateManager } from '../state/StateManager';
 import { SceneTransition } from '../state/SceneTransition';
@@ -115,7 +116,7 @@ export class LobbyScene extends Scene {
             const isPrivate = (document.getElementById('roomPrivateInput') as HTMLInputElement).checked;
             const isTournament = (document.getElementById('roomTournamentInput') as HTMLInputElement).checked;
             const gameMode = (document.getElementById('gameModeInput') as HTMLSelectElement).value;
-            const startLevel = parseInt((document.getElementById('startLevelInput') as HTMLInputElement).value) || 1;
+            const startLevel = parseInt((document.getElementById('startLevelInput') as HTMLInputElement).value, 10) || 1;
             this.isSpectator = false;
             this.networkManager.createRoom({ name, password, isPrivate, gameMode, startLevel, isTournament });
         };
@@ -165,7 +166,7 @@ export class LobbyScene extends Scene {
 
         this.networkManager.on('joinedRoom', (room: any) => {
             this.titleText.text = `Waiting in ${room.name}...`;
-            this.uiElements.forEach(el => el.style.display = 'none');
+            for (const el of this.uiElements) el.style.display = 'none';
             this.roomListContainer.visible = false;
             this.leaderboardContainer.visible = false;
             
@@ -210,10 +211,11 @@ export class LobbyScene extends Scene {
     private refreshRoomList(): void {
         this.networkManager.listRooms((rooms: LobbyRoomExt[]) => {
             this.roomListContainer.removeChildren();
-            rooms.forEach((room, index) => {
+            for (const [index, room] of rooms.entries()) {
                 const roomRow = this.createRoomRow(room, index);
                 this.roomListContainer.addChild(roomRow);
-            });
+            }
+
         });
     }
 
@@ -225,14 +227,15 @@ export class LobbyScene extends Scene {
             title.position.set(600, 200);
             this.leaderboardContainer.addChild(title);
 
-            data.scores.forEach((score, index) => {
+            for (const [index, score] of data.scores.entries()) {
                 const row = new Container();
                 row.position.set(600, 250 + index * 40);
                 const eloStr = score.elo ? ` [${score.elo}]` : "";
                 const text = new Text({ text: `${index + 1}. ${score.name}${eloStr}: ${score.score} pts`, style: { fill: '#ffffff', fontSize: 20 } });
                 row.addChild(text);
                 this.leaderboardContainer.addChild(row);
-            });
+            }
+
         });
     }
 
@@ -345,11 +348,11 @@ export class LobbyScene extends Scene {
             // Very basic visual representation using flexbox
             const rounds = [1, 2]; // Hardcoded for dummy data demo
             
-            rounds.forEach(r => {
+            for (const r of rounds) {
                 const roundMatches = data.matches.filter((m: any) => m.round === r);
                 html += `<div style="display:flex; flex-direction:column; justify-content:space-around; height:100%;">
 `;
-                roundMatches.forEach((m: any) => {
+                for (const m of roundMatches as any[]) {
                     html += `
                         <div style="border: 1px solid #666; padding: 10px; margin: 10px; background: #222; min-width: 120px; text-align: center;">
                             <div style="border-bottom: 1px solid #444; padding-bottom: 5px;">${m.p1 || '-'}</div>
@@ -357,14 +360,16 @@ export class LobbyScene extends Scene {
                             ${m.winner ? `<div style="color: #ffcc00; margin-top: 5px; font-weight: bold;">Winner: ${m.winner}</div>` : ''}
                         </div>
                     `;
-                });
+                }
+
                 html += `</div>`;
-            });
+            }
+
             
             html += `</div>`;
             html += `<button id="closeBracketBtn" style="padding: 10px; background: #ffcc00; color: black; font-weight: bold; border: none; cursor: pointer; margin-top: 10px;">Close Bracket</button>`;
             
-            this.bracketContainer.innerHTML = html;
+            SafeHTML.set(this.bracketContainer, html);
             document.body.appendChild(this.bracketContainer);
             this.uiElements.push(this.bracketContainer);
 
@@ -403,12 +408,13 @@ export class LobbyScene extends Scene {
         
         let html = `<h3 style="margin-top:0; color:#00ff00; border-bottom:1px solid #444; padding-bottom:5px;">Players (${playerNames.length})</h3>`;
         html += `<ul style="list-style:none; padding:0; margin:0; margin-top:10px;">`;
-        playerNames.forEach(name => {
+        for (const name of playerNames) {
             html += `<li style="padding: 5px 0; font-size: 16px;">• ${name}</li>`;
-        });
+        }
+
         html += `</ul>`;
         
-        this.playersContainer.innerHTML = html;
+        SafeHTML.set(this.playersContainer, html);
     }
 
     private createChatUI(): void {
@@ -429,7 +435,7 @@ export class LobbyScene extends Scene {
         this.chatContainer.style.borderRadius = '8px';
         this.chatContainer.style.border = '1px solid #3366ff';
 
-        this.chatContainer.innerHTML = `
+        SafeHTML.set(this.chatContainer, `
             <div id="chatMessages" style="flex-grow: 1; overflow-y: auto; margin-bottom: 10px; font-family: monospace; font-size: 14px;"></div>
             <div style="display: flex; gap: 5px; margin-bottom: 5px;">
                 <select id="chatChannel" style="background:#222; color:white; border:1px solid #444;">
@@ -441,7 +447,7 @@ export class LobbyScene extends Scene {
                 <input type="text" id="chatInput" placeholder="Type a message..." style="flex-grow: 1; padding: 5px; background: #222; color: white; border: 1px solid #444;" />
                 <button id="sendChatBtn" style="padding: 5px 10px; background: #3366ff; color: white; border: none; cursor: pointer;">Send</button>
             </div>
-        `;
+        `);
 
         document.body.appendChild(this.chatContainer);
         this.uiElements.push(this.chatContainer);
@@ -473,7 +479,10 @@ export class LobbyScene extends Scene {
             const msgEl = document.createElement('div');
             const time = new Date(data.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const channelStr = `[${data.channel.toUpperCase()}]`;
-            msgEl.innerHTML = `<span style="color: #888;">${channelStr}</span> <span style="color: #3366ff; font-weight: bold;">${data.name}:</span> ${data.message}`;
+            // Escape user-controlled name and message to prevent XSS in lobby chat
+            const escName = String(data.name || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+            const escMsg = String(data.message || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+            SafeHTML.set(msgEl, `<span style="color: #888;">${channelStr}</span> <span style="color: #3366ff; font-weight: bold;">${escName}:</span> ${escMsg}`);
             messagesDiv.appendChild(msgEl);
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
         }
@@ -482,7 +491,7 @@ export class LobbyScene extends Scene {
     protected async destroy(): Promise<void> {
         this.networkManager.disconnect();
         this.roomListContainer.destroy({ children: true });
-        this.uiElements.forEach(el => el.remove());
+        for (const el of this.uiElements) el.remove();
         this.uiElements = [];
         this.chatContainer = null;
         this.bracketContainer = null;

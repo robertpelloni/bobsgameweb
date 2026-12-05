@@ -1733,7 +1733,7 @@ export class WorldScene extends Scene {
 			title.position.set(this.width / 2, this.height / 2 - 100);
 			this.pauseContainer.addChild(title);
 			const options = ["Resume", "Save Game", "Controls", "Quit to Menu"];
-			options.forEach((opt, idx) => {
+			for (const [idx, opt] of options.entries()) {
 				const btn = new Text({
 					text: opt,
 					style: new TextStyle({ fill: "#ffffff", fontSize: 24 }),
@@ -1749,7 +1749,8 @@ export class WorldScene extends Scene {
 				});
 				this.pauseOptionTexts.push(btn);
 				this.pauseContainer?.addChild(btn);
-			});
+			}
+
 			this.updatePauseCursor();
 		}
 		this.pauseContainer!.visible = true;
@@ -1786,11 +1787,12 @@ export class WorldScene extends Scene {
 
 	private updatePauseCursor(): void {
 		const labels = ["Resume", "Save Game", "Controls", "Quit to Menu"];
-		this.pauseOptionTexts.forEach((t, i) => {
+		for (const [i, t] of this.pauseOptionTexts.entries()) {
 			const selected = i === this.pauseCursor;
 			t.text = (selected ? "▶ " : "") + labels[i];
 			t.style.fill = selected ? "#ffcc00" : "#ffffff";
-		});
+		}
+
 	}
 
 	/** Arrow-key + Enter navigation while the pause menu is open. */
@@ -2311,8 +2313,8 @@ export class WorldScene extends Scene {
 		switch (action) {
 			case "tp":
 				if (this.playerTransform) {
-					this.playerTransform.x = parseInt(args[1]) || 0;
-					this.playerTransform.y = parseInt(args[2]) || 0;
+					this.playerTransform.x = parseInt(args[1], 10) || 0;
+					this.playerTransform.y = parseInt(args[2], 10) || 0;
 				}
 				break;
 			case "map": {

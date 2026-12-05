@@ -246,11 +246,12 @@ class ToastManagerClass {
 
     private repositionToasts(): void {
         const baseY = 20;
-        this.activeToasts.forEach((toast, i) => {
+        for (const [i, toast] of this.activeToasts.entries()) {
             const targetY = baseY + i * (TOAST_HEIGHT + TOAST_MARGIN);
             // Smooth reposition
             toast.container.y = targetY;
-        });
+        }
+
     }
 
     public destroy(): void {

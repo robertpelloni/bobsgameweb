@@ -115,7 +115,7 @@ export class NetworkGameSequence extends GameSequence {
             const match = xml.match(/<Levels>(\d+)<\/Levels>/);
             if (match) {
                 // Mocking restore
-                ngs.levels = new Array(parseInt(match[1])).fill({});
+                ngs.levels = new Array(parseInt(match[1], 10)).fill({});
             }
             return ngs;
         } catch (e) {
