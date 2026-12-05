@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.62 — 2026-12-05 — C++ → TS Port: ServerObject
+
+### Added
+- **`ServerObject.ts`** (`src/renderer/engine/network/`): Ported from okgame C++ `Engine/network/ServerObject.h`. Base class for objects that synchronize state with the backend server. Manages a synchronized initialization flag (`getInitialized_S`/`setInitialized_S` — no-op synchronization parity for single-threaded JS) plus a request-throttle timer (`REQUEST_THROTTLE_MS = 1000`). Subclasses override `sendServerRequest()` and set `loadedInfoDataFromServer = true` on response. `update()` drives the throttled request loop via `getLoadedFromServerSendRequestIfFalse()`.
+- **Barrel export** wired in `src/renderer/engine/network/index.ts`.
+
 ## v3.0.61 — 2026-12-05 — C++ → TS Port: BobsGameStadium
 
 ### Added
