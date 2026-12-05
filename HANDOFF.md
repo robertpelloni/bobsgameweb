@@ -1,8 +1,8 @@
-# HANDOFF: `bobsgameweb` (`okgame`) — `v3.0.36` (Hetzner Live-Only)
+# HANDOFF: `bobsgameweb` (`okgame`) — `v3.0.57` (Hetzner Live-Only)
 
-**Timestamp:** 2026-11-15  
+**Timestamp:** 2026-12-05  
 **Repository:** `https://github.com/robertpelloni/bobsgameweb.git` (`main` & `master` synchronized)  
-**Current Version:** **`v3.0.36`** (single-sourced from `VERSION.md`, deployed live on Hetzner)  
+**Current Version:** **`v3.0.57`** (single-sourced from `VERSION.md`, deployed live on Hetzner)  
 **Live Production Endpoints (Hetzner `5.161.250.43`):**
 - **Frontend:** `https://bobsgame.com` (`/srv/www/bobsgame.com` — live `v3.0.36`)
 - **Unified Backend:** `https://ws.bobsgame.com` (`/opt/bobsgameweb/server`, `systemd` `bobsgameweb-server` = `active`, `version: "3.0.36"`)
@@ -11,6 +11,54 @@
 - `submodules/bobui` (`https://github.com/robertpelloni/bqt.git`): **`v1.2.60`** (`92bb40654b`), clean
 - `submodules/bobui/submodules/juce`: **`9.0.5`** (`d60b7a7803`), clean
 - `submodules/bobui/submodules/ultimatepp`: `master` (`1a56dd3a4a`), clean
+
+
+---
+
+## Session Summary (2026-12-05): v3.0.44 → v3.0.57 — Security Hardening & Code Quality Sweep
+
+### Key Accomplishments
+
+**1. DOM-Safe Rendering (v3.0.44–3.0.46)**
+- Created `SafeHTML` utility (`src/renderer/ui/SafeHTML.ts`): DOMParser-based sanitizer with `replaceChildren()`, zero `innerHTML` reads/writes.
+- Eliminated **40+ `innerHTML` XSS vectors** across 8 files: `CustomGameEditor` (25+5), `PuzzleScene` (3), `LobbyScene` (4), `MapEditor` (3), `WorldEditor` (3), `TournamentResultsScene` (3).
+- Chat message XSS: `data.name` and `data.message` escaped before template interpolation in PuzzleScene and LobbyScene.
+- All empty-string clears converted to `.replaceChildren()` (DOM-safe).
+
+**2. Code Quality: forEach → for...of (v3.0.49–3.0.55)**
+- **57 `forEach` calls converted to `for...of`** across 28 files.
+- Map iteration fixes: `.values()` for `InputManager.gamepads`, `PuzzleRenderer.blockGraphics`, `MapData.chunks`.
+- Destructuring fix: `ArenaScene` array literal pattern.
+- Optional chaining fix: `ParticleSystem` `emitters.get(id)?.` → `?? []`.
+- Remaining: 12 in `AudioManager.ts` (Map iteration where `forEach` is idiomatic).
+
+**3. parseInt Radix Audit (v3.0.50)**
+- **29 `parseInt()` calls** across 13 files now pass explicit `, 10` radix.
+- 5 nested-paren regex false positives fixed (correct argument position).
+
+**4. Dependency Security (v3.0.47–3.0.57)**
+- **62 → 9 vulnerabilities** (0 critical, 1 high, 8 moderate).
+- `npm audit fix` + `electron-builder@26.18.0` migration.
+- `socket.io-client` pinned to 4.8.1 (4.2.0 had broken type exports).
+- `esbuild` added to root `devDependencies` and `server/package.json`.
+
+**5. Semantic Vector Search (v3.0.56)**
+- `@xenova/transformers` + `Xenova/all-MiniLM-L6-v2` (384-dim ONNX) deployed on server.
+- `searchMemories()`: cosine similarity (70% semantic + 20% heat + 10% recency) with keyword fallback.
+- `storeMemory()`: real embeddings instead of zero-vector placeholders.
+- `apache-arrow` added to server dependencies (fixes LanceDB init).
+
+### Critical Learnings
+- **`npm audit fix --force` can downgrade packages** (e.g., `socket.io-client` 4.8.1 → 4.2.0 with broken type exports). Always pin critical packages after audit fixes.
+- **Regex-based `forEach` → `for...of` conversion breaks on nested parens** and destructuring patterns. Manual verification required for `addEventListener` closings (which legitimately use `});`).
+- **`for...of` over `Map` yields `[key, value]` tuples** — must use `.values()` or `.entries()` explicitly.
+- **`esbuild` is required by `vite-plugin-electron-renderer`** at config load time — must be in `devDependencies` or build fails with `ERR_MODULE_NOT_FOUND`.
+- **`apache-arrow` is a peer dependency of `@lancedb/lancedb`** — missing it causes LanceDB init failure (`memoryEnabled: false`).
+
+### Remaining TODO
+- Set `OPENAI_API_KEY` in `/etc/bobsgameweb-server.env` on Hetzner (NPC dialogue fallback).
+- 9 npm vulnerabilities (8 moderate, 1 high) — need `electron-builder@25.1.0` downgrade or `esbuild@0.28.2` major bump.
+- Continue C++ → TS engine porting (map, nd, network, stadium subsystems).
 
 ---
 
