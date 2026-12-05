@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v3.0.64 — 2026-12-05 — C++ → TS Port: BobMath & BobString Utility Classes
+
+### Added
+- **`BobMath.ts`** (`src/renderer/engine/shared/`): Ported from okgame C++ `Utility/BobMath.h` (Math class + free function `r()`). Distance calculations (`distanceInt`/`distanceFloat`), AABB collision detection (`isXYXYTouchingXYXY` and variants with tolerance `amt`), random helpers (`random`/`randomFloat`/`randomInt`/`randLessThan`/`randUpToIncluding`). Renamed `Math` → `BobMath` to avoid shadowing the global `Math` object. `r(lessthan)` exported as standalone function.
+- **`BobString.ts`** (`src/renderer/engine/shared/`): Ported from okgame C++ `Utility/BobString.h` (String class extending `std::string`). `startsWith`/`indexOf`/`substring` static utilities for call-site parity with C++/Java codebase. Modern JS `String.prototype` methods are native, so this is a thin parity layer.
+
+### Note
+- `ArrayList`/`HashMap`/`Hashtable` are replaced by native JS `Array`/`Map`/`Record` per the established port map. `BobFont`/`BobConsole`/`BobMenu` are Gwen GUI toolkit classes (no web equivalent — web uses PixiJS/DOM UI).
+
 ## v3.0.63 — 2026-12-05 — C++ → TS Port: FriendData
 
 ### Added
