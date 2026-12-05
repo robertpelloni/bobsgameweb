@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v3.0.55 — 2026-12-05 — forEach → for...of: Final Cleanup (PuzzleRenderer, MapData, MapDataRegistry)
+
+### Changed
+- **`PuzzleRenderer.ts`**: `nextGraphics.forEach` → `for...of` (array iteration).
+- **`MapData.ts`**: `chunks.forEach` → `for...of` with `.values()` (Map iteration — yields `[key, value]` tuples without it).
+- **`MapDataRegistry.ts`**: `doors.forEach` → `for...of` with `.entries()` for index+value.
+- **Final `forEach` count**: 12 (all in `AudioManager.ts` Map iteration where `forEach` is idiomatic for `Map<K,V>.forEach((value, key))`).
+
 ## v3.0.54 — 2026-12-05 — forEach → for...of: Codebase-Wide Sweep (56 Calls Across 24 Files)
 
 ### Changed

@@ -174,7 +174,7 @@ export class PuzzleRenderer {
 
   private setupNextPieceGraphics(): void {
     if (!this.game) return;
-    this.nextGraphics.forEach((g) => g.destroy()); this.nextGraphics = [];
+    for (const g of this.nextGraphics) g.destroy(); this.nextGraphics = [];
     for (let i = 0; i < 3; i++) {
       const g = new Graphics(); g.position.set(0, i * (this.config.cellSize * 3 + 20));
       this.nextContainer.addChild(g); this.nextGraphics.push(g);

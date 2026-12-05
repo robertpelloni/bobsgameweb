@@ -181,7 +181,7 @@ export class MapData extends AssetData {
 
 	public clearTileLayer(layer: number): void {
 		if (this.isInfinite) {
-			this.chunks.forEach((c) => c[layer].fill(0));
+			for (const c of this.chunks.values()) c[layer].fill(0);
 		} else {
 			this.layerTileIndex[layer].fill(0);
 		}
