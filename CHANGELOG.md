@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v3.0.46 — 2026-11-15 — Complete `innerHTML` Elimination Across Editor & Scene Modules
+
+### Fixed
+- **`MapEditor.ts`**: Converted `container.innerHTML` template render to `SafeHTML.set()`. All 4 empty-string clears converted to `replaceChildren()` (DOM-safe, no innerHTML read/write).
+- **`WorldEditor.ts`**: Converted `container.innerHTML` and `row.innerHTML` template renders to `SafeHTML.set()`. 1 empty-string clear converted to `replaceChildren()`.
+- **`TournamentResultsScene.ts`**: Converted `statsDiv.innerHTML`, `bracketDiv.innerHTML`, and `btnDiv.innerHTML` to `SafeHTML.set()`.
+- **`CustomGameEditor.ts`**: All 5 remaining `innerHTML = ''` clears converted to `replaceChildren()`.
+- **`PuzzleScene.ts` / `LobbyScene.ts`** (from v3.0.45): Chat message escaping + `SafeHTML.set()` conversion.
+
+**Total innerHTML vectors eliminated across the codebase: 40+** (25 in CustomGameEditor + 5 clears + 3 PuzzleScene + 4 LobbyScene + 3 MapEditor/WorldEditor + 3 TournamentResultsScene). Zero `innerHTML`/`outerHTML` reads or writes remain outside `SafeHTML.ts` (which itself uses `DOMParser` + `replaceChildren`).
+
 ## v3.0.45 — 2026-11-15 — Chat XSS Hardening & SafeHTML Consistency Across PuzzleScene & LobbyScene
 
 ### Fixed

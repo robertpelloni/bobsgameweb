@@ -1438,7 +1438,7 @@ export class CustomGameEditor {
       if (pieceNameDisplay) {
           pieceNameDisplay.textContent = pt.name || `Piece ${ptIndex + 1}`;
       }
-      grid.innerHTML = '';
+      grid.replaceChildren();
       const maxRot = pt.rotationSet.size();
       if (maxRot <= 0) {
           this.container.querySelector('#rot-label')!.textContent = 'Rotation: none';
@@ -1525,7 +1525,7 @@ export class CustomGameEditor {
 
   private updateBlockList() {
     const previousValue = this.blockList.value;
-    this.blockList.innerHTML = '';
+    this.blockList.replaceChildren();
     this.currentGameType.blockTypes.forEach(bt => {
       const option = document.createElement('option');
       option.value = bt.uuid;
@@ -1611,7 +1611,7 @@ export class CustomGameEditor {
       this.blockRemoveColorFieldCheckbox.checked = false;
       this.blockDiamondColorFieldCheckbox.checked = false;
       this.blockRewardLabel.textContent = 'No reward piece assigned.';
-      this.blockPaletteList.innerHTML = '';
+      this.blockPaletteList.replaceChildren();
       this.currentBlockPaletteIndex = 0;
       return;
     }
@@ -1845,7 +1845,7 @@ export class CustomGameEditor {
   }
 
   private updatePieceList() {
-    this.pieceList.innerHTML = '';
+    this.pieceList.replaceChildren();
     this.currentGameType.pieceTypes.forEach(pt => {
       const option = document.createElement('option');
       option.value = pt.uuid;
@@ -2269,7 +2269,7 @@ export class CustomGameEditor {
     const list = this.container.querySelector('#rotation-overview-list');
     if (!list) return;
 
-    list.innerHTML = '';
+    list.replaceChildren();
     const ptIndex = this.pieceList.selectedIndex;
     if (ptIndex === -1) {
       SafeHTML.set(list, '<div style="color:#777; font-size:12px;">Select a piece to inspect its rotations.</div>');

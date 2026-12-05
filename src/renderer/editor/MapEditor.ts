@@ -1,3 +1,4 @@
+import { SafeHTML } from "../ui/SafeHTML";
 import { Container, Graphics, Application, FederatedPointerEvent, Texture, Sprite } from 'pixi.js';
 import { MapData } from '../../shared/MapData';
 import { GameMap } from '../engine/map/GameMap';
@@ -92,7 +93,7 @@ export class MapEditor {
     }
 
     private buildUI(): void {
-        this.container.innerHTML = `
+        SafeHTML.set(this.container, `
             <style>
                 .map-editor-ui {
                     position: absolute; top: 0; left: 0; width: 100%; height: 100%;
@@ -223,7 +224,7 @@ export class MapEditor {
                 <div style="flex-grow:1"></div>
                 <div id="coords-text">X: 0, Y: 0</div>
             </div>
-        `;
+        `);
 
         this.setupEventListeners();
         this.renderLayerList();
@@ -321,7 +322,7 @@ export class MapEditor {
 
     private renderAssetList(files: string[]): void {
         const list = this.container.querySelector('#asset-browser-list')!;
-        list.innerHTML = '';
+        list.replaceChildren();
         files.forEach(file => {
             const item = document.createElement('div');
             item.style.padding = '5px';
@@ -338,7 +339,7 @@ export class MapEditor {
 
     private updateTimeline(): void {
         const timeline = this.container.querySelector('#timeline')!;
-        timeline.innerHTML = '';
+        timeline.replaceChildren();
         for (let i = 0; i < this.spriteFrames.length; i++) {
             const frame = document.createElement('div');
             frame.style.minWidth = '20px';
@@ -549,7 +550,7 @@ export class MapEditor {
 
     private renderLayerList(): void {
         const list = this.container.querySelector('#layer-list')!;
-        list.innerHTML = '';
+        list.replaceChildren();
         const layerNames = ["GROUND", "G-DETAIL", "G-SHADOW", "OBJECT", "O-DETAIL", "O-SHADOW", "ABOVE", "A-DETAIL", "S-SHADOW", "HIT", "L-MASK", "CAMERA", "ENTITY", "LIGHT", "AREA", "DOOR", "SHADER"];
         for (let i = 0; i < MapData.layers; i++) {
             const item = document.createElement('div');
@@ -562,7 +563,7 @@ export class MapEditor {
 
     private renderTileList(): void {
         const list = this.container.querySelector('#tile-list')!;
-        list.innerHTML = '';
+        list.replaceChildren();
         for (let i = 0; i < 100; i++) {
             const item = document.createElement('div');
             item.className = `tile-item ${this.selectedTile === i ? 'selected' : ''}`;

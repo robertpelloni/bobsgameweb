@@ -1,3 +1,4 @@
+import { SafeHTML } from "../ui/SafeHTML";
 import { RPGDatabase, ActorData } from '../../shared/database/RPGDatabase';
 import { networkManager } from '../puzzle';
 import { SERVER_URL } from '../../shared/Config';
@@ -97,7 +98,7 @@ export class WorldEditor {
     }
 
     private buildUI() {
-        this.container.innerHTML = `
+        SafeHTML.set(this.container, `
             <style>
                 .world-editor { background: #1a1a1a; color: #eee; padding: 20px; border-radius: 8px; font-family: sans-serif; width: 800px; }
                 .editor-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
@@ -119,7 +120,7 @@ export class WorldEditor {
             <div class="tab-content" id="actor-list">
                 <!-- Actors will be listed here -->
             </div>
-        `;
+        `);
 
         this.container.querySelector('#btn-save-db')?.addEventListener('click', () => this.saveToServer());
         this.container.querySelector('#btn-add-actor')?.addEventListener('click', () => this.addActor());
@@ -242,18 +243,18 @@ export class WorldEditor {
 
     private renderActors() {
         const list = this.container.querySelector('#actor-list')!;
-        list.innerHTML = '';
+        list.replaceChildren();
         this.db.actors.forEach((actor, index) => {
             const row = document.createElement('div');
             row.className = 'actor-row';
-            row.innerHTML = `
+            SafeHTML.set(row, `
                 <div class="actor-row">
                     <span>ID: ${actor.id}</span>
                     <input type="text" value="${actor.name}" class="actor-name-input">
                     <input type="text" placeholder="Character Sprite" value="${actor.characterName}" class="actor-sprite-input">
                     <button class="btn-edit-interaction" data-id="${actor.id}">INTERACTIONS</button>
                 </div>
-            `;
+            `);
             list.appendChild(row);
         });
 
