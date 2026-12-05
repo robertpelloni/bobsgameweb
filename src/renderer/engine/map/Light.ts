@@ -48,6 +48,20 @@ export class LightData {
         this.name = name;
     }
 
+    /** TYPEID string format: `LIGHT.<id>` — matches C++ getTYPEIDString(). */
+    getTypeIDString(): string {
+        return `LIGHT.${this.id}`;
+    }
+
+    /** HQ pixel scale used by the legacy engine for high-resolution rendering. */
+    static readonly HQ_SCALE = 2;
+
+    getRadiusPixelsHQ(): number {
+        // radiusPixels1X may be absent on legacy-loaded data; default to 2 (the C++ field default).
+        const radius = (this as { radiusPixels1X?: number }).radiusPixels1X ?? 2;
+        return radius * LightData.HQ_SCALE;
+    }
+
     static fromJSON(data: Record<string, unknown>): LightData {
         const light = new LightData(
             (data.id as number) ?? -1,

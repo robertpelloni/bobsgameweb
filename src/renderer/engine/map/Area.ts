@@ -56,6 +56,25 @@ export class AreaData {
         this.name = name;
     }
 
+    /** TYPEID string format: `AREA.<id>` — matches C++ getTYPEIDString(). */
+    getTypeIDString(): string {
+        return `AREA.${this.id}`;
+    }
+
+    // ============================================================
+    // HQ coordinate accessors (1x pixels scaled by HQ multiplier)
+    // ============================================================
+
+    /** HQ pixel scale used by the legacy engine for high-resolution rendering. */
+    static readonly HQ_SCALE = 2;
+
+    getMapXPixelsHQ(): number { return this.mapX * AreaData.HQ_SCALE; }
+    getMapYPixelsHQ(): number { return this.mapY * AreaData.HQ_SCALE; }
+    getWidthPixelsHQ(): number { return this.width * AreaData.HQ_SCALE; }
+    getHeightPixelsHQ(): number { return this.height * AreaData.HQ_SCALE; }
+    getArrivalXPixelsHQ(): number { return this.arrivalX * AreaData.HQ_SCALE; }
+    getArrivalYPixelsHQ(): number { return this.arrivalY * AreaData.HQ_SCALE; }
+
     // ============================================================
     // Bounds helpers
     // ============================================================

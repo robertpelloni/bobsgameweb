@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v3.0.60 — 2026-12-05 — C++ → TS Port: AreaData/LightData C++-Parity API Consolidation
+
+### Added
+- **`getTypeIDString()`** on `AreaData` (`AREA.<id>`) and `LightData` (`LIGHT.<id>`) — matches C++ `getTYPEIDString()` for TYPEID-based connection/warp lookups.
+- **HQ coordinate accessors** on `AreaData`: `getMapXPixelsHQ()`, `getMapYPixelsHQ()`, `getWidthPixelsHQ()`, `getHeightPixelsHQ()`, `getArrivalXPixelsHQ()`, `getArrivalYPixelsHQ()` — scale 1x pixels by `HQ_SCALE` (2) to match C++ `get*HQ()` methods.
+- **`getRadiusPixelsHQ()`** on `LightData` — with safe fallback for legacy-loaded data missing `radiusPixels1X`.
+
+### Changed
+- **Consolidated duplicate `AreaData`/`LightData` implementations**: Merged C++-parity API into the existing `Area.ts`/`Light.ts` classes (which are already wired into the barrel export and codebase). Removed duplicate `AreaData.ts`/`LightData.ts` files created during porting.
+
 ## v3.0.59 — 2026-12-05 — TournamentResultsScene: Real Bracket Visualization
 
 ### Added
