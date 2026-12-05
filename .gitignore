@@ -66,3 +66,7 @@ logs/pids.json
 # OS
 Thumbs.db
 server/profiles.json
+
+# pi-lens generated caches
+.pi-lens/cache/
+**/.pi-lens/cache/
