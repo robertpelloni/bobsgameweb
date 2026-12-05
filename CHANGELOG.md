@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.61 — 2026-12-05 — C++ → TS Port: BobsGameStadium
+
+### Added
+- **`BobsGameStadium.ts`** (`src/renderer/engine/stadium/`): Ported from okgame C++ `Engine/stadium/BobsGameStadium.h`. Extends `BobsGame` with stadium context (`StadiumScreen` + `AreaData` references). Implements `init()`, `shakeSmall()`, `shakeHard()` (forwarding to `MiniGameEngine.setShake()`), `titleMenuUpdate()` (tournament mode menu), and `tryToCloseGame()` (stadium-specific teardown releasing bracket/area references).
+- **Barrel export** wired in `src/renderer/engine/stadium/index.ts`.
+
 ## v3.0.60 — 2026-12-05 — C++ → TS Port: AreaData/LightData C++-Parity API Consolidation
 
 ### Added
