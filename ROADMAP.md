@@ -18,6 +18,6 @@
     - [x] **Non-Destructive Hetzner Live Deployment (`scripts/deploy-with-rollback.sh`)**: Deployed `v3.0.36` live to Hetzner (`5.161.250.43`) while preserving live player data (`profiles.json`, `leaderboards.json`, `achievement_profiles/`, `characters/`, `emulator_states/`, `maps/`) and hydrated big-data assets (`maps_v2/`, `audio/`, `lancedb/`).
 - [ ] **Phase 6: Next-Gen World Polish & Cross-Engine Convergence**
     - [ ] Extract dedicated pixel-art `Door*` sprite frames from legacy binary archive into `data/sprites/sprite_atlas.{png,json}` so `WorldScene` upgrades automatically from procedural door panels to animated pixel-art doors.
-    - [ ] Wire `lancedb/` vector memory on Hetzner into `server/index.js` (`https://ws.bobsgame.com/api/chat`) for persistent long-term NPC memory across player sessions.
+    - [x] **Wire `lancedb/` vector memory into `/api/chat`** (`v3.0.56`): `searchMemories()` retrieves relevant NPC memories for contextual chat (3 memories injected into system prompt). `storeMemory()` persists each interaction with real semantic embeddings (all-MiniLM-L6-v2, 384-dim). Verified live on Hetzner.
     - [ ] Integrate `submodules/bobui` (`BQt` `v1.2.60`) native client bridges with `https://ws.bobsgame.com` MMO rooms.
     - [ ] Expand automated Playwright visual regression and live cloud latency-reconciliation suites.
