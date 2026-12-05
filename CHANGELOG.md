@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v3.0.63 — 2026-12-05 — C++ → TS Port: FriendData
+
+### Added
+- **`FriendData.ts`** (`src/renderer/engine/network/`): Ported from okgame C++ `Engine/network/UDPPeerConnection.h` (FriendData class). Friend/social profile data synchronized from the server. Wire-format parity with `encode(friendType)` (pipe-delimited) and `decode(s)` (tolerant of partial responses). Includes `FriendType` constants (FACEBOOK/USERNAME/EMAIL/ZIP/ANON), mini-game stats, geo fields, and `initWithGameSave()` mirroring C++.
+- **Barrel export** wired in `src/renderer/engine/network/index.ts`.
+
+### Note
+- C++ `TCPServerConnection`/`UDPPeerConnection` socket layers are architecturally translated in TS as `ServerConnection`/`GameClientTCP`/`PeerConnection` (WebSocket + WebRTC instead of raw TCP/UDP + mutex threads). The wire-format data classes (`ServerStats`, `FriendData`) are the ported surface.
+
 ## v3.0.62 — 2026-12-05 — C++ → TS Port: ServerObject
 
 ### Added
