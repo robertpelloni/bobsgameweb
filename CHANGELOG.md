@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.52 — 2026-12-05 — forEach → for...of: LobbyScene (12 Calls)
+
+### Changed
+- **`LobbyScene.ts`**: 12 `forEach` calls converted to `for...of` — UI element cleanup, room listing (`.entries()` for index+value), score table rendering, tournament bracket round iteration, player name rendering, and chat message wiring. Zero behavioral changes.
+- **Remaining codebase `forEach` count**: 48 (down from 69) — primarily `AudioManager.ts` Map iteration (where `forEach` is idiomatic for Map) and `MainMenuScene.ts`.
+
 ## v3.0.51 — 2026-12-05 — forEach → for...of: MapEditor & WorldEditor (13 Calls)
 
 ### Changed
