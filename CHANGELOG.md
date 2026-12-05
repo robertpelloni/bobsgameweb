@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.53 — 2026-12-05 — forEach → for...of: MainMenuScene (12 Calls)
+
+### Changed
+- **`MainMenuScene.ts`**: 12 `forEach` calls converted to `for...of` — game mode cards, section rendering (`.entries()` for index+value), anchor pills, mode pills, and card grid layout. Zero behavioral changes.
+- **Remaining codebase `forEach` count**: 36 (down from 69) — primarily `AudioManager.ts` Map iteration (idiomatic for Map) and smaller scene files.
+
 ## v3.0.52 — 2026-12-05 — forEach → for...of: LobbyScene (12 Calls)
 
 ### Changed

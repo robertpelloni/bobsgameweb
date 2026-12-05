@@ -873,7 +873,7 @@ export class MainMenuScene extends Scene {
 		modeTag.position.set(modeBaseX - 8, modeRowY + 12);
 		this.headerContainer.addChild(modeTag);
 
-		this.gameModes.forEach((mode, idx) => {
+		for (const [idx, mode] of this.gameModes.entries()) {
 			const pill = this.createPill(
 				this.gameModeLabels[mode],
 				102,
@@ -889,7 +889,8 @@ export class MainMenuScene extends Scene {
 			pill.container.position.set(modeBaseX + idx * 108, modeRowY);
 			this.headerContainer.addChild(pill.container);
 			this.modePills.push(pill);
-		});
+		}
+
 		this.updateModePillsVisuals();
 
 		// Quick-Jump Section Anchor Strip (Smoothly scrolls same page!)
@@ -909,7 +910,7 @@ export class MainMenuScene extends Scene {
 		this.headerContainer.addChild(jumpLabel);
 		ax += 64;
 
-		this.sections.forEach((sec) => {
+		for (const sec of this.sections) {
 			const pw = Math.max(128, sec.shortLabel.length * 7.6 + 22);
 			if (ax + pw > w - 20) {
 				ax = 20;
@@ -930,7 +931,8 @@ export class MainMenuScene extends Scene {
 			this.headerContainer.addChild(pill.container);
 			this.anchorPills.push(pill);
 			ax += pw + 8;
-		});
+		}
+
 
 		// ---- 1b. LIVE TYPE-AHEAD FILTER BAR ----
 		this.buildFilterBar(w, compactHeader);
@@ -997,7 +999,7 @@ export class MainMenuScene extends Scene {
 			const secItems = this.allMenuItems.filter(
 				(item) => item.section === sec.key,
 			);
-			secItems.forEach((item, idx) => {
+			for (const [idx, item] of secItems.entries()) {
 				const col = idx % this.gridCols;
 				const row = Math.floor(idx / this.gridCols);
 				const cx = padX + col * (cardW + gapX);
@@ -1014,7 +1016,8 @@ export class MainMenuScene extends Scene {
 				);
 				this.scrollContent.addChild(card.container);
 				this.cards.push(card);
-			});
+			}
+
 
 			const rows = Math.ceil(secItems.length / this.gridCols);
 			cursorY += rows * (cardH + gapY) + 14;
@@ -1534,21 +1537,24 @@ export class MainMenuScene extends Scene {
 				activeIdx = i;
 			}
 		}
-		this.anchorPills.forEach((pill, idx) => {
+		for (const [idx, pill] of this.anchorPills.entries()) {
 			pill.redraw(idx === activeIdx, false);
-		});
+		}
+
 	}
 
 	private updateModePillsVisuals(): void {
-		this.modePills.forEach((pill, idx) => {
+		for (const [idx, pill] of this.modePills.entries()) {
 			pill.redraw(idx === this.selectedCategoryIndex, false);
-		});
+		}
+
 	}
 
 	private updateSelectionVisuals(): void {
-		this.cards.forEach((card, idx) => {
+		for (const [idx, card] of this.cards.entries()) {
 			this.drawCardEntry(card, idx === this.selectedIndex);
-		});
+		}
+
 		this.prefetchSelectionNeighborhood();
 	}
 
