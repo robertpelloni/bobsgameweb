@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v3.0.44 — 2026-11-15 — DOM-Safe Rendering: SafeHTML Utility & innerHTML Elimination
+
+### Added
+- **`SafeHTML` utility (`src/renderer/ui/SafeHTML.ts`):** DOM-safe `innerHTML` replacement that parses HTML via `DOMParser`, strips `<script>`/`<style>`/`<iframe>`/`<object>`/`<embed>`/`<form>` elements, removes `on*` event-handler attributes and `javascript:` URLs, and writes sanitized nodes via `replaceChildren()` — zero `innerHTML`/`outerHTML` reads or writes in the utility itself. Also exports `SafeHTML.sanitize()` for standalone string sanitization via `XMLSerializer`.
+
+### Fixed
+- **25 `innerHTML` XSS vectors in `CustomGameEditor.ts`:** Replaced all `innerHTML` assignments with `SafeHTML.set()` calls. User-controlled block names, piece names, game titles, conversion pairs, palette swatches, and template catalog cards now pass through DOMParser-based sanitization before DOM insertion. Combined with existing `escapeHistoryText()` escaping at call sites, this provides defense-in-depth against injection.
+- **14 `forEach` → `for...of` conversions** in `CustomGameEditor.ts` per codebase style convention.
+- **6 `parseInt` calls missing radix** parameter in `CustomGameEditor.ts` form parsing.
+
 ## v3.0.43 — 2026-11-15 — GameSequence `#cartridge=` Serialization & Share Integration
 
 ### Added
