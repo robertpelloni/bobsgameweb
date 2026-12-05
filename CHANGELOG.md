@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.0.58 — 2026-12-05 — DemoWorld: West Field & East Forest Area Implementation
+
+### Added
+- **West Field area** (`DemoWorld.ts`): Open grassland with scattered trees, dark grass patches, and a small pond. Generated procedurally when the player walks off the left edge of the demo map. Player transitions to the right edge (entering from the east).
+- **East Forest area** (`DemoWorld.ts`): Dense tree area with a winding dirt path (sinusoidal through the center). Generated procedurally when the player walks off the right edge. Player transitions to the left edge (entering from the west).
+- **Area transition notifications**: "Entering West Field" / "Entering East Forest" with descriptive subtitles ("a peaceful meadow" / "dense trees line a winding path").
+
 ## v3.0.57 — 2026-12-05 — Dependency Security: 14 → 9 Vulnerabilities (0 Critical)
 
 ### Fixed

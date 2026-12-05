@@ -2206,27 +2206,33 @@ export class DemoWorld {
 			}
 			this.checkLoadedMapWarpTransition();
 		} else {
-			// Edge-of-map detection — area transition
+			// Edge-of-map detection — area transition to adjacent regions
 			if (this.playerX <= 0 && dx < 0) {
+				// West Field: open grassland with scattered trees and a pond
 				this.notifications.push({
-					text: "← West Field (coming soon)",
+					text: "→ Entering West Field",
 					x: this.playerX,
 					y: this.playerY - 20,
 					age: 0,
 					maxAge: 1.5,
 					color: 0x88aaff,
 				});
-				this.playerX = 1;
+				// Shift player to the right edge (simulates entering from the east)
+				this.playerX = (mapW - 2) * TILE_SIZE;
+				this.generateWestField();
 			} else if (this.playerX >= (mapW - 1) * TILE_SIZE && dx > 0) {
+				// East Forest: dense tree area with a winding path
 				this.notifications.push({
-					text: "East Forest → (coming soon)",
+					text: "→ Entering East Forest",
 					x: this.playerX,
 					y: this.playerY - 20,
 					age: 0,
 					maxAge: 1.5,
 					color: 0x88aaff,
 				});
-				this.playerX = (mapW - 1) * TILE_SIZE - 1;
+				// Shift player to the left edge (simulates entering from the west)
+				this.playerX = TILE_SIZE;
+				this.generateEastForest();
 			}
 			if (this.playerY <= 0 && dy < 0) {
 				if (this.currentAreaID === "town") {
@@ -5150,4 +5156,70 @@ export class DemoWorld {
 				});
 		});
 	}
+
+	/**
+	 * Generate the West Field area: open grassland with scattered trees and a pond.
+	 * Called when the player walks off the left edge of the demo map.
+	 */
+	private generateWestField(): void {
+		// Green grass base with occasional darker patches
+		for (let y = 0; y < 15; y++) {
+			for (let x = 0; x < 20; x++) {
+				const idx = y * 20 + x;
+				if (idx < this.mapData.tiles.length) {
+					// 0 = grass, 1 = dark grass, 2 = tree, 3 = water
+					const r = Math.random();
+					if (r < 0.08) this.mapData.tiles[idx] = 2; // scattered trees
+					else if (r < 0.12) this.mapData.tiles[idx] = 1; // dark grass patches
+					else this.mapData.tiles[idx] = 0;
+				}
+			}
+		}
+		// Small pond in the lower-right
+		for (let y = 10; y < 13; y++) {
+			for (let x = 14; x < 18; x++) {
+				const idx = y * 20 + x;
+				if (idx < this.mapData.tiles.length) this.mapData.tiles[idx] = 3;
+			}
+		}
+		this.notifications.push({
+			text: "West Field — a peaceful meadow",
+			x: this.playerX,
+			y: this.playerY - 30,
+			age: 0,
+			maxAge: 2.5,
+			color: 0x88ff88,
+		});
+	}
+
+	/**
+	 * Generate the East Forest area: dense tree area with a winding path.
+	 * Called when the player walks off the right edge of the demo map.
+	 */
+	private generateEastForest(): void {
+		// Dense forest with a winding dirt path
+		for (let y = 0; y < 15; y++) {
+			for (let x = 0; x < 20; x++) {
+				const idx = y * 20 + x;
+				if (idx < this.mapData.tiles.length) {
+					const r = Math.random();
+					// Winding path through the center (y varies sinusoidally)
+					const pathY = 7 + Math.sin(x * 0.5) * 3;
+					const onPath = Math.abs(y - pathY) < 1.5;
+					if (onPath) this.mapData.tiles[idx] = 0; // dirt path
+					else if (r < 0.6) this.mapData.tiles[idx] = 2; // dense trees
+					else this.mapData.tiles[idx] = 1; // underbrush
+				}
+			}
+		}
+		this.notifications.push({
+			text: "East Forest — dense trees line a winding path",
+			x: this.playerX,
+			y: this.playerY - 30,
+			age: 0,
+			maxAge: 2.5,
+			color: 0x44aa44,
+		});
+	}
+
 }
