@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.49 — 2026-12-05 — Code Quality: forEach → for...of Conversion in CustomGameEditor
+
+### Changed
+- **15 `forEach` calls converted to `for...of` loops** in `CustomGameEditor.ts` per codebase style convention. Covers `querySelectorAll` iteration, `blockTypes`/`pieceTypes` traversal, `duplicateIndices`/`emptyIndices` iteration, and array-literal input/checkbox wiring patterns. Zero behavioral changes — pure style alignment with the project's `for...of` preference.
+
 ## v3.0.48 — 2026-12-05 — electron-builder 26 Migration: 31 → 14 Vulnerabilities (0 Critical)
 
 ### Fixed
