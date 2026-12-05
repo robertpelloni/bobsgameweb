@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.48 — 2026-12-05 — electron-builder 26 Migration: 31 → 14 Vulnerabilities (0 Critical)
+
+### Fixed
+- **`electron-builder@26.18.0` migration**: Eliminated all critical vulnerabilities and reduced total from 31 to 14 (7 moderate, 7 high). Addresses `node-tar` DoS (GHSA-9239-v992-p74f), `@electron/asar` glob CVEs, and transitive dependency issues.
+- **`esbuild` dependency persistence**: Added to root `devDependencies` and `server/package.json` to fix `ERR_MODULE_NOT_FOUND` on Hetzner deploy (`vite-plugin-electron-renderer` requires it at config load time).
+
 ## v3.0.47 — 2026-12-05 — Dependency Security Hardening: npm Audit Fix (62 → 31 Vulnerabilities)
 
 ### Fixed
