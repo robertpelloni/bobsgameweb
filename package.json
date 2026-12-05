@@ -79,5 +79,8 @@
       "target": "AppImage",
       "icon": "bobsgame.png"
     }
+  },
+  "overrides": {
+    "ws": ">=8.23.1"
   }
 }

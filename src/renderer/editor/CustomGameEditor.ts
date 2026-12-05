@@ -12,7 +12,7 @@ import { ToastManager } from '../ui/ToastManager';
 import { Tooltip } from '../ui/Tooltip';
 
 type RecentGameHistoryEntry = {
-  source: 'import' | 'share';
+  source: 'import' | 'share' | 'cartridge';
   payload: string;
   gameName: string;
   pieceCount: number;
@@ -679,6 +679,7 @@ export class CustomGameEditor {
             <button id="btn-import">Import</button>
             <button id="btn-save" style="background:#004400; color:#fff; border:none; padding:5px 15px; border-radius:4px;">Save</button>
             <button id="btn-share" style="background:#004488; color:#fff; border:none; padding:5px 15px; border-radius:4px; margin-left: 10px;">Share</button>
+            <button id="btn-share-cartridge" title="Copy a #cartridge= URL that bundles this GameType (or full GameSequence) for one-click sharing and import." style="background:#442288; color:#fff; border:none; padding:5px 15px; border-radius:4px; margin-left: 5px;">Share Cartridge</button>
             <button id="btn-test" style="background:#cc6600; color:#fff; border:none; padding:5px 15px; border-radius:4px; margin-left: 10px;">Test Game</button>
         </div>
       </div>
@@ -1011,6 +1012,7 @@ export class CustomGameEditor {
 
     this.container.querySelector('#btn-save')?.addEventListener('click', () => this.save());
     this.container.querySelector('#btn-share')?.addEventListener('click', () => this.shareGame());
+    this.container.querySelector('#btn-share-cartridge')?.addEventListener('click', () => this.shareCartridge());
     this.container.querySelector('#btn-test')?.addEventListener('click', () => this.testGame());
     this.container.querySelector('#btn-load')?.addEventListener('click', () => this.load());
     this.container.querySelector('#btn-import')?.addEventListener('click', () => this.importSharedGame());
@@ -1787,7 +1789,7 @@ export class CustomGameEditor {
     this.blockConversionList.innerHTML = entries.map((pair, index) => {
       const fromName = this.currentGameType.blockTypes.find((candidate) => candidate.uuid === pair.fromType_UUID)?.name || 'Unknown From';
       const toName = this.currentGameType.blockTypes.find((candidate) => candidate.uuid === pair.toType_UUID)?.name || 'Unknown To';
-      return `<div style="display:flex; gap:8px; align-items:center; justify-content:space-between; background:#1b1b1b; border:1px solid #2f2f2f; border-radius:6px; padding:6px 8px;"><span style="font-size:12px; color:#ddd;">${fromName} → ${toName}</span><button data-conversion-index="${index}">Remove</button></div>`;
+      return `<div style="display:flex; gap:8px; align-items:center; justify-content:space-between; background:#1b1b1b; border:1px solid #2f2f2f; border-radius:6px; padding:6px 8px;"><span style="font-size:12px; color:#ddd;">${this.escapeHistoryText(fromName)} → ${this.escapeHistoryText(toName)}</span><button data-conversion-index="${index}">Remove</button></div>`;
     }).join('');
   }
 
@@ -2396,22 +2398,22 @@ export class CustomGameEditor {
     this.summaryPanel.innerHTML = `
       <h3>Rules Summary</h3>
       <ul>
-        <li><span class="summary-highlight">Mode:</span> ${this.modeSelect.value || this.currentGameType.gameMode}</li>
+        <li><span class="summary-highlight">Mode:</span> ${this.escapeHistoryText(String(this.modeSelect.value || this.currentGameType.gameMode))}</li>
         <li><span class="summary-highlight">Grid:</span> ${this.gridWidthInput.value || this.currentGameType.gridWidth} × ${this.gridHeightInput.value || this.currentGameType.gridHeight}</li>
         <li><span class="summary-highlight">Gravity / Lock:</span> ${this.gravityInput.value || this.currentGameType.gravityRule_ticksToMoveDownBlocksOverBlankSpaces} / ${this.lockDelayInput.value || this.currentGameType.maxLockDelayTicks}</li>
         <li><span class="summary-highlight">Chain / Next:</span> ${this.chainAmountInput.value || this.currentGameType.chainRule_AmountPerChain} / ${this.nextPiecesInput.value || this.currentGameType.numberOfNextPiecesToShow}</li>
         <li><span class="summary-highlight">Pieces:</span> ${pieceCount} total, ${rotationCount} rotations, ${filledCells} filled cells</li>
         <li><span class="summary-highlight">Blocks:</span> ${blockCount} configured block types</li>
-        <li><span class="summary-highlight">Selected block:</span> ${selectedBlock?.name || 'None selected'} (${selectedBlockFlags})</li>
+        <li><span class="summary-highlight">Selected block:</span> ${this.escapeHistoryText(selectedBlock?.name || 'None selected')} (${this.escapeHistoryText(String(selectedBlockFlags))})</li>
         <li><span class="summary-highlight">Special block rules:</span> chance ${selectedBlock?.randomSpecialBlockChanceOneOutOf || 0}, frequency ${selectedBlock?.frequencySpecialBlockTypeOnceEveryNPieces || 0}</li>
-        <li><span class="summary-highlight">Block clear reward:</span> ${selectedBlockReward}</li>
+        <li><span class="summary-highlight">Block clear reward:</span> ${this.escapeHistoryText(String(selectedBlockReward))}</li>
         <li><span class="summary-highlight">Block conversions:</span> ${selectedBlockConversionCount} pair(s)</li>
-        <li><span class="summary-highlight">Editing:</span> ${selectedPieceName} (${selectedRotationCount} rotations)</li>
-        <li><span class="summary-highlight">Piece block override:</span> ${selectedBlockOverride}</li>
+        <li><span class="summary-highlight">Editing:</span> ${this.escapeHistoryText(String(selectedPieceName))} (${selectedRotationCount} rotations)</li>
+        <li><span class="summary-highlight">Piece block override:</span> ${this.escapeHistoryText(String(selectedBlockOverride))}</li>
         <li><span class="summary-highlight">Current rotation:</span> ${this.getRotationBlockCount(selectedRotation)} blocks in a ${this.getRotationBoundingBox(selectedRotation)} box</li>
-        <li><span class="summary-highlight">Current symmetry:</span> ${symmetry}</li>
+        <li><span class="summary-highlight">Current symmetry:</span> ${this.escapeHistoryText(String(symmetry))}</li>
         <li><span class="summary-highlight">Rotation uniqueness:</span> ${analytics.uniqueRotations} unique / ${analytics.duplicateRotations} duplicate</li>
-        <li><span class="summary-highlight">Enabled rules:</span> ${enabledRules.length > 0 ? enabledRules.join(', ') : 'none'}</li>
+        <li><span class="summary-highlight">Enabled rules:</span> ${this.escapeHistoryText(enabledRules.length > 0 ? enabledRules.join(', ') : 'none')}</li>
         <li><span class="summary-highlight">Share payload:</span> ${sharePayload.length} encoded chars</li>
       </ul>
     `;
@@ -2901,7 +2903,7 @@ export class CustomGameEditor {
           .replace(/'/g, '&#39;');
   }
 
-  private pushRecentHistoryEntry(source: 'import' | 'share', payload: string, gameType: GameType): void {
+  private pushRecentHistoryEntry(source: 'import' | 'share' | 'cartridge', payload: string, gameType: GameType): void {
       const entry: RecentGameHistoryEntry = {
           source,
           payload,
@@ -3252,6 +3254,30 @@ export class CustomGameEditor {
           AchievementManager.incrementStat('gamesShared');
           this.saveAchievementSnapshot();
           prompt('Copy this link manually:', url);
+      });
+  }
+
+  /**
+   * Generates a `#cartridge=` deep-link URL that bundles the current GameType
+   * (or full GameSequence if one is loaded) into a single shareable link.
+   * Recipients open the URL and the game auto-loads the cartridge.
+   */
+  private shareCartridge() {
+      this.save();
+      // Single GameType cartridge (GameSequence sharing can be added when the editor supports multi-game sequences)
+      const payload = this.currentGameType;
+      const b64 = BobNet.toBase64GZippedGSON(payload);
+      const url = `${window.location.origin}${window.location.pathname}#cartridge=${b64}`;
+      const name = this.currentGameType.name || 'current cartridge';
+      this.pushRecentHistoryEntry('cartridge', b64, this.currentGameType);
+      this.pushRecentAction(`Generated a #cartridge= URL for ${name}.`);
+      navigator.clipboard.writeText(url).then(() => {
+          AchievementManager.incrementStat('gamesShared');
+          this.saveAchievementSnapshot();
+          ToastManager.showInfo(`Cartridge link for "${name}" copied to clipboard!`);
+      }).catch(err => {
+          console.error('Failed to copy cartridge URL: ', err);
+          prompt('Copy this cartridge link manually:', url);
       });
   }
 

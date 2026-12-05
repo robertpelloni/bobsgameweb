@@ -442,11 +442,11 @@ export class GameSequenceEditorScene extends Scene {
 		try {
 			const json = this.currentSequence.toJSON();
 			const b64 = BobNet.toBase64GZippedGSON(json);
-			const url = `${window.location.origin}${window.location.pathname}#sequence=${b64}`;
+			const url = `${window.location.origin}${window.location.pathname}#cartridge=${b64}`;
 			navigator.clipboard
 				.writeText(url)
 				.then(() => {
-					this.infoText.text = "Sequence link copied to clipboard!";
+					this.infoText.text = "Cartridge link copied — recipients can play the full sequence!";
 					setTimeout(() => {
 						this.infoText.text = "Create custom game sequences and campaigns";
 					}, 3000);

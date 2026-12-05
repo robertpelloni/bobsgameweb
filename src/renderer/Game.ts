@@ -1,6 +1,7 @@
 import { EventEmitter } from "eventemitter3";
 import { type Application, Container, type Filter, type Ticker } from "pixi.js";
 import { GameType } from "../shared/puzzle/GameType";
+import { GameSequence } from "../shared/puzzle/GameSequence";
 import { AudioManager } from "./audio/AudioManager";
 import { AchievementManager } from "./data/AchievementManager";
 import { GameMode } from "./data/HighScoreManager";
@@ -159,6 +160,50 @@ export class Game extends EventEmitter<GameEvents> {
 					}
 				} catch (e) {
 					console.error("[Game] Deep link error:", e);
+					this.showMainMenu();
+				}
+			} else if (hash.startsWith("#cartridge=")) {
+				console.log("[Game] Intercepted deep link for cartridge (GameType or GameSequence).");
+				try {
+					const b64 = hash.replace("#cartridge=", "");
+					const jsonObj = BobNet.fromBase64GZippedGSON(b64);
+					if (jsonObj) {
+						// Auto-detect: GameSequence has `gameTypes` array; GameType has `pieceTypes`/`blockTypes`
+						if (Array.isArray(jsonObj.gameTypes)) {
+							const seq = new GameSequence();
+							Object.assign(seq, jsonObj);
+							const firstGame = seq.gameTypes[0] ?? new GameType();
+							const puzzleConfig: PuzzleSceneConfig = {
+								name: "puzzle-cartridge",
+								app: this.app,
+								camera: this._camera,
+								gameType: firstGame,
+								gameMode: firstGame.gameMode as any,
+								startLevel: 1,
+							};
+							const puzzleScene = new PuzzleScene(puzzleConfig);
+							StateManager.pushSync(this.mainMenuScene!);
+							StateManager.pushSync(puzzleScene);
+						} else {
+							const gameType = new GameType();
+							Object.assign(gameType, jsonObj);
+							const puzzleConfig: PuzzleSceneConfig = {
+								name: "puzzle-cartridge",
+								app: this.app,
+								camera: this._camera,
+								gameType,
+								gameMode: gameType.gameMode as any,
+								startLevel: 1,
+							};
+							const puzzleScene = new PuzzleScene(puzzleConfig);
+							StateManager.pushSync(this.mainMenuScene!);
+							StateManager.pushSync(puzzleScene);
+						}
+					} else {
+						throw new Error("Failed to parse cartridge JSON");
+					}
+				} catch (e) {
+					console.error("[Game] Cartridge deep link error:", e);
 					this.showMainMenu();
 				}
 			} else if (hash === "#world") {

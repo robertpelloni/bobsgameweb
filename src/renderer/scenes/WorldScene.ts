@@ -58,6 +58,7 @@ import {
 import { TilesetBuilder } from "../engine/map/TilesetBuilder";
 import { RealTileset } from "../engine/map/RealTileset";
 import { SpriteAtlas } from "../engine/map/SpriteAtlas";
+import { registerDoorSprites } from "../engine/map/DoorSpriteGenerator";
 import {
 	loadGameScript,
 	getNPCDialogue,
@@ -80,8 +81,15 @@ export class WorldScene extends Scene {
 	private palette: Palette;
 	private realTileset: RealTileset = new RealTileset();
 	private spriteAtlas: SpriteAtlas = new SpriteAtlas();
-	private entityColliders: { x: number; y: number; w: number; h: number }[] =
-		[];
+	private entityColliders: {
+		x: number;
+		y: number;
+		w: number;
+		h: number;
+		ignoreHitPlayer: boolean;
+		ignoreHitEntities: boolean;
+		hitLayerDisabled: boolean;
+	}[] = [];
 	public playerTransform: TransformComponent | null = null;
 	private remotePlayers: Map<
 		string,
@@ -278,6 +286,7 @@ export class WorldScene extends Scene {
 		// ============================================================
 		try {
 			await this.spriteAtlas.load();
+			registerDoorSprites(this.spriteAtlas);
 			console.log("[WorldScene] SpriteAtlas loaded successfully");
 		} catch (e) {
 			console.warn("[WorldScene] SpriteAtlas failed to load:", e);
@@ -827,8 +836,14 @@ export class WorldScene extends Scene {
 				g.stroke({ width: 1, color: trimColor });
 				g.circle(12, -8, 1.8);
 				g.fill({ color: trimColor });
+				// SAFETY: Graphics and Sprite both extend PixiJS DisplayObject; the SpriteComponent
+				// type declares sprite as Sprite but we only call DisplayObject-level methods
+				// (position, anchor, zIndex) on it at runtime, so Graphics is safe here.
 				spriteComp.sprite = g as unknown as Sprite;
 			}
+			// SAFETY: SpriteComponent lacks a declared assetId field, but the ECS serialization
+			// path reads it to identify the sprite source on save/load. Adding the field
+			// via structural widening avoids changing the shared component interface.
 			(spriteComp as unknown as { assetId?: string }).assetId = spriteName;
 			this.world.addComponent(entity, spriteComp);
 
@@ -1099,9 +1114,18 @@ export class WorldScene extends Scene {
 					// Y-based depth sorting: use bottom of sprite as zIndex
 					sprite.zIndex = ent.y + fh;
 
-					// Store collision rectangle for nonWalkable entities
+					// Store collision rectangle for nonWalkable entities, including
+					// interaction flags from the original engine's EntityData.
 					if (ent.nonWalkable) {
-						this.entityColliders.push({ x: ent.x, y: ent.y, w: fw, h: fh });
+						this.entityColliders.push({
+							x: ent.x,
+							y: ent.y,
+							w: fw,
+							h: fh,
+							ignoreHitPlayer: ent.ignoreHitPlayer ?? false,
+							ignoreHitEntities: ent.ignoreHitEntities ?? false,
+							hitLayerDisabled: ent.hitLayerDisabled ?? false,
+						});
 					}
 
 					// Add to entity sprite container (renders below above-layer)
@@ -3433,9 +3457,11 @@ export class WorldScene extends Scene {
 		if (isDoor) return false;
 
 		// 7. Entity collision (furniture bounding boxes)
+		// Respects `ignoreHitPlayer` flag: ghost/non-colliding entities don't block the player.
 		const px = tx * WorldScene.TILE_PX;
 		const py = ty * WorldScene.TILE_PX;
 		for (const ec of this.entityColliders) {
+			if (ec.ignoreHitPlayer) continue; // entity passes through the player
 			if (
 				px + WorldScene.TILE_PX > ec.x &&
 				px < ec.x + ec.w &&
@@ -3446,6 +3472,46 @@ export class WorldScene extends Scene {
 			}
 		}
 		return false; // walkable
+	}
+
+	/**
+	 * Check if a pixel-space rectangle overlaps any entity collider,
+	 * respecting the `ignoreHitEntities` flag (ghost entities pass through).
+	 * Used for entity-to-entity collision detection.
+	 */
+	public isEntityCollision(
+		x: number,
+		y: number,
+		w: number,
+		h: number,
+	): boolean {
+		for (const ec of this.entityColliders) {
+			if (ec.ignoreHitEntities) continue;
+			if (x + w > ec.x && x < ec.x + ec.w && y + h > ec.y && y < ec.y + ec.h) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Check if a pixel-space rectangle overlaps any entity collider,
+	 * respecting the `ignoreHitPlayer` flag.
+	 * Used for player-to-entity collision detection.
+	 */
+	public isPlayerEntityCollision(
+		x: number,
+		y: number,
+		w: number,
+		h: number,
+	): boolean {
+		for (const ec of this.entityColliders) {
+			if (ec.ignoreHitPlayer) continue;
+			if (x + w > ec.x && x < ec.x + ec.w && y + h > ec.y && y < ec.y + ec.h) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
