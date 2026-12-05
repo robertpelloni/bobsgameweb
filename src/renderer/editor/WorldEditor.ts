@@ -244,7 +244,7 @@ export class WorldEditor {
     private renderActors() {
         const list = this.container.querySelector('#actor-list')!;
         list.replaceChildren();
-        this.db.actors.forEach((actor, index) => {
+        for (const [index, actor] of this.db.actors.entries()) {
             const row = document.createElement('div');
             row.className = 'actor-row';
             SafeHTML.set(row, `
@@ -256,9 +256,10 @@ export class WorldEditor {
                 </div>
             `);
             list.appendChild(row);
-        });
+        }
 
-        list.querySelectorAll('.btn-edit-interaction').forEach(btn => {
+
+        for (const btn of list.querySelectorAll('.btn-edit-interaction')) {
             btn.addEventListener('click', (e) => {
                 const id = parseInt((e.target as HTMLElement).dataset.id!, 10);
                 const actor = this.db.actors.find(a => a.id === id);
@@ -288,6 +289,7 @@ export class WorldEditor {
                     }
                 }
             });
-        });
+        }
+
     }
 }

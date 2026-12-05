@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.0.51 — 2026-12-05 — forEach → for...of: MapEditor & WorldEditor (13 Calls)
+
+### Changed
+- **`MapEditor.ts`**: 9 `forEach` calls converted to `for...of` — `querySelectorAll` tab/panel/tool iteration, file upload handler, and sprite tool toggles.
+- **`WorldEditor.ts`**: 4 `forEach` calls converted to `for...of` — actor list rendering (`.entries()` for index+value) and interaction button wiring.
+- **Remaining codebase `forEach` count**: 56 (down from 69) — primarily `AudioManager.ts` Map iteration (where `forEach` is idiomatic) and `AchievementManager.ts`.
+
 ## v3.0.50 — 2026-12-05 — parseInt Radix Parameter Audit: 29 Calls Across 13 Files
 
 ### Fixed
