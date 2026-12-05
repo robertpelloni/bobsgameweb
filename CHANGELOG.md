@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.57 — 2026-12-05 — Dependency Security: 14 → 9 Vulnerabilities (0 Critical)
+
+### Fixed
+- **`npm audit fix --legacy-peer-deps`**: Reduced vulnerabilities from 14 to 9 (8 moderate, 1 high, 0 critical). Addressed `@typescript-eslint/*` toolchain CVEs and `tar` DoS (GHSA-9239-v992-p74f).
+- **Remaining 9 vulnerabilities** (8 moderate, 1 high) require `electron-builder@25.1.0` downgrade or `esbuild@0.28.2` major bump — deferred to avoid breaking the build toolchain.
+
 ## v3.0.56 — 2026-12-05 — Semantic Vector Search: sentence-transformers for LanceDB Memory
 
 ### Added
