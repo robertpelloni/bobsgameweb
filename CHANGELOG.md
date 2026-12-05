@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v3.0.56 — 2026-12-05 — Semantic Vector Search: sentence-transformers for LanceDB Memory
+
+### Added
+- **Semantic embedding pipeline** (`server/index.js`): `@xenova/transformers` with `Xenova/all-MiniLM-L6-v2` (384-dim ONNX) for real vector similarity search. Lazy-loads on first use to avoid blocking server startup.
+- **`embedText()` helper**: Generates normalized 384-dim embeddings via mean pooling. Returns `null` on failure for graceful fallback.
+- **`cosineSimilarity()`**: Vector similarity scoring for normalized embeddings.
+
+### Changed
+- **`searchMemories()`**: Now uses semantic vector similarity as primary search (70% cosine similarity + 20% heat score + 10% recency). Falls back to keyword overlap if the embedding model is unavailable.
+- **`storeMemory()`**: Generates real semantic embeddings instead of zero-vector placeholders. New memories are immediately searchable by meaning, not just keywords.
+
 ## v3.0.55 — 2026-12-05 — forEach → for...of: Final Cleanup (PuzzleRenderer, MapData, MapDataRegistry)
 
 ### Changed
