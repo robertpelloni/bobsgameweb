@@ -120,7 +120,7 @@ export class GameSave {
         for (let i = 0; i < localStorage.length; i++) {
             const key = localStorage.key(i);
             if (key?.startsWith(GameSave.STORAGE_KEY + '_')) {
-                const idx = parseInt(key.split('_').pop() ?? '');
+                const idx = parseInt(key.split('_', 10).pop() ?? '');
                 if (!isNaN(idx)) slots.push(idx);
             }
         }

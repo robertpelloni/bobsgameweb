@@ -106,12 +106,12 @@ function evaluateQualifier(qualifier: string, ctx: EventContext): boolean {
 
   const flagMatch = qualifier.match(/isFlagSet\(FLAG\.(\d+)\)/);
   if (flagMatch) {
-    return FlagManager.isFlagSet(parseInt(flagMatch[1]));
+    return FlagManager.isFlagSet(parseInt(flagMatch[1], 10));
   }
 
   const dialogueDoneMatch = qualifier.match(/hasFinishedDialogue\(DIALOGUE\.(\d+)\)/);
   if (dialogueDoneMatch) {
-    return DialogueTracker.isDone(parseInt(dialogueDoneMatch[1]));
+    return DialogueTracker.isDone(parseInt(dialogueDoneMatch[1], 10));
   }
 
   return false;
@@ -131,7 +131,7 @@ function executeCommand(cmd: string, args: string, ctx: EventContext): void {
   if (dialogueMatch && args) {
     const dlgMatch = args.match(/DIALOGUE\.(\d+)/);
     if (dlgMatch) {
-      const dlgId = parseInt(dlgMatch[1]);
+      const dlgId = parseInt(dlgMatch[1], 10);
       const dialogue = getOriginalDialogue(dlgId);
       if (dialogue) {
         ctx.showDialogue(dialogue.lines, dialogue.caption);
@@ -145,7 +145,7 @@ function executeCommand(cmd: string, args: string, ctx: EventContext): void {
   if (cmd === 'doDialogueIfNew' && args) {
     const dlgMatch = args.match(/DIALOGUE\.(\d+)/);
     if (dlgMatch) {
-      const dlgId = parseInt(dlgMatch[1]);
+      const dlgId = parseInt(dlgMatch[1], 10);
       if (!DialogueTracker.isDone(dlgId)) {
         const dialogue = getOriginalDialogue(dlgId);
         if (dialogue) {
@@ -161,7 +161,7 @@ function executeCommand(cmd: string, args: string, ctx: EventContext): void {
   if (cmd === 'setFlagTrue' || cmd === 'setFlag') {
     const flagMatch = args.match(/FLAG\.(\d+)/);
     if (flagMatch) {
-      const flagId = parseInt(flagMatch[1]);
+      const flagId = parseInt(flagMatch[1], 10);
       ctx.setFlag(flagId, true);
       FlagManager.setFlag(flagId, true);
     }
@@ -171,7 +171,7 @@ function executeCommand(cmd: string, args: string, ctx: EventContext): void {
   if (cmd === 'setFlagFalse') {
     const flagMatch = args.match(/FLAG\.(\d+)/);
     if (flagMatch) {
-      const flagId = parseInt(flagMatch[1]);
+      const flagId = parseInt(flagMatch[1], 10);
       ctx.setFlag(flagId, false);
       FlagManager.setFlag(flagId, false);
     }
@@ -182,7 +182,7 @@ function executeCommand(cmd: string, args: string, ctx: EventContext): void {
   if (cmd === 'setDialogueDone' && args) {
     const dlgMatch = args.match(/DIALOGUE\.(\d+)/);
     if (dlgMatch) {
-      DialogueTracker.setDone(parseInt(dlgMatch[1]));
+      DialogueTracker.setDone(parseInt(dlgMatch[1], 10));
     }
     return;
   }
@@ -192,8 +192,8 @@ function executeCommand(cmd: string, args: string, ctx: EventContext): void {
     const parts = args.split(',').map(s => s.trim());
     if (parts.length >= 3) {
       const mapName = parts[0];
-      const x = parseInt(parts[1]) || 0;
-      const y = parseInt(parts[2]) || 0;
+      const x = parseInt(parts[1], 10) || 0;
+      const y = parseInt(parts[2], 10) || 0;
       ctx.enterWarp(mapName, x, y);
     }
     return;

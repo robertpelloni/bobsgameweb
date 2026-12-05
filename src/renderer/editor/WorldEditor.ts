@@ -260,7 +260,7 @@ export class WorldEditor {
 
         list.querySelectorAll('.btn-edit-interaction').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                const id = parseInt((e.target as HTMLElement).dataset.id!);
+                const id = parseInt((e.target as HTMLElement).dataset.id!, 10);
                 const actor = this.db.actors.find(a => a.id === id);
                 if (!actor) return;
 

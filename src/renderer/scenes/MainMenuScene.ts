@@ -1822,7 +1822,7 @@ export class MainMenuScene extends Scene {
 		for (let i = 0; i < localStorage.length; i++) {
 			const key = localStorage.key(i);
 			if (key?.startsWith("replay_")) {
-				const time = parseInt(key.split("_")[1] || "0", 10);
+				const time = parseInt(key.split("_", 10)[1] || "0", 10);
 				if (time > lastTime) {
 					lastTime = time;
 					lastKey = key;

@@ -116,7 +116,7 @@ export class LobbyScene extends Scene {
             const isPrivate = (document.getElementById('roomPrivateInput') as HTMLInputElement).checked;
             const isTournament = (document.getElementById('roomTournamentInput') as HTMLInputElement).checked;
             const gameMode = (document.getElementById('gameModeInput') as HTMLSelectElement).value;
-            const startLevel = parseInt((document.getElementById('startLevelInput') as HTMLInputElement).value) || 1;
+            const startLevel = parseInt((document.getElementById('startLevelInput') as HTMLInputElement).value, 10) || 1;
             this.isSpectator = false;
             this.networkManager.createRoom({ name, password, isPrivate, gameMode, startLevel, isTournament });
         };

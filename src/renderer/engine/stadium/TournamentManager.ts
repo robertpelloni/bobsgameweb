@@ -106,7 +106,7 @@ export class TournamentManager {
     private linkMatches(tournament: Tournament): void {
         for (const match of tournament.matches) {
             const nextRound = match.round + 1;
-            const matchIndex = parseInt(match.matchID.split('m')[1]);
+            const matchIndex = parseInt(match.matchID.split('m', 10)[1]);
             const nextMatchIndex = Math.floor(matchIndex / 2);
             const nextMatch = tournament.matches.find(
                 m => m.round === nextRound && m.matchID === `r${nextRound}m${nextMatchIndex}`
@@ -122,7 +122,7 @@ export class TournamentManager {
             if (match.isComplete && match.winnerID >= 0 && match.nextMatchID) {
                 const nextMatch = tournament.matches.find(m => m.matchID === match.nextMatchID);
                 if (nextMatch) {
-                    const matchIndex = parseInt(match.matchID.split('m')[1]);
+                    const matchIndex = parseInt(match.matchID.split('m', 10)[1]);
                     if (matchIndex % 2 === 0) nextMatch.player1ID = match.winnerID;
                     else nextMatch.player2ID = match.winnerID;
                 }
@@ -148,7 +148,7 @@ export class TournamentManager {
         if (match.nextMatchID) {
             const nextMatch = tournament.matches.find(m => m.matchID === match.nextMatchID);
             if (nextMatch) {
-                const matchIndex = parseInt(match.matchID.split('m')[1]);
+                const matchIndex = parseInt(match.matchID.split('m', 10)[1]);
                 if (matchIndex % 2 === 0) nextMatch.player1ID = winnerID;
                 else nextMatch.player2ID = winnerID;
             }

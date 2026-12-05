@@ -170,7 +170,7 @@ export class TouchControls extends Container {
 
 	private simulateKey(key: string, down: boolean): void {
 		if (down && "vibrate" in navigator) {
-			const intensity = parseInt(localStorage.getItem("haptic-intensity") || "10");
+			const intensity = parseInt(localStorage.getItem("haptic-intensity") || "10", 10);
 			if (intensity > 0) navigator.vibrate(intensity);
 		}
 		window.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", { key }));

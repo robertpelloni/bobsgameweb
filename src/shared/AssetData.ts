@@ -35,7 +35,7 @@ export class AssetData {
 
         start = t.indexOf("id:" + bt) + 3 + bt.length;
         end = t.indexOf(bt, start);
-        this._id = parseInt(t.substring(start, end));
+        this._id = parseInt(t.substring(start, end), 10);
         t = t.substring(end + 2);
 
         return t;

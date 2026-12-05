@@ -2311,8 +2311,8 @@ export class WorldScene extends Scene {
 		switch (action) {
 			case "tp":
 				if (this.playerTransform) {
-					this.playerTransform.x = parseInt(args[1]) || 0;
-					this.playerTransform.y = parseInt(args[2]) || 0;
+					this.playerTransform.x = parseInt(args[1], 10) || 0;
+					this.playerTransform.y = parseInt(args[2], 10) || 0;
 				}
 				break;
 			case "map": {

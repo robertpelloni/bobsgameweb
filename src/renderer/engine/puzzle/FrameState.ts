@@ -34,13 +34,13 @@ export class FrameState {
     static decode(s: string): FrameState {
         const parts = s.split(':');
         const fs = new FrameState();
-        fs.frameNumber = parseInt(parts[0]) || 0;
+        fs.frameNumber = parseInt(parts[0], 10) || 0;
         fs.state = (parts[1] as 'waiting' | 'playing' | 'gameover') || 'waiting';
-        fs.lastInputFrame = parseInt(parts[2]) || -1;
-        fs.currentPieceX = parseInt(parts[3]) || 0;
-        fs.currentPieceY = parseInt(parts[4]) || 0;
-        fs.currentPieceRotation = parseInt(parts[5]) || 0;
-        fs.gridChecksum = parseInt(parts[6]) || 0;
+        fs.lastInputFrame = parseInt(parts[2], 10) || -1;
+        fs.currentPieceX = parseInt(parts[3], 10) || 0;
+        fs.currentPieceY = parseInt(parts[4], 10) || 0;
+        fs.currentPieceRotation = parseInt(parts[5], 10) || 0;
+        fs.gridChecksum = parseInt(parts[6], 10) || 0;
         fs.gameTime = parseFloat(parts[7]) || 0;
         return fs;
     }

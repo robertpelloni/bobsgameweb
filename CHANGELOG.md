@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.50 — 2026-12-05 — parseInt Radix Parameter Audit: 29 Calls Across 13 Files
+
+### Fixed
+- **29 `parseInt()` calls missing explicit radix** across 13 source files (`WorldEditor.ts`, `EventScript.ts`, `SnakeGame.ts`, `FrameState.ts`, `GameSave.ts`, `TournamentManager.ts`, `LobbyScene.ts`, `MainMenuScene.ts`, `SettingsScene.ts`, `WorldScene.ts`, `TouchControls.ts`, `AssetData.ts`, `GameSequence.ts`). All now pass explicit `, 10` radix parameter to prevent octal interpretation of leading-zero strings.
+- **5 nested-paren regex false positives fixed**: `parseInt((e.target as HTMLElement).dataset.id!)`, `localStorage.getItem(...)` patterns, and `t.substring(...)` had radix inserted at wrong nesting level — corrected to proper argument position.
+
 ## v3.0.49 — 2026-12-05 — Code Quality: forEach → for...of Conversion in CustomGameEditor
 
 ### Changed
