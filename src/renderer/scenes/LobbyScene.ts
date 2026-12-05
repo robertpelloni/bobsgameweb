@@ -1,4 +1,5 @@
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { SafeHTML } from '../ui/SafeHTML';
 import { Scene, SceneConfig } from '../state/Scene';
 import { StateManager } from '../state/StateManager';
 import { SceneTransition } from '../state/SceneTransition';
@@ -364,7 +365,7 @@ export class LobbyScene extends Scene {
             html += `</div>`;
             html += `<button id="closeBracketBtn" style="padding: 10px; background: #ffcc00; color: black; font-weight: bold; border: none; cursor: pointer; margin-top: 10px;">Close Bracket</button>`;
             
-            this.bracketContainer.innerHTML = html;
+            SafeHTML.set(this.bracketContainer, html);
             document.body.appendChild(this.bracketContainer);
             this.uiElements.push(this.bracketContainer);
 
@@ -408,7 +409,7 @@ export class LobbyScene extends Scene {
         });
         html += `</ul>`;
         
-        this.playersContainer.innerHTML = html;
+        SafeHTML.set(this.playersContainer, html);
     }
 
     private createChatUI(): void {
@@ -429,7 +430,7 @@ export class LobbyScene extends Scene {
         this.chatContainer.style.borderRadius = '8px';
         this.chatContainer.style.border = '1px solid #3366ff';
 
-        this.chatContainer.innerHTML = `
+        SafeHTML.set(this.chatContainer, `
             <div id="chatMessages" style="flex-grow: 1; overflow-y: auto; margin-bottom: 10px; font-family: monospace; font-size: 14px;"></div>
             <div style="display: flex; gap: 5px; margin-bottom: 5px;">
                 <select id="chatChannel" style="background:#222; color:white; border:1px solid #444;">
@@ -441,7 +442,7 @@ export class LobbyScene extends Scene {
                 <input type="text" id="chatInput" placeholder="Type a message..." style="flex-grow: 1; padding: 5px; background: #222; color: white; border: 1px solid #444;" />
                 <button id="sendChatBtn" style="padding: 5px 10px; background: #3366ff; color: white; border: none; cursor: pointer;">Send</button>
             </div>
-        `;
+        `);
 
         document.body.appendChild(this.chatContainer);
         this.uiElements.push(this.chatContainer);
@@ -473,7 +474,10 @@ export class LobbyScene extends Scene {
             const msgEl = document.createElement('div');
             const time = new Date(data.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const channelStr = `[${data.channel.toUpperCase()}]`;
-            msgEl.innerHTML = `<span style="color: #888;">${channelStr}</span> <span style="color: #3366ff; font-weight: bold;">${data.name}:</span> ${data.message}`;
+            // Escape user-controlled name and message to prevent XSS in lobby chat
+            const escName = String(data.name || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+            const escMsg = String(data.message || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+            SafeHTML.set(msgEl, `<span style="color: #888;">${channelStr}</span> <span style="color: #3366ff; font-weight: bold;">${escName}:</span> ${escMsg}`);
             messagesDiv.appendChild(msgEl);
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
         }

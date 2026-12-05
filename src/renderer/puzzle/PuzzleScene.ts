@@ -299,7 +299,7 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     this.helpOverlay.style.display = 'none';
     this.helpOverlay.style.zIndex = '1000';
     
-    this.helpOverlay.innerHTML = `
+    SafeHTML.set(this.helpOverlay, `
       <h3 style="margin-top:0; color:#ffcc00;">Controls</h3>
       <p><b>Left/Right:</b> Move Piece</p>
       <p><b>Down:</b> Soft Drop</p>
@@ -312,7 +312,7 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
       ${this.config.multiplayer ? '<p><b>T:</b> Chat</p>' : ''}
       <hr style="border-color:#4a6a8a; margin:10px 0;">
       <p style="color:#888; margin-bottom:0;">Press F1 to close</p>
-    `;
+    `);
     
     document.body.appendChild(this.helpOverlay);
   }
@@ -729,10 +729,10 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     this.chatContainer.style.borderRadius = '4px';
     this.chatContainer.style.pointerEvents = 'none';
 
-    this.chatContainer.innerHTML = `
+    SafeHTML.set(this.chatContainer, `
         <div id="gameChatMessages" style="flex-grow: 1; overflow-y: auto; margin-bottom: 5px; font-family: monospace; font-size: 12px; text-shadow: 1px 1px 1px black;"></div>
         <input type="text" id="gameChatInput" placeholder="Press T to chat..." style="width: 100%; padding: 3px; background: rgba(0,0,0,0.7); color: white; border: 1px solid #444; pointer-events: auto; display: none;" />
-    `;
+    `);
 
     document.body.appendChild(this.chatContainer);
 
@@ -743,7 +743,10 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     const messagesDiv = document.getElementById('gameChatMessages');
     if (messagesDiv) {
         const msgEl = document.createElement('div');
-        msgEl.innerHTML = `<span style="color: #3366ff; font-weight: bold;">${data.name}:</span> ${data.message}`;
+        // Escape user-controlled name and message to prevent XSS in chat
+        const escName = String(data.name || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        const escMsg = String(data.message || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        SafeHTML.set(msgEl, `<span style="color: #3366ff; font-weight: bold;">${escName}:</span> ${escMsg}`);
         messagesDiv.appendChild(msgEl);
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }

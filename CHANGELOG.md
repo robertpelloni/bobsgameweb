@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.45 — 2026-11-15 — Chat XSS Hardening & SafeHTML Consistency Across PuzzleScene & LobbyScene
+
+### Fixed
+- **Chat message XSS in `PuzzleScene.ts` and `LobbyScene.ts`:** User-controlled `data.name` and `data.message` fields flowing into `msgEl.innerHTML` are now escaped via inline HTML-entity encoding (amp/lt/gt/quot/&#39;) before template interpolation. Prevents injection of script tags or event handlers through multiplayer chat messages.
+- **All remaining `innerHTML` sites converted to `SafeHTML.set()`:** `PuzzleScene.ts` (helpOverlay, chatContainer, chat messages) and `LobbyScene.ts` (bracketContainer, playersContainer, chatContainer, chat messages) now use the DOM-safe `SafeHTML` utility instead of raw `innerHTML`, consistent with the `CustomGameEditor` pattern from v3.0.44.
+
 ## v3.0.44 — 2026-11-15 — DOM-Safe Rendering: SafeHTML Utility & innerHTML Elimination
 
 ### Added
