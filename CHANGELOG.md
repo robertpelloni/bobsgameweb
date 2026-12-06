@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.87 — 2026-12-05 — CartridgeShare: 1-Click URL Cartridge Sharing
+
+### Added
+
+- **`CartridgeShare.ts`** (`src/renderer/shared/`): Implements IDEAS.md #8 "1-Click URL Cartridge Sharing". Encodes full `CustomGameType` + `GameSequence` + custom sprite palette as a single `https://bobsgame.com/#game=...` URL hash. `CartridgeShare.encode()`/`decode()` use `BobNet.toBase64GZippedGSON` gzip+base64 codec. `buildURL()`/`parseURL()` handle full URL lifecycle. Format versioning with backward-compat warnings. `createPayload()` helper for quick editor sharing.
+
 ## v3.0.86 — 2026-12-05 — TournamentSpectator: Real-Time Leaderboards
 
 ### Added
