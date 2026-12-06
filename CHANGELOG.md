@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.84 — 2026-12-05 — BattleScene: OverdriveBattle Integration
+
+### Added
+- **BattleScene OverdriveBattle bridge**: `overdriveBattle` config in `BattleSceneConfig` initializes `OverdriveBattle` with boss encounter parameters. Boss HP bar displayed in battle UI. Spell casting now applies `staggerManager.getDamageMultiplier()` (2x during stagger) to spell damage. Boss name and HP logged on battle start.
+
 ## v3.0.83 — 2026-12-05 — PuzzleScene: OverdriveBattle Integration
 
 ### Added

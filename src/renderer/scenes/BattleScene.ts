@@ -5,10 +5,13 @@ import { InputManager, Key } from '../input/InputManager';
 import { CombatComponent } from '../engine/ecs/components/CombatComponent';
 import { AudioManager } from '../audio/AudioManager';
 import { AchievementManager } from '../data/AchievementManager';
+import { OverdriveBattle, OverdriveBattleConfig } from '../engine/puzzle/OverdriveBattle';
 
 export interface BattleSceneConfig extends SceneConfig {
     player: CombatComponent;
     enemy: CombatComponent;
+    /** Overdrive battle config (IDEAS.md #3) — enables puzzle-combat hybrid mode. */
+    overdriveBattle?: Partial<OverdriveBattleConfig>;
 }
 
 interface DamagePopup {
@@ -42,6 +45,8 @@ export class BattleScene extends Scene<BattleSceneConfig> {
     private pOriginalY: number = 0;
     private eOriginalX: number = 0;
     private eOriginalY: number = 0;
+    /** Overdrive battle bridge (IDEAS.md #3) — puzzle clears charge spell meters and stagger bosses. */
+    private overdriveBattle: OverdriveBattle | null = null;
 
     constructor(config: BattleSceneConfig) {
         super(config);
@@ -52,8 +57,16 @@ export class BattleScene extends Scene<BattleSceneConfig> {
         this.createSprites();
         this.createUI();
         this.updateHealthBars();
+        if (this.overdriveBattle) {
+            this.logMessage(`Boss HP: ${this.overdriveBattle.bossHP}/${this.overdriveBattle.config.bossMaxHP}`);
+        }
         this.logMessage(`A battle begins!`);
         this.playBattleMusic();
+        // Overdrive battle bridge (IDEAS.md #3) — initialize if config provided
+        if (this.config.overdriveBattle) {
+            this.overdriveBattle = new OverdriveBattle(this.config.overdriveBattle);
+            this.logMessage(`Overdrive Battle: ${this.overdriveBattle.config.bossName} appears!`);
+        }
     }
 
     private createBackground(): void {
@@ -352,8 +365,10 @@ export class BattleScene extends Scene<BattleSceneConfig> {
         }
 
         this.logMessage(`You cast ${spell.name}!`);
+        // Overdrive battle bridge (IDEAS.md #3) — apply stagger damage multiplier if boss is staggered
+        const overdriveMultiplier = this.overdriveBattle?.staggerManager.getDamageMultiplier() ?? 1.0;
         this.animateLunge(this.playerSprite, this.pOriginalX, this.pOriginalY, 1, () => {
-            const dmg = spell.dmg + Math.floor(Math.random() * 5);
+            const dmg = Math.floor((spell.dmg + Math.floor(Math.random() * 5)) * overdriveMultiplier);
             this.config.enemy.hp -= dmg;
 
             this.triggerShake(12);
