@@ -943,10 +943,15 @@ Ported from `okgame/src/Engine/text/` + Java BitmapFont
 - Integrated all new systems into the EngineDemoScene
 
 - Added interactive demo controls:
+
   - `[2]` Fade to black and back (cinematics)
+
   - `[3]` Letterbox on/off (cinematics)
+
   - `[4]` Test dialogue with RPG state info
+
   - `[5]` Drop money (floating text + wallet)
+
   - `[6]` A\* pathfinding visualization
 
 ## Deployment Improvements
