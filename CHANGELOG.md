@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.70 — 2026-12-05 — npm Override: tar >=7.5.24
+
+### Fixed
+- **npm overrides**: Added `tar: ">=7.5.24"` override to force safe `tar` version across all transitive dependencies. Eliminates `tar@6.2.1` vulnerability chain (PAX header injection, symlink containment bypass, memory exhaustion) pulled in via `electron-builder` → `app-builder-lib` → `@electron/rebuild` → `node-gyp` → `tar`.
+
 ## v3.0.69 — 2026-12-05 — electron-builder Upgrade + FFTVisualizer TS 5.3 Fix
 
 ### Fixed
