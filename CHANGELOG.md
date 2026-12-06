@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.72 — 2026-12-05 — esbuild v0.28.2 Upgrade
+
+### Fixed
+- **`esbuild`**: Upgraded from `0.24.0` to `0.28.2`. Resolves peer dep conflict — `vite@8.1.6` requires `esbuild@^0.27.0 || ^0.28.0` but project had `0.24.0`. Also unblocks `npm audit fix` which was failing on this peer dep mismatch.
+
 ## v3.0.71 — 2026-12-05 — @typescript-eslint v8 Upgrade
 
 ### Fixed
