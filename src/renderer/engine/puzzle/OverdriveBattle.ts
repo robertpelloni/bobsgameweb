@@ -144,9 +144,9 @@ export class OverdriveBattle {
             garbage += this.config.garbagePerCombo * (this.comboCount - 1);
         }
 
-        // Charge spell meter
+        // Charge spell meter — use epsilon threshold to avoid FP accumulation drift (0.999... vs 1.0)
         this.spellCharge += linesCleared / this.config.linesPerSpellCharge;
-        if (this.spellCharge >= 1.0) {
+        if (this.spellCharge >= 0.999) {
             this.spellCharge = 1.0;
             this.onSpellCharged?.();
         }
@@ -184,7 +184,7 @@ export class OverdriveBattle {
 
     /** Cast a spell (consumes full spell meter). Returns damage dealt. */
     castSpell(): number {
-        if (this.spellCharge < 1.0) return 0;
+        if (this.spellCharge < 0.999) return 0;
         this.spellCharge = 0;
         const damage = 100 * this.staggerManager.getDamageMultiplier();
         this.bossHP = Math.max(0, this.bossHP - damage);

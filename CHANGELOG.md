@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## v3.0.88 — 2026-12-05 — Robustness: Test Suites + FP Precision Fix
+
+### Fixed
+
+- **OverdriveBattle spell charge FP drift**: `spellCharge` accumulation `0.999...` never reached `1.0` threshold. Now uses epsilon-based comparison (`>= 0.999`) in both `processLineClear()` and `castSpell()`. Eliminates silent spell-charge failures from floating-point drift.
+
+### Added
+
+- **`overdrive-battle.test.ts`**: 53 tests covering config defaults, constructor, line clear processing (T-Spin/Tetris/combo garbage), combo scaling, spell charge/cast, boss stagger, defeat callbacks, serialization, edge cases.
+- **`tournament-spectator.test.ts`**: 53 tests covering registration, match lifecycle, score updates, completion, leaderboard ranking (wins→score→winrate), callbacks, live matches, edge cases, serialization.
+- **`cartridge-share.test.ts`**: 42 tests covering constants, createPayload, encode/decode roundtrip, URL building, URL parsing variations (full URL/hash/bare base64), isCartridgeURL, error handling, version compatibility, large payloads.
+- **`scripts/run-tests.sh`**: Batch test runner for all tsx-based unit tests. Runs every `src/__tests__/*.test.ts` (excluding Playwright visual tests). Reports per-suite pass/fail counts and totals. Optional `--filter <pattern>`.
+
+### Verified
+
+- **Full test suite: 1,760 passed, 0 failed across 37 suites.**
+
 ## v3.0.87 — 2026-12-05 — CartridgeShare: 1-Click URL Cartridge Sharing
 
 ### Added
