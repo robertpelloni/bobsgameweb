@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.0.95 — 2026-12-05 — SharedArrayBufferRing: Zero-Copy Worker Ring (IDEAS.md #6)
+
+### Added
+
+- **`SharedArrayBufferRing.ts`** (`src/renderer/engine/network/`): Zero-copy shared memory ring for 100-player puzzle rooms. `SharedGridRing` partitions a `SharedArrayBuffer` (or `ArrayBuffer` fallback on non-COOP/COEP pages) into 100 slots of 10×20 grid state each. `writeGrid()`/`readGrid()` provide zero-copy `Uint8Array` subarray views. `GridRingReader` reads all dirty boards in one pass for single-draw-call instanced rendering. `decompressGrid()` helper for pako decompression. Graceful fallback: `isShared()` reports whether zero-copy or copy mode is active. Cross-environment safe (`self` guard for Node.js test runners).
+- **`shared-ring.test.ts`**: 42 tests covering config defaults, ring construction, write/read roundtrip, multi-slot isolation, zero-copy subarray visibility, edge cases (out-of-range, oversized writes, clear), GridRingReader dirty tracking, and decompress helper error handling.
+
 ## v3.0.94 — 2026-12-05 — WebGPULighting: Deferred Point-Light Shader (IDEAS.md #5)
 
 ### Added
