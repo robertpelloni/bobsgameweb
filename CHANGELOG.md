@@ -3,46 +3,55 @@
 ## v3.0.86 — 2026-12-05 — TournamentSpectator: Real-Time Leaderboards
 
 ### Added
+
 - **`TournamentSpectator.ts`** (`src/renderer/engine/stadium/`): Implements IDEAS.md #4 "Tournament Spectator Mode with Real-Time Leaderboards". `TournamentSpectatorManager` orchestrates multiple matches with live score tracking, per-player stats (wins/losses/streaks/avg score), and real-time leaderboard computation sorted by wins → total score → win rate. Callbacks: `onLeaderboardUpdate`, `onMatchComplete`, `onMatchLive`. JSON serialization for network broadcast.
 
 ## v3.0.85 — 2026-12-05 — BossRushScene: OverdriveBattle Integration
 
 ### Added
+
 - **BossRushScene OverdriveBattle bridge**: `overdriveBattle` config in constructor initializes `OverdriveBattle` with boss encounter parameters. Puzzle-combat hybrid mechanics now available in wave-based boss rush mode.
 
 ## v3.0.84 — 2026-12-05 — BattleScene: OverdriveBattle Integration
 
 ### Added
+
 - **BattleScene OverdriveBattle bridge**: `overdriveBattle` config in `BattleSceneConfig` initializes `OverdriveBattle` with boss encounter parameters. Boss HP bar displayed in battle UI. Spell casting now applies `staggerManager.getDamageMultiplier()` (2x during stagger) to spell damage. Boss name and HP logged on battle start.
 
 ## v3.0.83 — 2026-12-05 — PuzzleScene: OverdriveBattle Integration
 
 ### Added
+
 - **PuzzleScene OverdriveBattle bridge**: `linesCleared` event now feeds `OverdriveBattle.processLineClear()` with T-Spin detection (`lastTSpin >= 1`) and line counts. Converts puzzle clears to boss damage with combo scaling. Spell charge completion and garbage output logged. Optional `overdriveBattle` config in `PuzzleSceneConfig` for boss encounter parameters.
 
 ## v3.0.82 — 2026-12-05 — OverdriveBattle: Puzzle-Combat Hybrid Boss Encounters
 
 ### Added
+
 - **`OverdriveBattle.ts`** (`src/renderer/engine/puzzle/`): Implements IDEAS.md #3 "Puzzle-Combat Hybrid Boss Encounters (nD Overdrive Battles)". `OverdriveBattle` bridges PuzzleScene (falling-block) and BattleScene (turn-based RPG): `processLineClear()` converts T-Spins/Tetrises/combos to garbage rows that damage and stagger bosses. `BossStaggerManager` tracks stagger state with damage multipliers. `castSpell()` consumes full spell meter for burst damage. Configurable per-encounter parameters (`OverdriveBattleConfig`). Callbacks: `onBossDefeated`, `onGarbageSent`, `onSpellCharged`.
 
 ## v3.0.81 — 2026-12-05 — PuzzleScene: Arcade High-Score Submission
 
 ### Added
+
 - **`PuzzleScene.ts`** (`src/renderer/puzzle/`): Wired arcade cabinet high-score submission to Hetzner backend. `showGameOver()` now calls `submitArcadeHighScore()` when `arcadeCabinet` config is set. POSTs `{name, score, cabinet, region}` to `/arcade/highscores` (fire-and-forget with error logging). Logs rank from API response.
 
 ## v3.0.80 — 2026-12-05 — Arcade Cabinet High-Score API
 
 ### Added
+
 - **`server/index.js`**: New `GET/POST /arcade/highscores` API for regional arcade cabinet high-score plaques (IDEAS.md #2). GET returns top 50 scores filtered by `region` and `cabinet`. POST accepts `{name, score, cabinet, region}`, persists to `leaderboards.json` under `arcade:{region}:{cabinet}` key, returns rank. Scores sorted descending, capped at 100 per cabinet.
 
 ## v3.0.79 — 2026-12-05 — PuzzleScene: Arcade Cabinet Integration
 
 ### Added
+
 - **`PuzzleScene.ts`** (`src/renderer/puzzle/`): Added `arcadeCabinet` config option to `PuzzleSceneConfig` (name, wagerGold, region) and stored it as a private field. Enables Gold wagers and high-score plaque tracking when launching puzzle challenges from in-world arcade cabinets (IDEAS.md #2).
 
 ## v3.0.78 — 2026-12-05 — WorldScene: Arcade Cabinet Interaction Wiring
 
 ### Added
+
 - **`WorldScene.ts`**: Wired `ArcadeCabinet` interaction into `tryInteractWithNearbyNPC()`. Pressing E near an entity with an `arcade` type `InteractionComponent` shows a dialogue prompt with the cabinet name and Gold wager. Added `'arcade'` to `InteractionType` union in `InteractionComponent.ts`.
 
 ### Fixed
@@ -51,11 +60,13 @@
 ## v3.0.77 — 2026-12-05 — ArcadeCabinet: In-World Puzzle Arcade System
 
 ### Added
+
 - **`ArcadeCabinet.ts`** (`src/renderer/engine/map/`): Implements IDEAS.md #2 "In-World Arcade Cabinets & Playable nD Cartridges". `ArcadeCabinetData` extends `EntityData` (JSON-serializable with Gson-style field names for wire format parity) with `gameSequenceName`, `wagerGold`, `region`, `maxPlayers`, `unlocked`, `flavorText`. `ArcadeCabinet` runtime entity with `canInteract()` (Gold wager + locked + occupied checks), `getInteractionPrompt()` (HUD display), `getFlavorText()`, `recordScore()` (high-score plaque tracking), and `toJSON()` for network sync. Bridges WorldScene (RPG exploration) and PuzzleScene (falling-block gameplay).
 
 ## v3.0.76 — 2026-12-05 — HelpScene: Engine Systems Documentation
 
 ### Added
+
 - **`HelpScene.ts`**: New help section "⚙️ Engine Systems (C++→TypeScript Port)" documenting BobMath (distance/collision/random with C++ parity), BobString + StringConverterHelper (string utilities), BobsGameStadium + ServerObject (stadium/tournament sync), FriendData (social wire-format), and Playwright visual regression suite.
 
 ## v3.0.75 — 2026-12-05 — Playwright Visual Regression: Canvas Tolerance
@@ -66,6 +77,7 @@
 ## v3.0.74 — 2026-12-05 — Expanded Playwright Visual Regression Suite
 
 ### Added
+
 - **`src/__tests__/visual/dashboard.visual.test.ts`**: Expanded from 3 to 8 tests — added deep-link route tests (`#cartridge=`, `#play=`), API endpoint tests (`/api/chat`, `/api/memory`), and console error detection (filters benign WebSocket reconnect errors). All tests run against live Hetzner production.
 
 ### Updated
@@ -109,6 +121,7 @@
 ## v3.0.67 — 2026-12-05 — Playwright Visual Regression Suite
 
 ### Added
+
 - **`playwright.config.ts`**: Playwright visual regression config targeting live Hetzner production (`https://bobsgame.com`). 1280x720 viewport, screenshot-on-failure, trace-on-retry, snapshot dir `__screenshots__/`.
 - **`src/__tests__/visual/dashboard.visual.test.ts`**: Visual regression tests — main dashboard full-page screenshot capture (`maxDiffPixelRatio: 0.02`), health endpoint schema validation, frontend HTTP 200 check.
 - **`@playwright/test@1.65.2`**: Installed as dev dependency for visual regression testing.
@@ -128,6 +141,7 @@
 ## v3.0.65 — 2026-12-05 — C++ → TS Port: StringConverterHelper
 
 ### Added
+
 - **`StringConverterHelper.ts`** (`src/renderer/engine/shared/`): Ported from okgame C++ `Utility/stringconverter.h` (Tangible Software Solutions template class). Type-to-string and string-to-type conversion utilities: `toString()`, `toInt()`, `toFloat()`, `toBool()` with explicit error handling. Replaces C++ `ostringstream`/`istringstream` templates with JS `String()`/`Number.parseInt`/`Number.parseFloat`.
 
 ### Note
@@ -137,6 +151,7 @@
 ## v3.0.64 — 2026-12-05 — C++ → TS Port: BobMath & BobString Utility Classes
 
 ### Added
+
 - **`BobMath.ts`** (`src/renderer/engine/shared/`): Ported from okgame C++ `Utility/BobMath.h` (Math class + free function `r()`). Distance calculations (`distanceInt`/`distanceFloat`), AABB collision detection (`isXYXYTouchingXYXY` and variants with tolerance `amt`), random helpers (`random`/`randomFloat`/`randomInt`/`randLessThan`/`randUpToIncluding`). Renamed `Math` → `BobMath` to avoid shadowing the global `Math` object. `r(lessthan)` exported as standalone function.
 - **`BobString.ts`** (`src/renderer/engine/shared/`): Ported from okgame C++ `Utility/BobString.h` (String class extending `std::string`). `startsWith`/`indexOf`/`substring` static utilities for call-site parity with C++/Java codebase. Modern JS `String.prototype` methods are native, so this is a thin parity layer.
 
@@ -146,6 +161,7 @@
 ## v3.0.63 — 2026-12-05 — C++ → TS Port: FriendData
 
 ### Added
+
 - **`FriendData.ts`** (`src/renderer/engine/network/`): Ported from okgame C++ `Engine/network/UDPPeerConnection.h` (FriendData class). Friend/social profile data synchronized from the server. Wire-format parity with `encode(friendType)` (pipe-delimited) and `decode(s)` (tolerant of partial responses). Includes `FriendType` constants (FACEBOOK/USERNAME/EMAIL/ZIP/ANON), mini-game stats, geo fields, and `initWithGameSave()` mirroring C++.
 - **Barrel export** wired in `src/renderer/engine/network/index.ts`.
 
@@ -155,18 +171,21 @@
 ## v3.0.62 — 2026-12-05 — C++ → TS Port: ServerObject
 
 ### Added
+
 - **`ServerObject.ts`** (`src/renderer/engine/network/`): Ported from okgame C++ `Engine/network/ServerObject.h`. Base class for objects that synchronize state with the backend server. Manages a synchronized initialization flag (`getInitialized_S`/`setInitialized_S` — no-op synchronization parity for single-threaded JS) plus a request-throttle timer (`REQUEST_THROTTLE_MS = 1000`). Subclasses override `sendServerRequest()` and set `loadedInfoDataFromServer = true` on response. `update()` drives the throttled request loop via `getLoadedFromServerSendRequestIfFalse()`.
 - **Barrel export** wired in `src/renderer/engine/network/index.ts`.
 
 ## v3.0.61 — 2026-12-05 — C++ → TS Port: BobsGameStadium
 
 ### Added
+
 - **`BobsGameStadium.ts`** (`src/renderer/engine/stadium/`): Ported from okgame C++ `Engine/stadium/BobsGameStadium.h`. Extends `BobsGame` with stadium context (`StadiumScreen` + `AreaData` references). Implements `init()`, `shakeSmall()`, `shakeHard()` (forwarding to `MiniGameEngine.setShake()`), `titleMenuUpdate()` (tournament mode menu), and `tryToCloseGame()` (stadium-specific teardown releasing bracket/area references).
 - **Barrel export** wired in `src/renderer/engine/stadium/index.ts`.
 
 ## v3.0.60 — 2026-12-05 — C++ → TS Port: AreaData/LightData C++-Parity API Consolidation
 
 ### Added
+
 - **`getTypeIDString()`** on `AreaData` (`AREA.<id>`) and `LightData` (`LIGHT.<id>`) — matches C++ `getTYPEIDString()` for TYPEID-based connection/warp lookups.
 - **HQ coordinate accessors** on `AreaData`: `getMapXPixelsHQ()`, `getMapYPixelsHQ()`, `getWidthPixelsHQ()`, `getHeightPixelsHQ()`, `getArrivalXPixelsHQ()`, `getArrivalYPixelsHQ()` — scale 1x pixels by `HQ_SCALE` (2) to match C++ `get*HQ()` methods.
 - **`getRadiusPixelsHQ()`** on `LightData` — with safe fallback for legacy-loaded data missing `radiusPixels1X`.
@@ -177,12 +196,14 @@
 ## v3.0.59 — 2026-12-05 — TournamentResultsScene: Real Bracket Visualization
 
 ### Added
+
 - **Tournament bracket rendering** (`TournamentResultsScene.ts`): Replaced stub text with a real multi-round bracket visualization. Each round renders as a column with player match pairs, winners highlighted in green. Rounds connected with arrow separators. Handles empty bracket data gracefully.
 - **`matches` field** on `TournamentResultData` interface: Optional `Array<{round, player1, player2, winner}>` for bracket visualization input.
 
 ## v3.0.58 — 2026-12-05 — DemoWorld: West Field & East Forest Area Implementation
 
 ### Added
+
 - **West Field area** (`DemoWorld.ts`): Open grassland with scattered trees, dark grass patches, and a small pond. Generated procedurally when the player walks off the left edge of the demo map. Player transitions to the right edge (entering from the east).
 - **East Forest area** (`DemoWorld.ts`): Dense tree area with a winding dirt path (sinusoidal through the center). Generated procedurally when the player walks off the right edge. Player transitions to the left edge (entering from the west).
 - **Area transition notifications**: "Entering West Field" / "Entering East Forest" with descriptive subtitles ("a peaceful meadow" / "dense trees line a winding path").
@@ -196,6 +217,7 @@
 ## v3.0.56 — 2026-12-05 — Semantic Vector Search: sentence-transformers for LanceDB Memory
 
 ### Added
+
 - **Semantic embedding pipeline** (`server/index.js`): `@xenova/transformers` with `Xenova/all-MiniLM-L6-v2` (384-dim ONNX) for real vector similarity search. Lazy-loads on first use to avoid blocking server startup.
 - **`embedText()` helper**: Generates normalized 384-dim embeddings via mean pooling. Returns `null` on failure for graceful fallback.
 - **`cosineSimilarity()`**: Vector similarity scoring for normalized embeddings.
@@ -284,6 +306,7 @@
 ## v3.0.44 — 2026-11-15 — DOM-Safe Rendering: SafeHTML Utility & innerHTML Elimination
 
 ### Added
+
 - **`SafeHTML` utility (`src/renderer/ui/SafeHTML.ts`):** DOM-safe `innerHTML` replacement that parses HTML via `DOMParser`, strips `<script>`/`<style>`/`<iframe>`/`<object>`/`<embed>`/`<form>` elements, removes `on*` event-handler attributes and `javascript:` URLs, and writes sanitized nodes via `replaceChildren()` — zero `innerHTML`/`outerHTML` reads or writes in the utility itself. Also exports `SafeHTML.sanitize()` for standalone string sanitization via `XMLSerializer`.
 
 ### Fixed
@@ -294,6 +317,7 @@
 ## v3.0.43 — 2026-11-15 — GameSequence `#cartridge=` Serialization & Share Integration
 
 ### Added
+
 - **`GameSequence.toJSON()` / `GameSequence.fromJSON()` (`GameSequence.ts`):** Full JSON serialization for multi-game sequence cartridges — `toJSON()` emits uuid, name, description, nested `gameTypes[]`, randomize flag, difficulty, and creator metadata. `fromJSON()` reconstructs `GameSequence` + `GameType[]` from a parsed payload, enabling the `#cartridge=` deep-link handler in `Game.ts` to launch multi-game sequences.
 
 ### Fixed
@@ -310,6 +334,7 @@
 ## v3.0.41 — 2026-11-15 — Procedural Door Sprite Generator & Entity Collision Flag Completion
 
 ### Added
+
 - **Procedural Door Sprite Generator (`DoorSpriteGenerator.ts`, `WorldScene.ts`):** Created `DoorSpriteGenerator` module that draws all 10 legacy `DoorUp*` / `DoorDown*` door variants (BrownGoldKnob, GraySilverKnob, DarkBrownGoldKnob, WhiteWindowKitchenSilverKnob, WhiteFrontDoor, WoodenShedDoorCutout, etc.) as 32x48 pixel-art Canvas textures with distinct panel/trim/knob colors and optional window panes. Each variant gets Closed and Open frames with full animation sequences (Down/Up/Left/Right/Closed/Idle), registered directly into `SpriteAtlas` after load so `createAnimatedSpriteWithFallback()` resolves real textures instead of falling through to the procedural vector fallback. SAFETY comments documented on all `as unknown as` casts in `WorldScene.ts` door rendering path.
 
 ## v3.0.40 — 2026-11-15 — LanceDB Vector Memory Wired into NPC Dialogue & Chat
