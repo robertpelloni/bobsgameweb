@@ -25,6 +25,12 @@ export interface PuzzleSceneConfig extends SceneConfig {
   multiplayer?: boolean;
   isSpectator?: boolean;
   replayData?: string;
+  /** Arcade cabinet context (IDEAS.md #2) — enables Gold wagers and high-score plaques. */
+  arcadeCabinet?: {
+    name: string;
+    wagerGold: number;
+    region: string;
+  };
 }
 
 export interface PuzzleKeyBindings {
@@ -86,6 +92,8 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
   private isReplayMode: boolean = false;
   private replayPlayer: ReplayPlayer | null = null;
   private replayRecorder: ReplayRecorder = new ReplayRecorder();
+  /** Arcade cabinet context (IDEAS.md #2) — enables Gold wagers and high-score plaques. */
+  private arcadeCabinet: PuzzleSceneConfig['arcadeCabinet'] = null;
 
   constructor(config: PuzzleSceneConfig, bindings?: Partial<PuzzleKeyBindings>) {
     super(config);
@@ -94,6 +102,7 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     this.startLevel = config.startLevel ?? 1;
     this.seed = config.seed;
     this.bindings = { ...DEFAULT_BINDINGS, ...bindings };
+    this.arcadeCabinet = config.arcadeCabinet ?? null;
 
     this.game = new PuzzleGame(this, this.seed ?? Date.now());
     this.game.currentGameType = this.gameType;

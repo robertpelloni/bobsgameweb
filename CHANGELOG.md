@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.79 — 2026-12-05 — PuzzleScene: Arcade Cabinet Integration
+
+### Added
+- **`PuzzleScene.ts`** (`src/renderer/puzzle/`): Added `arcadeCabinet` config option to `PuzzleSceneConfig` (name, wagerGold, region) and stored it as a private field. Enables Gold wagers and high-score plaque tracking when launching puzzle challenges from in-world arcade cabinets (IDEAS.md #2).
+
 ## v3.0.78 — 2026-12-05 — WorldScene: Arcade Cabinet Interaction Wiring
 
 ### Added
