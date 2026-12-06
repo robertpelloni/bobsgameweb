@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.86 — 2026-12-05 — TournamentSpectator: Real-Time Leaderboards
+
+### Added
+- **`TournamentSpectator.ts`** (`src/renderer/engine/stadium/`): Implements IDEAS.md #4 "Tournament Spectator Mode with Real-Time Leaderboards". `TournamentSpectatorManager` orchestrates multiple matches with live score tracking, per-player stats (wins/losses/streaks/avg score), and real-time leaderboard computation sorted by wins → total score → win rate. Callbacks: `onLeaderboardUpdate`, `onMatchComplete`, `onMatchLive`. JSON serialization for network broadcast.
+
 ## v3.0.85 — 2026-12-05 — BossRushScene: OverdriveBattle Integration
 
 ### Added
