@@ -3524,6 +3524,35 @@ export class WorldScene extends Scene {
 		const px = this.playerTransform.x / WorldScene.TILE_PX;
 		const py = this.playerTransform.y / WorldScene.TILE_PX;
 		const INTERACT_RANGE = 3; // tiles
+		// [Arcade] Cabinet interaction check (IDEAS.md #2)
+		for (const entity of this.map.entities) {
+			const transform = this.world.getComponent(
+				(entity as any).id,
+				"Transform",
+			) as TransformComponent | undefined;
+			if (!transform) continue;
+			const dx = Math.abs(transform.x / WorldScene.TILE_PX - px);
+			const dy = Math.abs(transform.y / WorldScene.TILE_PX - py);
+			if (dx <= INTERACT_RANGE && dy <= INTERACT_RANGE) {
+				const interaction = this.world.getComponent(
+					(entity as any).id,
+					"Interaction",
+				) as InteractionComponent | undefined;
+				if (interaction && interaction.interactions && interaction.interactions.length > 0) {
+					for (const inter of interaction.interactions) {
+						if (inter.type === "arcade") {
+							const cabinetName = inter.params?.name ?? "Arcade Cabinet";
+							const wager = inter.params?.wagerGold ?? 0;
+							const prompt = wager > 0
+								? `Play "${cabinetName}" (\ Gold)`
+								: `Play "${cabinetName}" (Free)`;
+							this.showDialogue([prompt, "Press E again to confirm."], true);
+							return true;
+						}
+					}
+				}
+			}
+		}
 		// [NPC] Interact check
 		for (const entity of this.map.entities) {
 			const transform = this.world.getComponent(

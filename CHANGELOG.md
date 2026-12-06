@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v3.0.78 — 2026-12-05 — WorldScene: Arcade Cabinet Interaction Wiring
+
+### Added
+- **`WorldScene.ts`**: Wired `ArcadeCabinet` interaction into `tryInteractWithNearbyNPC()`. Pressing E near an entity with an `arcade` type `InteractionComponent` shows a dialogue prompt with the cabinet name and Gold wager. Added `'arcade'` to `InteractionType` union in `InteractionComponent.ts`.
+
+### Fixed
+- **`WorldScene.ts`**: Fixed TS18048 `possibly undefined` errors on `interaction.interactions` access.
+
 ## v3.0.77 — 2026-12-05 — ArcadeCabinet: In-World Puzzle Arcade System
 
 ### Added
