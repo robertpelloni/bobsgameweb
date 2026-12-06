@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.71 — 2026-12-05 — @typescript-eslint v8 Upgrade
+
+### Fixed
+- **`@typescript-eslint/eslint-plugin`**: Upgraded from `6.15.0` to `8.74.0`. Resolves peer dep conflict — v6 required `eslint@^7.0.0 || ^8.0.0` but project uses `eslint@^10.16.0`. v8 supports eslint v10 natively.
+- **`@typescript-eslint/parser`**: Upgraded to `8.74.0` to match plugin version.
+
 ## v3.0.70 — 2026-12-05 — npm Override: tar >=7.5.24
 
 ### Fixed
