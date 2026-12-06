@@ -4,7 +4,7 @@
  * Run with: npx tsx src/__tests__/cartridge-share.test.ts
  */
 
-import { CartridgeShare, CARTRIDGE_FORMAT_VERSION, CARTRIDGE_HASH_PREFIX } from '../renderer/shared/CartridgeShare';
+import { CartridgeShare, CARTRIDGE_FORMAT_VERSION, CARTRIDGE_HASH_PREFIX, MAX_CARTRIDGE_SIZE } from '../renderer/shared/CartridgeShare';
 
 let passed = 0;
 let failed = 0;
@@ -220,6 +220,35 @@ console.log("\n📏 Large Payload Tests");
 	const decoded = CartridgeShare.decode(encoded);
 	assert(decoded !== null, 'Large payload decodes successfully');
 	assertEqual((decoded?.gameType as Record<string, unknown>)?.name, 'Large Game', 'Large payload name survives roundtrip');
+}
+
+// ============================================================
+// Size Limit Tests
+// ============================================================
+
+console.log("\n📏 Size Limit Tests");
+
+{
+	assertEqual(MAX_CARTRIDGE_SIZE, 512 * 1024, 'Max cartridge size is 512KB');
+
+	// Decode rejects oversized input
+	const oversized = 'A'.repeat(MAX_CARTRIDGE_SIZE + 1);
+	const decoded = CartridgeShare.decode(oversized);
+	assertEqual(decoded, null, 'Decode rejects oversized payload');
+
+	// Decode rejects empty/null input
+	assertEqual(CartridgeShare.decode(''), null, 'Decode rejects empty string');
+
+	// Encode rejects gameType that would exceed raw JSON limit (4x encoded max).
+	// Use random-like data to prevent gzip compression from shrinking it below the limit.
+	const hugeEntries: string[] = [];
+	for (let i = 0; i < 100000; i++) {
+		hugeEntries.push(`entry-${i}-${Math.random().toString(36).slice(2)}`);
+	}
+	const hugeGameType: Record<string, unknown> = { entries: hugeEntries };
+	const payload = CartridgeShare.createPayload(hugeGameType, 'Huge', 'Author');
+	const encoded = CartridgeShare.encode(payload);
+	assertEqual(encoded, '', 'Encode returns empty for oversized cartridge');
 }
 
 // ============================================================

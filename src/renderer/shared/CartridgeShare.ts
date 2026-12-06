@@ -53,6 +53,13 @@ export const CARTRIDGE_FORMAT_VERSION = 1;
 export const CARTRIDGE_HASH_PREFIX = '#game=';
 
 /**
+ * Maximum encoded cartridge size in characters (~512KB base64).
+ * Prevents malicious #game= URLs from exhausting memory during decode.
+ * 512KB base64 ≈ 384KB binary ≈ ~1.5MB JSON after gzip — generous for any real cartridge.
+ */
+export const MAX_CARTRIDGE_SIZE = 512 * 1024;
+
+/**
  * CartridgeShare — encode/decode full game cartridges as shareable URLs.
  *
  * Usage:
@@ -72,7 +79,12 @@ export class CartridgeShare {
                 console.error('[CartridgeShare] Missing required fields: gameType and metadata');
                 return '';
             }
-            return BobNet.toBase64GZippedGSON(payload);
+            const encoded = BobNet.toBase64GZippedGSON(payload);
+            if (encoded.length > MAX_CARTRIDGE_SIZE) {
+                console.error(`[CartridgeShare] Encoded cartridge ${encoded.length} chars exceeds max ${MAX_CARTRIDGE_SIZE}. Cartridge too large to share via URL.`);
+                return '';
+            }
+            return encoded;
         } catch (e) {
             console.error('[CartridgeShare] Encode failed:', e);
             return '';
@@ -84,6 +96,11 @@ export class CartridgeShare {
      * Returns null on decode failure or version mismatch.
      */
     static decode(encoded: string): CartridgePayload | null {
+        // Size guard — reject oversized payloads before decompression to prevent memory exhaustion
+        if (!encoded || encoded.length > MAX_CARTRIDGE_SIZE) {
+            console.warn(`[CartridgeShare] Rejected cartridge: ${encoded?.length ?? 0} chars (max ${MAX_CARTRIDGE_SIZE})`);
+            return null;
+        }
         try {
             const payload = BobNet.fromBase64GZippedGSON(encoded) as CartridgePayload | null;
             if (!payload || typeof payload !== 'object') {

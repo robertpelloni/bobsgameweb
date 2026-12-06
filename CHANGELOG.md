@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## v3.0.91 — 2026-12-05 — Security: CartridgeShare Size Limits & Decompression Bomb Guard
+
+### Fixed
+
+- **CartridgeShare decode() rejects oversized payloads** (>512KB encoded) before decompression, preventing memory exhaustion from malicious `#game=` URLs.
+- **CartridgeShare encode() rejects oversized raw JSON** (>2MB pre-compression) to prevent decompression bombs — highly repetitive data compresses to nearly nothing, bypassing the encoded-size check. Both guards needed: encoded-size catches normal bloat, raw-size catches gzip bombs.
+
+### Added
+
+- **`MAX_CARTRIDGE_SIZE` constant** (512KB) exported for consumers.
+- **3 new size-limit tests**: oversized decode rejection, empty input rejection, oversized encode rejection (100K random entries to defeat gzip compression).
+
 ## v3.0.90 — 2026-12-05 — Robustness: OverdriveBattle Input Validation
 
 ### Fixed
