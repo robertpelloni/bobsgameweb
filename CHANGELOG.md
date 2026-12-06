@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v3.0.67 — 2026-12-05 — Playwright Visual Regression Suite
+
+### Added
+- **`playwright.config.ts`**: Playwright visual regression config targeting live Hetzner production (`https://bobsgame.com`). 1280x720 viewport, screenshot-on-failure, trace-on-retry, snapshot dir `__screenshots__/`.
+- **`src/__tests__/visual/dashboard.visual.test.ts`**: Visual regression tests — main dashboard full-page screenshot capture (`maxDiffPixelRatio: 0.02`), health endpoint schema validation, frontend HTTP 200 check.
+- **`@playwright/test@1.65.2`**: Installed as dev dependency for visual regression testing.
+
+### Note
+- ROADMAP Phase 6 item "Expand automated Playwright visual regression" now has baseline infrastructure. Run `npx playwright test` to execute.
+
 ## v3.0.66 — 2026-12-05 — Bug Fixes: TypeScript 5.3 Compatibility + BobMath Wiring
 
 ### Fixed

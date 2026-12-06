@@ -25,6 +25,7 @@
   "license": "SEE LICENSE",
   "devDependencies": {
     "@capacitor/cli": "^8.4.1",
+    "@playwright/test": "^1.65.2",
     "@types/howler": "^2.2.11",
     "@types/node": "^20.10.0",
     "@types/pako": "^2.0.4",
