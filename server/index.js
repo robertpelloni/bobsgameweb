@@ -804,6 +804,45 @@ const httpServer = createServer((req, res) => {
 		}
 	}
 
+	// ---- Arcade Cabinet High-Scores (IDEAS.md #2) ----
+	if (url === "/arcade/highscores" || url.startsWith("/arcade/highscores?")) {
+		if (req.method === "GET") {
+			const region = new URL(url, `http://${req.headers.host}`).searchParams.get("region");
+			const cabinet = new URL(url, `http://${req.headers.host}`).searchParams.get("cabinet");
+			const scores = leaderboards[`arcade:${region ?? "global"}:${cabinet ?? "all"}`] ?? [];
+			res.writeHead(200, { "Content-Type": "application/json" });
+			res.end(JSON.stringify({ ok: true, entries: scores.slice(0, 50) }));
+			return;
+		}
+		if (req.method === "POST") {
+			let body = "";
+			req.on("data", (chunk) => { body += chunk; });
+			req.on("end", () => {
+				try {
+					const data = JSON.parse(body);
+					const key = `arcade:${data.region ?? "global"}:${data.cabinet ?? "all"}`;
+					if (!leaderboards[key]) leaderboards[key] = [];
+					leaderboards[key].push({
+						name: data.name ?? "Anonymous",
+						score: data.score ?? 0,
+						cabinet: data.cabinet ?? "",
+						region: data.region ?? "",
+						timestamp: Date.now(),
+					});
+					leaderboards[key].sort((a, b) => b.score - a.score);
+					leaderboards[key] = leaderboards[key].slice(0, 100);
+					saveLeaderboards(leaderboards);
+					res.writeHead(200, { "Content-Type": "application/json" });
+					res.end(JSON.stringify({ ok: true, rank: leaderboards[key].findIndex((e) => e.name === (data.name ?? "Anonymous") && e.score === (data.score ?? 0)) + 1 }));
+				} catch {
+					res.writeHead(400, { "Content-Type": "application/json" });
+					res.end(JSON.stringify({ ok: false, error: "Invalid JSON" }));
+				}
+			});
+			return;
+		}
+	}
+
 	// ---- Stats / Monitoring ----
 	if (url === "/stats" || url.startsWith("/stats?")) {
 		// Calculate map population

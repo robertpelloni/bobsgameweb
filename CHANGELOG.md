@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.80 — 2026-12-05 — Arcade Cabinet High-Score API
+
+### Added
+- **`server/index.js`**: New `GET/POST /arcade/highscores` API for regional arcade cabinet high-score plaques (IDEAS.md #2). GET returns top 50 scores filtered by `region` and `cabinet`. POST accepts `{name, score, cabinet, region}`, persists to `leaderboards.json` under `arcade:{region}:{cabinet}` key, returns rank. Scores sorted descending, capped at 100 per cabinet.
+
 ## v3.0.79 — 2026-12-05 — PuzzleScene: Arcade Cabinet Integration
 
 ### Added
