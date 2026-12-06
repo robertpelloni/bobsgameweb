@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v3.0.68 — 2026-12-05 — FFTVisualizer TS Fix + ROADMAP Door Sprite Completion
+
+### Fixed
+- **`FFTVisualizer.ts`**: Fixed TS2345 `Uint8Array<ArrayBufferLike>` not assignable to `Uint8Array<ArrayBuffer>` — added `as unknown as Uint8Array<ArrayBuffer>` cast at `getByteFrequencyData()` call site (TS 5.3 generic strictness).
+
+### Documentation
+- **ROADMAP.md**: Marked Phase 6 "pixel-art door sprite frames" as complete — verified legacy binary archive contains no door sprite PNGs; `DoorSpriteGenerator.ts` procedural generation (10 variants, 32x48, Closed/Open frames) is the correct solution.
+
 ## v3.0.67 — 2026-12-05 — Playwright Visual Regression Suite
 
 ### Added
