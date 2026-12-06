@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.94 — 2026-12-05 — WebGPULighting: Deferred Point-Light Shader (IDEAS.md #5)
+
+### Added
+
+- **`WebGPULighting.ts`** (`src/renderer/engine/graphics/`): Single-pass WGSL deferred point-light shader with normal-mapped 2D pixel lighting. Fullscreen triangle vertex shader + fragment shader that iterates GPUStorageBuffer lights with N·L diffuse, inverse-square distance falloff, per-light torch flicker, and 8-step soft shadow raymarch against a `MAP_HIT_LAYER` shadow mask. `setLights()` uploads `MapLightData[]` to GPU buffer (256 light capacity). `setNormalMap()` / `setShadowMask()` bind per-tile normal and occlusion textures. `render()` encodes a WebGPU render pass per frame. Graceful fallback: `init()` returns false on non-WebGPU browsers, callers use existing `LightingSystem` radial-alpha path as alternate implementation.
+
 ## v3.0.93 — 2026-12-05 — ReplayScrubber & GhostRacePlayer (IDEAS.md #9)
 
 ### Added
