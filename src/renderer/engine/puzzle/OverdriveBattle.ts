@@ -114,6 +114,11 @@ export class OverdriveBattle {
 
     constructor(config: Partial<OverdriveBattleConfig> = {}) {
         this.config = { ...DEFAULT_OVERDRIVE_CONFIG, ...config };
+        // Config validation — clamp values to safe ranges to prevent division by zero and negative HP
+        if (this.config.linesPerSpellCharge <= 0) this.config.linesPerSpellCharge = 10;
+        if (this.config.bossMaxHP <= 0) this.config.bossMaxHP = 1000;
+        if (this.config.staggerDurationMs < 0) this.config.staggerDurationMs = 0;
+        if (this.config.staggerDamageMultiplier < 1.0) this.config.staggerDamageMultiplier = 1.0;
         this.bossHP = this.config.bossMaxHP;
         this.staggerManager = new BossStaggerManager(
             this.config.staggerDurationMs,
@@ -126,6 +131,9 @@ export class OverdriveBattle {
      * Returns garbage rows sent to the boss.
      */
     processLineClear(linesCleared: number, isTSpin: boolean): number {
+        // Input validation — clamp to non-negative integer to prevent NaN propagation
+        const lines = Math.max(0, Math.floor(linesCleared) || 0);
+        if (lines === 0 && !isTSpin) return 0;
         let garbage = 0;
 
         // T-Spin: high garbage output
@@ -134,7 +142,7 @@ export class OverdriveBattle {
         }
 
         // Tetris (4-line clear): moderate garbage output
-        if (linesCleared >= 4) {
+        if (lines >= 4) {
             garbage += this.config.garbagePerTetris;
         }
 
@@ -145,7 +153,7 @@ export class OverdriveBattle {
         }
 
         // Charge spell meter — use epsilon threshold to avoid FP accumulation drift (0.999... vs 1.0)
-        this.spellCharge += linesCleared / this.config.linesPerSpellCharge;
+        this.spellCharge += lines / this.config.linesPerSpellCharge;
         if (this.spellCharge >= 0.999) {
             this.spellCharge = 1.0;
             this.onSpellCharged?.();
@@ -184,8 +192,10 @@ export class OverdriveBattle {
 
     /** Cast a spell (consumes full spell meter). Returns damage dealt. */
     castSpell(): number {
+        // Only cast when meter is full — epsilon threshold avoids FP drift
         if (this.spellCharge < 0.999) return 0;
         this.spellCharge = 0;
+        // Base spell damage scales with stagger multiplier for burst windows
         const damage = 100 * this.staggerManager.getDamageMultiplier();
         this.bossHP = Math.max(0, this.bossHP - damage);
         if (this.bossHP <= 0) {

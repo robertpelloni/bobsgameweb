@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.0.90 — 2026-12-05 — Robustness: OverdriveBattle Input Validation
+
+### Fixed
+
+- **OverdriveBattle `processLineClear()`**: clamps `linesCleared` to non-negative integer (`Math.max(0, Math.floor(x) || 0)`) to prevent NaN propagation and negative garbage output.
+- **OverdriveBattle constructor config validation**: clamps `linesPerSpellCharge` to ≥1 (prevents division by zero), `bossMaxHP` to >0, `staggerDurationMs` to ≥0, `staggerDamageMultiplier` to ≥1.0. Prevents unsafe config values from breaking gameplay.
+
 ## v3.0.89 — 2026-12-05 — Robustness: Error Handling & Input Validation
 
 ### Fixed
