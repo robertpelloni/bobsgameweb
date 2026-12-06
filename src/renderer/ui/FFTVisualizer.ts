@@ -26,7 +26,7 @@ export class FFTVisualizer {
 		const analyzer = (AudioManager as any).analyzer as AnalyserNode;
 		if (!analyzer) return;
 
-		analyzer.getByteFrequencyData(this.dataArrayBuffer as unknown as Uint8Array<ArrayBuffer>);
+		analyzer.getByteFrequencyData(this.dataArrayBuffer);
 		this.graphics.clear();
 
 		if (this.mode === "bars") {

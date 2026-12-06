@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.69 — 2026-12-05 — electron-builder Upgrade + FFTVisualizer TS 5.3 Fix
+
+### Fixed
+- **`FFTVisualizer.ts`**: Removed `Uint8Array<ArrayBuffer>` cast (TS 5.3: `Uint8Array` is not generic). Plain `Uint8Array` works correctly with `getByteFrequencyData()`.
+- **`electron-builder`**: Upgraded from `25.1.0` (invalid — root wants `^26.18.0`) to `26.18.0`. Addresses `tar@6.2.1` transitive vulnerability chain via `app-builder-lib` → `@electron/rebuild` → `node-gyp` → `tar`.
+
 ## v3.0.68 — 2026-12-05 — FFTVisualizer TS Fix + ROADMAP Door Sprite Completion
 
 ### Fixed
