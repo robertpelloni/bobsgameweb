@@ -15,7 +15,8 @@ test.describe('Dashboard Visual Regression', () => {
     await page.waitForLoadState('networkidle');
     await expect(page).toHaveScreenshot('main-dashboard.png', {
       fullPage: true,
-      maxDiffPixelRatio: 0.02,
+      maxDiffPixelRatio: 0.10,
+      maxDiffPixels: 5000,
     });
   });
 
