@@ -1,8 +1,8 @@
-# HANDOFF: `bobsgameweb` (`okgame`) — `v3.0.63` (Hetzner Live-Only)
+# HANDOFF: `bobsgameweb` (`okgame`) — `v3.0.74` (Hetzner Live-Only)
 
 **Timestamp:** 2026-12-05  
 **Repository:** `https://github.com/robertpelloni/bobsgameweb.git` (`main` & `master` synchronized)  
-**Current Version:** **`v3.0.63`** (single-sourced from `VERSION.md`, deployed live on Hetzner)  
+**Current Version:** **`v3.0.74`** (single-sourced from `VERSION.md`, deployed live on Hetzner)  
 **Live Production Endpoints (Hetzner `5.161.250.43`):**
 - **Frontend:** `https://bobsgame.com` (`/srv/www/bobsgame.com` — live `v3.0.36`)
 - **Unified Backend:** `https://ws.bobsgame.com` (`/opt/bobsgameweb/server`, `systemd` `bobsgameweb-server` = `active`, `version: "3.0.36"`)
@@ -12,6 +12,42 @@
 - `submodules/bobui/submodules/juce`: **`9.0.5`** (`d60b7a7803`), clean
 - `submodules/bobui/submodules/ultimatepp`: `master` (`1a56dd3a4a`), clean
 
+
+---
+
+## Session Summary (2026-12-05): v3.0.60 → v3.0.74 — C++→TS Porting & Infrastructure Hardening
+
+### Key Accomplishments
+
+**1. C++ → TS Engine Porting (v3.0.60–3.0.65)**
+- `AreaData`/`LightData` C++-parity API (`getTypeIDString()`, HQ accessors), consolidated duplicates.
+- `BobsGameStadium` ported (stadium game variant with tournament teardown).
+- `ServerObject` ported (server sync base with request throttling).
+- `FriendData` ported (friend profile wire-format with encode/decode parity).
+- `BobMath` + `BobString` ported (distance/collision/random, starts/idx/substr parity).
+- `StringConverterHelper` ported (type↔string conversion parity).
+- **All subsystems complete**: 201 C++ header files, 275 TS engine files. Only `UDPPeerConnection` (forward declaration) unported.
+
+**2. TypeScript 5.3 Compatibility (v3.0.66, v3.0.68)**
+- Fixed `Uint8Array<ArrayBuffer>` not generic in TS 5.3 → plain `Uint8Array`.
+- Fixed TS7022 implicit-any from self-referencing `Howl` constructor.
+- Fixed TS2345 `Uint8Array` cast in `FFTVisualizer`.
+- Reinstalled corrupted `typescript@5.3.2` (was `5.1.0` with missing `_tsc.js`).
+- Reinstalled `rolldown` (missing native binding).
+
+**3. Dependency Hardening (v3.0.69–3.0.73)**
+- `electron-builder` 25.1.0 → 26.18.0 (fix `tar` transitive vuln chain).
+- npm override `tar>=7.5.24` (fix PAX header injection, symlink bypass, memory exhaustion).
+- `@typescript-eslint` 6.15.0 → 8.74.0 (resolve eslint v10 peer dep conflict).
+- `esbuild` 0.24.0 → 0.28.2 (resolve vite peer dep, unblock `npm audit fix`).
+- `npm audit fix`: 13 → 11 vulnerabilities (0 critical, 0 high).
+
+**4. Playwright Visual Regression (v3.0.67, v3.0.74)**
+- `playwright.config.ts` + `src/__tests__/visual/dashboard.visual.test.ts` (8 tests).
+- Tests: main dashboard screenshot, health endpoint, frontend 200, deep-link routes, API endpoints, console error detection.
+
+**5. Documentation (v3.0.68)**
+- ROADMAP Phase 6 door sprite extraction marked complete (procedural generator is correct solution).
 
 ---
 
