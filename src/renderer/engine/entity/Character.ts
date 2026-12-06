@@ -5,6 +5,7 @@
  * Ported from okgame C++ Engine/entity/Character.
  */
 import { PathFinder } from './PathFinder';
+import { BobMath } from '../shared/BobMath';
 
 export enum Direction {
     DOWN = 0,
@@ -256,11 +257,17 @@ export class Character {
     }
 
     distanceTo(ox: number, oy: number): number {
-        return Math.sqrt((this.x - ox) ** 2 + (this.y - oy) ** 2);
+        // Use BobMath.distanceFloat for C++ parity (same sqrt(a²+b²) formula, centralized)
+        return BobMath.distanceFloat(this.x, this.y, ox, oy);
     }
 
     distanceToCharacter(other: Character): number {
-        return this.distanceTo(other.x, other.y);
+        return BobMath.distanceFloat(this.x, this.y, other.x, other.y);
+    }
+
+    /** Manhattan distance — cheaper than Euclidean for grid-based pathfinding. */
+    manhattanTo(ox: number, oy: number): number {
+        return Math.abs(this.x - ox) + Math.abs(this.y - oy);
     }
 
     // ============================================================

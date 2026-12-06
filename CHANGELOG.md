@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v3.0.66 — 2026-12-05 — Bug Fixes: TypeScript 5.3 Compatibility + BobMath Wiring
+
+### Fixed
+- **`Character.ts`**: Wired `BobMath.distanceFloat()` into `distanceTo()`/`distanceToCharacter()` for C++ parity; added `manhattanTo()` helper for grid-based pathfinding. Fixed `BobMath.distance`/`manhattan` → `distanceFloat`/inline manhattan (BobMath uses `distanceInt`/`distanceFloat` naming per C++ API).
+- **`AssetLoader.ts`**: Fixed TS7022 implicit-any from self-referencing `const howl = new Howl(...)` → `let howl: Howl; howl = new Howl(...)`.
+- **`FFTVisualizer.ts`**: Fixed TS2315 `Uint8Array<ArrayBuffer>` not generic in TS 5.3 → plain `Uint8Array`.
+- **TypeScript version**: Reinstalled `typescript@5.3.2` (was corrupted `5.1.0` with missing `_tsc.js`).
+- **rolldown native binding**: Reinstalled `rolldown` to fix missing native binding error in vite build.
+
 ## v3.0.65 — 2026-12-05 — C++ → TS Port: StringConverterHelper
 
 ### Added

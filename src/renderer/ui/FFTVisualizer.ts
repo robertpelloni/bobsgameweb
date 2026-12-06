@@ -5,8 +5,8 @@ export class FFTVisualizer {
 	public container: Container = new Container();
 	private graphics: Graphics = new Graphics();
 	private dataArray: Uint8Array = new Uint8Array(128);
-	private dataArrayBuffer: Uint8Array<ArrayBuffer> =
-		new Uint8Array<ArrayBuffer>(new ArrayBuffer(128));
+	private dataArrayBuffer: Uint8Array =
+		new Uint8Array(new ArrayBuffer(128));
 	private width: number;
 	private height: number;
 

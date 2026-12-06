@@ -156,7 +156,8 @@ class AssetLoaderClass extends EventEmitter<AssetLoaderEvents> {
 
       case 'audio':
         return new Promise<Howl>((resolve, reject) => {
-          const howl = new Howl({
+          let howl: Howl;
+          howl = new Howl({
             src: Array.isArray(src) ? src : [src],
             onload: () => resolve(howl),
             onloaderror: (_id, error) => reject(new Error(String(error))),
