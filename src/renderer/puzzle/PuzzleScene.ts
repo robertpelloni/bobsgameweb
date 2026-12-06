@@ -15,6 +15,7 @@ import { GameMode } from '../data/HighScoreManager';
 import { AchievementManager } from '../data/AchievementManager';
 import { getAchievementIdentity, getPlayerDisplayName } from '../data/AchievementIdentity';
 import { SERVER_URL } from '../../shared/Config';
+import { OverdriveBattle, OverdriveBattleConfig } from '../engine/puzzle/OverdriveBattle';
 import { Text, TextStyle, Container } from 'pixi.js';
 
 export interface PuzzleSceneConfig extends SceneConfig {
@@ -31,6 +32,8 @@ export interface PuzzleSceneConfig extends SceneConfig {
     wagerGold: number;
     region: string;
   };
+  /** Overdrive battle config (IDEAS.md #3) — enables puzzle-combat hybrid mode. */
+  overdriveBattle?: Partial<OverdriveBattleConfig>;
 }
 
 export interface PuzzleKeyBindings {
@@ -94,6 +97,8 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
   private replayRecorder: ReplayRecorder = new ReplayRecorder();
   /** Arcade cabinet context (IDEAS.md #2) — enables Gold wagers and high-score plaques. */
   private arcadeCabinet: PuzzleSceneConfig['arcadeCabinet'] = null;
+  /** Overdrive battle bridge (IDEAS.md #3) — converts puzzle clears to boss damage. */
+  private overdriveBattle: OverdriveBattle | null = null;
 
   constructor(config: PuzzleSceneConfig, bindings?: Partial<PuzzleKeyBindings>) {
     super(config);
@@ -103,6 +108,9 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     this.seed = config.seed;
     this.bindings = { ...DEFAULT_BINDINGS, ...bindings };
     this.arcadeCabinet = config.arcadeCabinet ?? null;
+    if (config.overdriveBattle) {
+      this.overdriveBattle = new OverdriveBattle(config.overdriveBattle);
+    }
 
     this.game = new PuzzleGame(this, this.seed ?? Date.now());
     this.game.currentGameType = this.gameType;
@@ -405,6 +413,17 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
       let popupText = '';
       let popupColor = 0xffffff;
       let scale = 1.0;
+
+      // Overdrive battle bridge (IDEAS.md #3) — convert clears to boss damage
+      if (this.overdriveBattle) {
+        const garbage = this.overdriveBattle.processLineClear(lineCount, this.game.lastTSpin >= 1);
+        if (garbage > 0) {
+          console.log(`[Overdrive] Sent ${garbage} garbage rows to boss (HP: ${this.overdriveBattle.bossHP})`);
+        }
+        if (this.overdriveBattle.spellCharge >= 1.0) {
+          console.log('[Overdrive] Spell charged! Press S to cast.');
+        }
+      }
 
       // Achievement tracking
       AchievementManager.incrementStat('totalLinesCleared', lineCount);

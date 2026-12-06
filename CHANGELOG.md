@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.83 — 2026-12-05 — PuzzleScene: OverdriveBattle Integration
+
+### Added
+- **PuzzleScene OverdriveBattle bridge**: `linesCleared` event now feeds `OverdriveBattle.processLineClear()` with T-Spin detection (`lastTSpin >= 1`) and line counts. Converts puzzle clears to boss damage with combo scaling. Spell charge completion and garbage output logged. Optional `overdriveBattle` config in `PuzzleSceneConfig` for boss encounter parameters.
+
 ## v3.0.82 — 2026-12-05 — OverdriveBattle: Puzzle-Combat Hybrid Boss Encounters
 
 ### Added
