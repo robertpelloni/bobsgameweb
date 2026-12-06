@@ -9,7 +9,8 @@ import { GameType } from './index';
 import { GameOverScene, GameStats } from '../scenes/GameOverScene';
 import { PauseOverlay } from '../scenes/PauseOverlay';
 import { TouchControls } from '../ui/TouchControls';
-import { ReplayRecorder, ReplayPlayer } from '../../shared/puzzle/Replay';
+import { ReplayRecorder, ReplayPlayer, GhostRacePlayer } from '../../shared/puzzle/Replay';
+import { SharedGridRing, GridRingReader } from '../engine/network/SharedArrayBufferRing';
 import { BobNet } from './BobNet';
 import { GameMode } from '../data/HighScoreManager';
 import { AchievementManager } from '../data/AchievementManager';
@@ -34,6 +35,8 @@ export interface PuzzleSceneConfig extends SceneConfig {
   };
   /** Overdrive battle config (IDEAS.md #3) — enables puzzle-combat hybrid mode. */
   overdriveBattle?: Partial<OverdriveBattleConfig>;
+  /** Ghost replay data (IDEAS.md #9) — JSON string for Sprint ghost racing. */
+  ghostReplayData?: string;
 }
 
 export interface PuzzleKeyBindings {
@@ -99,6 +102,11 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
   private arcadeCabinet: PuzzleSceneConfig['arcadeCabinet'] = null;
   /** Overdrive battle bridge (IDEAS.md #3) — converts puzzle clears to boss damage. */
   private overdriveBattle: OverdriveBattle | null = null;
+  /** Ghost race player (IDEAS.md #9) — race against a replay ghost in Sprint mode. */
+  private ghostRace: GhostRacePlayer | null = null;
+  /** Shared grid ring (IDEAS.md #6) — zero-copy opponent board rendering. */
+  private gridRing: SharedGridRing | null = null;
+  private gridRingReader: GridRingReader | null = null;
 
   constructor(config: PuzzleSceneConfig, bindings?: Partial<PuzzleKeyBindings>) {
     super(config);
@@ -110,6 +118,20 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     this.arcadeCabinet = config.arcadeCabinet ?? null;
     if (config.overdriveBattle) {
       this.overdriveBattle = new OverdriveBattle(config.overdriveBattle);
+    }
+    // Ghost race (IDEAS.md #9) — Sprint mode loads a ghost replay for side-by-side racing
+    if (this.gameMode === 'sprint' && config.ghostReplayData) {
+      this.ghostRace = new GhostRacePlayer();
+      if (this.ghostRace.load(config.ghostReplayData)) {
+        console.log('[GhostRace] Loaded ghost:', this.ghostRace.getGhostName(), 'target:', this.ghostRace.getGhostTargetLines(), 'lines');
+      } else {
+        this.ghostRace = null;
+      }
+    }
+    // Shared grid ring (IDEAS.md #6) — initialize for multiplayer opponent rendering
+    if (this.gameMode === 'multiplayer' || this.gameMode === 'online') {
+      this.gridRing = new SharedGridRing();
+      this.gridRingReader = new GridRingReader(this.gridRing);
     }
 
     this.game = new PuzzleGame(this, this.seed ?? Date.now());
@@ -679,6 +701,19 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     if (this.game.state === GameState.PLAYING) {
       this.gameTime += dt;
       this.frameCount++;
+
+      // Ghost race tick (IDEAS.md #9) — advance ghost alongside live gameplay
+      if (this.ghostRace) {
+        try {
+          this.ghostRace.tick();
+          if (this.ghostRace.isGhostFinished()) {
+            const playerWon = this.ghostRace.hasPlayerWon(this.game.linesClearedTotal, this.game.elapsedTime ?? 0);
+            console.log(`[GhostRace] Ghost finished. Player ${playerWon ? 'WON' : 'LOST'}.`);
+          }
+        } catch (err) {
+          console.error('[GhostRace] Tick error (non-fatal):', err);
+        }
+      }
 
       if (this.gameMode === 'sprint' && this.game.linesClearedTotal >= 40 && !this.game.won) {
         this.game.won = true;

@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.0.96 — 2026-12-05 — PuzzleScene: Ghost Race & Shared Grid Ring Integration
+
+### Added
+
+- **Ghost race wiring in PuzzleScene** (IDEAS.md #9): Sprint mode loads an optional `ghostReplayData` config into `GhostRacePlayer`. The ghost ticks alongside live gameplay in the update loop, logs win/loss when the ghost finishes. Wrapped in try/catch so ghost failures never break core puzzle gameplay.
+- **Shared grid ring wiring in PuzzleScene** (IDEAS.md #6): Multiplayer/online modes initialize `SharedGridRing` + `GridRingReader` for zero-copy opponent board rendering.
+
 ## v3.0.95 — 2026-12-05 — SharedArrayBufferRing: Zero-Copy Worker Ring (IDEAS.md #6)
 
 ### Added
