@@ -938,12 +938,53 @@ function checkRateLimit(socketId, type, minIntervalMs) {
 }
 
 // ============================================================
+// Heartbeat Monitoring (robustness: stale connection cleanup)
+// ============================================================
+
+/**
+ * Socket.IO's built-in ping/pong handles transport-level liveness, but
+ * application-level stalls (e.g. a tab frozen by a long GC pause) can leave
+ * ghost connections. This interval sweeps sockets that haven't been seen
+ * in HEARTBEAT_TIMEOUT_MS and force-disconnects them.
+ *
+ * WHY: Without this, stale sockets accumulate in  and ,
+ * corrupting room player counts and leaderboard state.
+ */
+const HEARTBEAT_TIMEOUT_MS = 90_000; // 90s — generous for mobile/slow connections
+const lastSeen = new Map(); // socket.id -> timestamp
+
+const heartbeatInterval = setInterval(() => {
+    const now = Date.now();
+    for (const [socketId, timestamp] of lastSeen) {
+        if (now - timestamp > HEARTBEAT_TIMEOUT_MS) {
+            const socket = io.sockets.sockets.get(socketId);
+            if (socket) {
+                console.log(`[Heartbeat] Force-disconnecting stale socket ${socketId} (last seen ${Math.round((now - timestamp) / 1000)}s ago)`);
+                socket.disconnect(true);
+            }
+            lastSeen.delete(socketId);
+        }
+    }
+}, 30_000); // Sweep every 30s
+
+// Clean up interval on server shutdown so Node can exit cleanly
+process.on('SIGTERM', () => { clearInterval(heartbeatInterval); });
+process.on('SIGINT', () => { clearInterval(heartbeatInterval); });
+
+// ============================================================
 // Connection Handler
 // ============================================================
 
 io.on("connection", (socket) => {
 	console.log("Player connected:", socket.id);
 	lastMessageTimes.set(socket.id, {});
+	lastSeen.set(socket.id, Date.now());
+
+	// Update lastSeen on any inbound message (application-level heartbeat)
+	socket.use((_args, next) => {
+		lastSeen.set(socket.id, Date.now());
+		next();
+	});
 
 	// ----------------------------------------------------------
 	// Player Identity
@@ -2039,6 +2080,7 @@ io.on("connection", (socket) => {
 	socket.on("disconnect", () => {
 		players.delete(socket.id);
 		lastMessageTimes.delete(socket.id);
+		lastSeen.delete(socket.id);
 		console.log("Player disconnected:", socket.id);
 	});
 });

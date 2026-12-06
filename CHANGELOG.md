@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v3.0.92 — 2026-12-05 — Backend: Heartbeat Monitoring & Stale Connection Cleanup
+
+### Added
+
+- **Application-level heartbeat sweep** in `server/index.js`: tracks `lastSeen` timestamp per socket (updated on any inbound message via `socket.use()` middleware). A 30s interval force-disconnects sockets idle for >90s. Prevents ghost connections from corrupting room player counts and leaderboard state. Cleans up interval on SIGTERM/SIGINT for clean Node exit.
+
+### Verified
+
+- **Full test suite: 1,764 passed, 0 failed across 37 suites.**
+- **Server syntax check: `node -c server/index.js` passes.**
+
 ## v3.0.91 — 2026-12-05 — Security: CartridgeShare Size Limits & Decompression Bomb Guard
 
 ### Fixed
