@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.82 — 2026-12-05 — OverdriveBattle: Puzzle-Combat Hybrid Boss Encounters
+
+### Added
+- **`OverdriveBattle.ts`** (`src/renderer/engine/puzzle/`): Implements IDEAS.md #3 "Puzzle-Combat Hybrid Boss Encounters (nD Overdrive Battles)". `OverdriveBattle` bridges PuzzleScene (falling-block) and BattleScene (turn-based RPG): `processLineClear()` converts T-Spins/Tetrises/combos to garbage rows that damage and stagger bosses. `BossStaggerManager` tracks stagger state with damage multipliers. `castSpell()` consumes full spell meter for burst damage. Configurable per-encounter parameters (`OverdriveBattleConfig`). Callbacks: `onBossDefeated`, `onGarbageSent`, `onSpellCharged`.
+
 ## v3.0.81 — 2026-12-05 — PuzzleScene: Arcade High-Score Submission
 
 ### Added
