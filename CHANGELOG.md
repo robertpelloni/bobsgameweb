@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.77 — 2026-12-05 — ArcadeCabinet: In-World Puzzle Arcade System
+
+### Added
+- **`ArcadeCabinet.ts`** (`src/renderer/engine/map/`): Implements IDEAS.md #2 "In-World Arcade Cabinets & Playable nD Cartridges". `ArcadeCabinetData` extends `EntityData` (JSON-serializable with Gson-style field names for wire format parity) with `gameSequenceName`, `wagerGold`, `region`, `maxPlayers`, `unlocked`, `flavorText`. `ArcadeCabinet` runtime entity with `canInteract()` (Gold wager + locked + occupied checks), `getInteractionPrompt()` (HUD display), `getFlavorText()`, `recordScore()` (high-score plaque tracking), and `toJSON()` for network sync. Bridges WorldScene (RPG exploration) and PuzzleScene (falling-block gameplay).
+
 ## v3.0.76 — 2026-12-05 — HelpScene: Engine Systems Documentation
 
 ### Added
