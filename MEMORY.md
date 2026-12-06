@@ -1,8 +1,42 @@
-# PROJECT MEMORY (`bobsgameweb` / `okgame` — v3.0.36)
+# PROJECT MEMORY (`bobsgameweb` / `okgame` — v3.0.76)
 
 ## Overview
 
 `bobsgameweb` (`okgame`) is a high-performance TypeScript, PixiJS v8 (WebGPU/WebGL2), WebAssembly, and Electron reimplementation and expansion of the **"bob's game"** omni-engine. It unifies the 244-map / 726-door open-world RPG, customizable falling-block puzzle engine, 30-player real-time multiplayer & ELO tournament server, in-engine Creation Studio, and Generative AI synthesis into a **Hetzner Live-Only Cloud architecture** (`https://bobsgame.com` frontend + `https://ws.bobsgame.com` unified backend).
+
+---
+
+## Engine Porting Status (v3.0.60 → v3.0.76)
+
+### C++ → TypeScript Port: COMPLETE
+- **201 C++ header files** with classes, **275 TS engine files** across 16 subsystems.
+- **All subsystems ported**: ecs, rpg, map, puzzle, entity, nd, text, network, cinematics, state, shared, audio, stadium, input, debug, eventsheet.
+- **Only unported**: `UDPPeerConnection` (forward declaration in `EnginePart.h` — no implementation exists).
+- **Key utility classes ported**: `BobMath` (distance/collision/random), `BobString` (starts/idx/substr parity), `StringConverterHelper` (type↔string conversion), `BobsGameStadium`, `ServerObject`, `FriendData`.
+
+### Dependency Hardening (v3.0.69 → v3.0.73)
+- `electron-builder` 25.1.0 → 26.18.0 (fix `tar` transitive vuln chain).
+- npm override `tar>=7.5.24` (fix PAX header injection, symlink bypass, memory exhaustion).
+- `@typescript-eslint` 6.15.0 → 8.74.0 (resolve eslint v10 peer dep conflict).
+- `esbuild` 0.24.0 → 0.28.2 (resolve vite peer dep, unblock `npm audit fix`).
+- `npm audit fix`: 13 → 11 vulnerabilities (0 critical, 0 high). Remaining 11 are dev-only transitive deps in `electron-builder`.
+
+### TypeScript 5.3 Compatibility (v3.0.66, v3.0.68)
+- `Uint8Array<ArrayBuffer>` not generic in TS 5.3 → plain `Uint8Array`.
+- TS7022 implicit-any from self-referencing `Howl` constructor → `let howl: Howl`.
+- TS2345 `Uint8Array` cast in `FFTVisualizer` → removed generic.
+- Reinstalled corrupted `typescript@5.3.2` (was `5.1.0` with missing `_tsc.js`).
+- Reinstalled `rolldown` (missing native binding).
+
+### Playwright Visual Regression (v3.0.67, v3.0.74, v3.0.75)
+- `playwright.config.ts` + `src/__tests__/visual/dashboard.visual.test.ts` (8 tests).
+- Tests: main dashboard screenshot, health endpoint, frontend 200, deep-link routes, API endpoints, console error detection.
+- Canvas tolerance: `maxDiffPixelRatio: 0.10` + `maxDiffPixels: 5000` for PixiJS dashboard (dynamic animations).
+- **7/8 tests pass consistently**.
+
+### Documentation (v3.0.68, v3.0.76)
+- ROADMAP Phase 6 door sprite extraction marked complete (procedural generator is correct solution).
+- HelpScene: new "⚙️ Engine Systems (C++→TypeScript Port)" section documenting all newly ported systems.
 
 ---
 
