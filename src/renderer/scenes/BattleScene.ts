@@ -365,8 +365,14 @@ export class BattleScene extends Scene<BattleSceneConfig> {
         }
 
         this.logMessage(`You cast ${spell.name}!`);
-        // Overdrive battle bridge (IDEAS.md #3) — apply stagger damage multiplier if boss is staggered
-        const overdriveMultiplier = this.overdriveBattle?.staggerManager.getDamageMultiplier() ?? 1.0;
+        // Overdrive battle bridge (IDEAS.md #3) — apply stagger damage multiplier if boss is staggered.
+        // Wrapped in try/catch so a bridge failure never breaks core battle gameplay.
+        let overdriveMultiplier = 1.0;
+        try {
+          overdriveMultiplier = this.overdriveBattle?.staggerManager.getDamageMultiplier() ?? 1.0;
+        } catch (err) {
+          console.error('[Overdrive] Stagger query error (non-fatal):', err);
+        }
         this.animateLunge(this.playerSprite, this.pOriginalX, this.pOriginalY, 1, () => {
             const dmg = Math.floor((spell.dmg + Math.floor(Math.random() * 5)) * overdriveMultiplier);
             this.config.enemy.hp -= dmg;

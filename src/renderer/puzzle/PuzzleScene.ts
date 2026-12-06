@@ -414,14 +414,19 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
       let popupColor = 0xffffff;
       let scale = 1.0;
 
-      // Overdrive battle bridge (IDEAS.md #3) — convert clears to boss damage
+      // Overdrive battle bridge (IDEAS.md #3) — convert clears to boss damage.
+      // Wrapped in try/catch so a bridge failure never breaks core puzzle gameplay.
       if (this.overdriveBattle) {
-        const garbage = this.overdriveBattle.processLineClear(lineCount, this.game.lastTSpin >= 1);
-        if (garbage > 0) {
-          console.log(`[Overdrive] Sent ${garbage} garbage rows to boss (HP: ${this.overdriveBattle.bossHP})`);
-        }
-        if (this.overdriveBattle.spellCharge >= 1.0) {
-          console.log('[Overdrive] Spell charged! Press S to cast.');
+        try {
+          const garbage = this.overdriveBattle.processLineClear(lineCount, this.game.lastTSpin >= 1);
+          if (garbage > 0) {
+            console.log(`[Overdrive] Sent ${garbage} garbage rows to boss (HP: ${this.overdriveBattle.bossHP})`);
+          }
+          if (this.overdriveBattle.spellCharge >= 1.0) {
+            console.log('[Overdrive] Spell charged! Press S to cast.');
+          }
+        } catch (err) {
+          console.error('[Overdrive] Bridge error (non-fatal):', err);
         }
       }
 

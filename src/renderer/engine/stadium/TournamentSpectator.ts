@@ -76,6 +76,15 @@ export class TournamentSpectatorManager {
      * Register a new match for spectator tracking.
      */
     registerMatch(matchId: number, playerA: string, playerB: string, round: number): void {
+        // Input validation — reject duplicate IDs and empty player names
+        if (this.matches.has(matchId)) {
+            console.warn(`[TournamentSpectator] Match ${matchId} already registered, skipping`);
+            return;
+        }
+        if (!playerA?.trim() || !playerB?.trim()) {
+            console.warn('[TournamentSpectator] Player names must be non-empty, skipping');
+            return;
+        }
         const match: SpectatorMatch = {
             matchId,
             playerA,
@@ -122,7 +131,14 @@ export class TournamentSpectatorManager {
      */
     startMatch(matchId: number): void {
         const match = this.matches.get(matchId);
-        if (!match || match.status !== 'pending') return;
+        if (!match) {
+            console.warn(`[TournamentSpectator] Cannot start unknown match ${matchId}`);
+            return;
+        }
+        if (match.status !== 'pending') {
+            console.warn(`[TournamentSpectator] Match ${matchId} is ${match.status}, cannot start`);
+            return;
+        }
         match.status = 'live';
         match.startTime = Date.now();
         this.onMatchLive?.(match);
@@ -144,7 +160,15 @@ export class TournamentSpectatorManager {
      */
     completeMatch(matchId: number, winner: string): void {
         const match = this.matches.get(matchId);
-        if (!match || match.status !== 'live') return;
+        if (!match || match.status !== 'live') {
+            console.warn(`[TournamentSpectator] Cannot complete match ${matchId} (status: ${match?.status ?? 'unknown'})`);
+            return;
+        }
+        // Validate winner is one of the two players
+        if (winner !== match.playerA && winner !== match.playerB) {
+            console.warn(`[TournamentSpectator] Winner ${winner} is not a player in match ${matchId}`);
+            return;
+        }
         match.status = 'complete';
         match.endTime = Date.now();
         match.winner = winner;

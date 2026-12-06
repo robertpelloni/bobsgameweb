@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v3.0.89 — 2026-12-05 — Robustness: Error Handling & Input Validation
+
+### Fixed
+
+- **PuzzleScene OverdriveBattle bridge**: wrapped `processLineClear()` call in try/catch so a bridge failure never breaks core puzzle gameplay.
+- **BattleScene OverdriveBattle stagger query**: wrapped `getDamageMultiplier()` in try/catch so a bridge failure never breaks core battle gameplay.
+
+### Added
+
+- **TournamentSpectator input validation**: `registerMatch()` rejects duplicate IDs and empty player names. `startMatch()` warns on unknown/completed matches. `completeMatch()` validates winner is one of the two players. All validations log warnings instead of silently failing.
+
 ## v3.0.88 — 2026-12-05 — Robustness: Test Suites + FP Precision Fix
 
 ### Fixed
