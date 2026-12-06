@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v3.0.74 — 2026-12-05 — Expanded Playwright Visual Regression Suite
+
+### Added
+- **`src/__tests__/visual/dashboard.visual.test.ts`**: Expanded from 3 to 8 tests — added deep-link route tests (`#cartridge=`, `#play=`), API endpoint tests (`/api/chat`, `/api/memory`), and console error detection (filters benign WebSocket reconnect errors). All tests run against live Hetzner production.
+
+### Updated
+- **TODO.md**: Updated vulnerability count from 9 to 11 moderate (accurate post-audit-fix state). Documented all applied fixes: `tar` override, `electron-builder@26.18.0`, `esbuild@0.28.2`, `@typescript-eslint@8.74.0`.
+
 ## v3.0.73 — 2026-12-05 — npm Audit Fix: 13 → 11 Vulnerabilities
 
 ### Fixed

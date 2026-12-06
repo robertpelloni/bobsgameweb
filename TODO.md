@@ -32,4 +32,4 @@
 ## Upcoming / Actionable Backlog
 - [ ] Set `OPENAI_API_KEY` in `/etc/bobsgameweb-server.env` on Hetzner to activate live GPT-4o-mini NPC dialogue (currently deterministic fallback).
 - [x] ~~Refactor `MainMenuScene.ts` and `WorldScene.ts` template-literal HTML rendering paths~~ — verified: both use Pixi.js rendering, no DOM `innerHTML` present. Item satisfied.
-- [ ] Address remaining 9 npm vulnerabilities (8 moderate, 1 high) — requires `electron-builder@25.1.0` downgrade or `esbuild@0.28.2` major bump. Reduced from 62 → 9 over the session (0 critical).
+- [ ] Address remaining 11 moderate npm vulnerabilities (transitive deps, no non-breaking fix). Reduced from 62 → 13 → 11 over the session (0 critical, 0 high). `tar` override + `electron-builder@26.18.0` + `esbuild@0.28.2` + `@typescript-eslint@8.74.0` upgrades applied.
