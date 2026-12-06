@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v3.0.93 — 2026-12-05 — ReplayScrubber & GhostRacePlayer (IDEAS.md #9)
+
+### Added
+
+- **`ReplayScrubber`** (`src/shared/puzzle/Replay.ts`): Frame-accurate timeline scrubbing for replay playback. Seek to any tick, fractional seek, step forward/backward one frame, play/pause, `onTickChange` callback for UI timeline updates, `getInputAtPlayhead()` for input queries, `takeoverFromPlayhead()` for "Take Over From Here" practice mode (returns prefix ReplayData so players can take over mid-game).
+- **`GhostRacePlayer`** (`src/shared/puzzle/Replay.ts`): "Race Against Replay Ghost" for Sprint (40L) mode. Loads a ghost replay, advances per-tick alongside live gameplay, exposes ghost lines/score/targets for side-by-side comparison. `hasPlayerWon()` compares player vs ghost (more lines, or same lines in less time).
+- **`replay-scrubber.test.ts`**: 48 tests covering scrubber seek/step/play/pause/callbacks, input queries, takeover, ghost race loading/ticking/win conditions/edge cases, recorder integration.
+
 ## v3.0.92 — 2026-12-05 — Backend: Heartbeat Monitoring & Stale Connection Cleanup
 
 ### Added
