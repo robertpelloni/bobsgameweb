@@ -15,6 +15,7 @@ import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { Scene, type SceneConfig } from "../state/Scene";
 import { StateManager } from "../state/StateManager";
 import { InputManager } from "../input/InputManager";
+import { OverdriveBattle, OverdriveBattleConfig } from "../engine/puzzle/OverdriveBattle";
 
 interface BossData {
 	name: string;
@@ -53,11 +54,17 @@ export class BossRushScene extends Scene {
 	private totalTime = 0;
 	private battleLog: string[] = [];
 	private time = 0;
+	/** Overdrive battle bridge (IDEAS.md #3) — puzzle clears charge spell meters and stagger bosses. */
+	private overdriveBattle: OverdriveBattle | null = null;
 
 	private uiContainer!: Container;
 
-	constructor(config: SceneConfig) {
+	constructor(config: SceneConfig & { overdriveBattle?: Partial<OverdriveBattleConfig> }) {
 		super(config);
+		// Overdrive battle bridge (IDEAS.md #3) — initialize if config provided
+		if (config.overdriveBattle) {
+			this.overdriveBattle = new OverdriveBattle(config.overdriveBattle);
+		}
 	}
 
 	public async create(): Promise<void> {

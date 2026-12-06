@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.85 — 2026-12-05 — BossRushScene: OverdriveBattle Integration
+
+### Added
+- **BossRushScene OverdriveBattle bridge**: `overdriveBattle` config in constructor initializes `OverdriveBattle` with boss encounter parameters. Puzzle-combat hybrid mechanics now available in wave-based boss rush mode.
+
 ## v3.0.84 — 2026-12-05 — BattleScene: OverdriveBattle Integration
 
 ### Added
