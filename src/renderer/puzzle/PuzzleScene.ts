@@ -486,6 +486,11 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     console.log(isWin ? 'Game Won!' : 'Game Over');
     const playerName = getPlayerDisplayName();
 
+    // ── Arcade cabinet high-score submission (IDEAS.md #2) ──
+    if (this.arcadeCabinet) {
+      this.submitArcadeHighScore(playerName);
+    }
+
     // ── Achievement tracking on game end ──
     AchievementManager.setStatMax('highestScore', this.game.score);
     if (this.gameMode === 'sprint' && this.game.linesClearedTotal >= 40) {
@@ -559,6 +564,32 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     });
 
     StateManager.push(gameOverScene);
+  }
+
+  /**
+   * Submit score to the Hetzner arcade cabinet high-score API (IDEAS.md #2).
+   * Fire-and-forget: failures are logged but don't block the game-over flow.
+   */
+  private submitArcadeHighScore(playerName: string): void {
+    if (!this.arcadeCabinet) return;
+    const payload = {
+      name: playerName,
+      score: this.game.score,
+      cabinet: this.arcadeCabinet.name,
+      region: this.arcadeCabinet.region,
+    };
+    fetch(`${SERVER_URL}/arcade/highscores`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        console.log(`[Arcade] High score submitted for "${this.arcadeCabinet?.name}" — rank #${data.rank}`);
+      })
+      .catch((err) => {
+        console.warn('[Arcade] High score submission failed:', err);
+      });
   }
 
   private resumeGame(): void {

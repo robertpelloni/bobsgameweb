@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.81 — 2026-12-05 — PuzzleScene: Arcade High-Score Submission
+
+### Added
+- **`PuzzleScene.ts`** (`src/renderer/puzzle/`): Wired arcade cabinet high-score submission to Hetzner backend. `showGameOver()` now calls `submitArcadeHighScore()` when `arcadeCabinet` config is set. POSTs `{name, score, cabinet, region}` to `/arcade/highscores` (fire-and-forget with error logging). Logs rank from API response.
+
 ## v3.0.80 — 2026-12-05 — Arcade Cabinet High-Score API
 
 ### Added
