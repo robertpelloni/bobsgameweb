@@ -83,6 +83,16 @@ export class HelpScene extends Scene {
 				"Live Deployment — Hosted exclusively on Hetzner Cloud at https://bobsgame.com and https://ws.bobsgame.com (zero local servers).",
 			],
 		},
+		{
+			title: "⚙️ Engine Systems (C++→TypeScript Port)",
+			lines: [
+				"Math & Collision — BobMath distance/collision/random helpers with C++ parity (distanceInt/distanceFloat, AABB overlap, DAS timing).",
+				"String Utilities — BobString starts/idx/substr parity + StringConverterHelper type↔string conversion.",
+				"Stadium & Tournaments — BobsGameStadium game variant with tournament teardown, ServerObject sync with request throttling.",
+				"Social & Networking — FriendData wire-format encode/decode, persistent WebSocket ServerConnection with auto-reconnect.",
+				"Visual Regression — Playwright test suite (8 tests) for dashboard screenshots, health endpoints, and console error detection.",
+			],
+		},
 	];
 
 	constructor(config: SceneConfig) {

@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.76 — 2026-12-05 — HelpScene: Engine Systems Documentation
+
+### Added
+- **`HelpScene.ts`**: New help section "⚙️ Engine Systems (C++→TypeScript Port)" documenting BobMath (distance/collision/random with C++ parity), BobString + StringConverterHelper (string utilities), BobsGameStadium + ServerObject (stadium/tournament sync), FriendData (social wire-format), and Playwright visual regression suite.
+
 ## v3.0.75 — 2026-12-05 — Playwright Visual Regression: Canvas Tolerance
 
 ### Fixed
