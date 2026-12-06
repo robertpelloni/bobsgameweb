@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0.73 — 2026-12-05 — npm Audit Fix: 13 → 11 Vulnerabilities
+
+### Fixed
+- **npm audit fix**: Ran successfully after esbuild v0.28.2 upgrade unblocked peer dep resolution. Reduced vulnerabilities from 13 (12 moderate, 1 high) to 11 moderate. The 1 high severity `tar` issue was resolved by the earlier `tar>=7.5.24` override + `electron-builder@26.18.0` upgrade.
+
 ## v3.0.72 — 2026-12-05 — esbuild v0.28.2 Upgrade
 
 ### Fixed
