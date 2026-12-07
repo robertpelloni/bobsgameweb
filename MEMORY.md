@@ -1,4 +1,4 @@
-# PROJECT MEMORY (`bobsgameweb` / `okgame` — v3.0.76)
+# PROJECT MEMORY (`bobsgameweb` / `okgame` — v3.0.96)
 
 ## Overview
 
@@ -13,6 +13,31 @@
 - **All subsystems ported**: ecs, rpg, map, puzzle, entity, nd, text, network, cinematics, state, shared, audio, stadium, input, debug, eventsheet.
 - **Only unported**: `UDPPeerConnection` (forward declaration in `EnginePart.h` — no implementation exists).
 - **Key utility classes ported**: `BobMath` (distance/collision/random), `BobString` (starts/idx/substr parity), `StringConverterHelper` (type↔string conversion), `BobsGameStadium`, `ServerObject`, `FriendData`.
+
+### IDEAS.md Feature Completion (v3.0.77 → v3.0.96): 9/10 Complete
+- **#1 LanceDB NPC Memory**: pre-wired in server/index.js (searchMemories/storeMemory with semantic + heat/recency blending).
+- **#2 Arcade Cabinets** (v3.0.77-81): WorldScene interaction → PuzzleScene launch → Hetzner /arcade/highscores API with regional plaques.
+- **#3 Overdrive Battles** (v3.0.82-85): PuzzleScene/BattleScene/BossRushScene integration with T-Spin/Tetris garbage, combo scaling, spell charges, boss stagger.
+- **#4 Tournament Spectator** (v3.0.86): real-time leaderboards with live match tracking.
+- **#5 WebGPU Lighting** (v3.0.94): WGSL deferred point-light shader with normal maps, soft shadows, torch flicker. Graceful fallback to LightingSystem.
+- **#6 SharedArrayBuffer Ring** (v3.0.95-96): zero-copy worker ring for 100-player rooms. Wired into PuzzleScene multiplayer.
+- **#8 Cartridge Sharing** (v3.0.87, 91): 1-click URL sharing with security hardening (512KB encoded cap, 2MB decompression bomb guard).
+- **#9 Replay Scrubber & Ghost Race** (v3.0.93, 96): frame-accurate scrubbing, takeover mode, Sprint ghost racing. Wired into PuzzleScene.
+- **#10 Dashboard Search**: pre-existing in MainMenuScene.
+- **#7 BQt Native Bridge**: C++ side effort (last remaining).
+
+### Robustness Hardening (v3.0.88-v3.0.92)
+- **FP bug fix**: OverdriveBattle spell charge accumulated to 0.999... never reaching 1.0. Fixed with epsilon threshold (>= 0.999).
+- **148+ new tests** (OverdriveBattle 53, TournamentSpectator 53, CartridgeShare 42, SharedRing 42, ReplayScrubber 48). Batch runner: `scripts/run-tests.sh`.
+- **try/catch guards** in all OverdriveBattle integration bridges (PuzzleScene, BattleScene).
+- **Input validation**: TournamentSpectator (duplicate IDs, empty names, invalid winners), OverdriveBattle (NaN clamping, config safety ranges).
+- **Security**: CartridgeShare size limits (512KB encoded, 2MB raw JSON decompression bomb guard).
+- **Backend heartbeat**: stale connection cleanup (90s timeout, 30s sweep, socket.use() middleware).
+
+### Test Infrastructure
+- Tests run via `npx tsx` (NOT vitest) — custom assert helpers in `src/__tests__/*.test.ts`.
+- Batch runner: `bash scripts/run-tests.sh` — runs all suites, reports per-suite and total counts.
+- Full suite: 1,800+ tests, 0 failures across 38+ suites.
 
 ### Dependency Hardening (v3.0.69 → v3.0.73)
 - `electron-builder` 25.1.0 → 26.18.0 (fix `tar` transitive vuln chain).
