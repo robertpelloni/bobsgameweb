@@ -529,7 +529,24 @@ export class DemoWorld {
 	constructor(config: DemoWorldConfig) {
 		this.width = config.width;
 		this.height = config.height;
-		this.eventManager = config.eventManager ?? null;
+		// If no EventManager is provided via config, create one and register
+		// DefaultEvents so real EventScript events fire in-game (map enter
+		// greetings, NPC dialogues, item pickups, area transitions, tutorials).
+		if (config.eventManager) {
+			this.eventManager = config.eventManager;
+		} else {
+			import("./event/EventManager").then(({ EventManager }) => {
+				import("./event/DefaultEvents").then(({ DefaultEvents }) => {
+					this.eventManager = new EventManager();
+					DefaultEvents.register(this.eventManager);
+					this.eventManager.setShowMessageCallback((text: string) => {
+						this.initDialogue(text, "");
+					});
+					// Fire ENTER_AREA now that the event manager is ready
+					this.eventManager.triggerEvents(EventTrigger.ENTER_AREA);
+				});
+			});
+		}
 		this.onMapTransitionRequest = config.onMapTransitionRequest ?? null;
 
 		// Wire event manager → DemoWorld dialogue display
