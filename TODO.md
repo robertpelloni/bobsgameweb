@@ -33,3 +33,23 @@
 - [ ] Set `OPENAI_API_KEY` in `/etc/bobsgameweb-server.env` on Hetzner to activate live GPT-4o-mini NPC dialogue (currently deterministic fallback).
 - [x] ~~Refactor `MainMenuScene.ts` and `WorldScene.ts` template-literal HTML rendering paths~~ — verified: both use Pixi.js rendering, no DOM `innerHTML` present. Item satisfied.
 - [ ] Address remaining 11 moderate npm vulnerabilities (transitive deps, no non-breaking fix). Reduced from 62 → 13 → 11 over the session (0 critical, 0 high). `tar` override + `electron-builder@26.18.0` + `esbuild@0.28.2` + `@typescript-eslint@8.74.0` upgrades applied.
+
+
+## Completed (`v3.0.88` – `v3.0.96`)
+- [x] **FP spell-charge bug fix (`v3.0.88`)**: OverdriveBattle spell charge accumulated to 0.999... never reaching 1.0 threshold. Fixed with epsilon comparison (>= 0.999) in `processLineClear()` and `castSpell()`.
+- [x] **148+ new unit tests (`v3.0.88`)**: OverdriveBattle (53), TournamentSpectator (53), CartridgeShare (42), SharedArrayBufferRing (42), ReplayScrubber (48). Batch runner: `scripts/run-tests.sh`.
+- [x] **Error handling (`v3.0.89`)**: try/catch guards in PuzzleScene/BattleScene OverdriveBattle bridges. TournamentSpectator input validation (duplicate IDs, empty names, invalid winners).
+- [x] **Config safety (`v3.0.90`)**: OverdriveBattle clamps `linesCleared` to non-negative integers. Config validation prevents division by zero, negative HP.
+- [x] **Security hardening (`v3.0.91`)**: CartridgeShare size limits (512KB encoded cap, 2MB raw JSON decompression bomb guard).
+- [x] **Backend heartbeat (`v3.0.92`)**: Stale connection cleanup (90s timeout, 30s sweep, socket.use() middleware).
+- [x] **ReplayScrubber & GhostRacePlayer (`v3.0.93`)**: Frame-accurate scrubbing, `takeoverFromPlayhead()` practice mode, Sprint ghost racing.
+- [x] **WebGPULighting (`v3.0.94`)**: WGSL deferred point-light shader with normal maps, soft shadows, torch flicker.
+- [x] **SharedArrayBufferRing (`v3.0.95`)**: Zero-copy worker ring for 100-player rooms.
+- [x] **PuzzleScene integration (`v3.0.96`)**: Ghost race Sprint mode + shared grid ring multiplayer.
+
+## Remaining Tasks
+- [ ] **IDEAS.md #7: BQt Native Bridge** — C++ side effort (TS WebSocket layer ready).
+- [ ] **WebGPULighting runtime integration** — Wire into LightingSystem with WebGPU/WebGL2 toggle.
+- [ ] **SharedArrayBufferRing opponent rendering** — Feed GridRingReader into PuzzleScene multi-opponent renderer.
+- [ ] **Set `OPENAI_API_KEY`** on Hetzner for live GPT-4o-mini NPC dialogue.
+- [ ] **Fix root repo git corruption** — re-clone `bg.git` (remote missing objects).
