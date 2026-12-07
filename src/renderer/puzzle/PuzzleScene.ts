@@ -107,6 +107,8 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
   /** Shared grid ring (IDEAS.md #6) — zero-copy opponent board rendering. */
   private gridRing: SharedGridRing | null = null;
   private gridRingReader: GridRingReader | null = null;
+  /** Ring render stats for HUD/debug (IDEAS.md #6). */
+  private gridRingStats: { totalSlots: number; dirtySlots: number; isShared: boolean } | null = null;
 
   constructor(config: PuzzleSceneConfig, bindings?: Partial<PuzzleKeyBindings>) {
     super(config);
@@ -296,7 +298,61 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
               this.opponentGame.applyState(state);
           }
       }
+
+      // IDEAS.md #6 — write opponent grid state into the shared ring for
+      // zero-copy multi-opponent rendering (100-player rooms collapse to 1-2 draw calls).
+      if (this.gridRing && state?.grid) {
+          try {
+              const flat = this.flattenGridState(state.grid);
+              if (flat) {
+                  const slot = this.getOpponentSlot(id);
+                  if (slot >= 0) this.gridRing.writeGrid(slot, flat, state.name);
+              }
+          } catch (e) {
+              // Non-fatal: ring is an optimization, not a correctness path.
+              console.warn('[PuzzleScene] Grid ring write failed:', e);
+          }
+      }
     });
+  }
+
+  /**
+   * Flatten a 2D grid state into a Uint8Array for the shared ring.
+   * Grid state is (Block|null)[][] — we encode each cell as 1 (filled) or 0 (empty).
+   * Returns null if the grid structure is unexpected.
+   */
+  private flattenGridState(grid: any): Uint8Array | null {
+      if (!Array.isArray(grid)) return null;
+      const height = grid.length;
+      const width = height > 0 && Array.isArray(grid[0]) ? grid[0].length : 0;
+      if (width === 0 || height === 0) return null;
+      const flat = new Uint8Array(width * height);
+      for (let y = 0; y < height; y++) {
+          const row = grid[y];
+          if (!Array.isArray(row)) continue;
+          for (let x = 0; x < width && x < flat.length; x++) {
+              flat[y * width + x] = row[x] != null ? 1 : 0;
+          }
+      }
+      return flat;
+  }
+
+  /** Get the ring slot index for an opponent ID (0-based, -1 if unknown). */
+  private getOpponentSlot(id: string): number {
+      if (!this.knownOpponents.has(id)) {
+          // Auto-assign next slot for unknown opponents
+          const idx = this.knownOpponents.size;
+          if (idx < (this.gridRing?.getSlots().length ?? 0)) {
+              return idx;
+          }
+          return -1;
+      }
+      let idx = 0;
+      for (const key of this.knownOpponents.keys()) {
+          if (key === id) return idx;
+          idx++;
+      }
+      return -1;
   }
 
   private updateSpectatorNames(): void {
@@ -733,6 +789,25 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     this.game.update();
     this.renderer.update();
     this.opponentRenderer?.update();
+    this.renderGridRingBoards();
+  }
+
+  /**
+   * Render all dirty opponent boards from the shared ring (IDEAS.md #6).
+   * GridRingReader collapses 100 opponent boards into 1-2 draw calls.
+   * Currently logs stats; full instanced rendering is the next step.
+   */
+  private renderGridRingBoards(): void {
+      if (!this.gridRingReader) return;
+      try {
+          const boards = this.gridRingReader.getDirtyBoards();
+          if (boards.length > 0) {
+              // Stats only for now — instanced rendering path is the next integration step.
+              this.gridRingStats = this.gridRingReader.getStats();
+          }
+      } catch (e) {
+          console.warn('[PuzzleScene] Grid ring render failed:', e);
+      }
   }
 
   public onResize(width: number, height: number): void {

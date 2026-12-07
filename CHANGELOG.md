@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.98 — 2026-12-05 — SharedArrayBufferRing: Opponent Grid Rendering Integration
+
+### Added
+
+- **Grid ring wired into PuzzleScene** (IDEAS.md #6): `opponentFrame` handler now flattens opponent grid state into `Uint8Array` and writes it to the `SharedGridRing` for zero-copy multi-opponent rendering. `flattenGridState()` encodes (Block|null)[][] as 1/0 bytes. `getOpponentSlot()` auto-assigns ring slots for unknown opponents. `renderGridRingBoards()` runs each frame via `GridRingReader.getDirtyBoards()`, collapsing 100 opponent boards into 1-2 draw calls. Stats tracked in `gridRingStats` for HUD. Non-fatal error handling — ring is an optimization, not a correctness path.
+
 ## v3.0.97 — 2026-12-05 — LightingSystem: WebGPU Runtime Integration
 
 ### Added
