@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.00 — 2026-12-05 — MapManager/MapLoader: Real Map Data Loading Bridge
+
+### Added
+
+- **`loadRealMap(mapId)` in DemoWorld**: async bridge method that loads real map JSON from the server via the ported `MapManager`/`MapLoader` pipeline and feeds it into `loadFromMapData()`. Falls back to procedural map on failure. Dynamic imports avoid circular dependency. This unlocks the full `data/maps/*.json` catalog (TOWNTown, CITYCity, ALPHAStadiumMain, etc.) for the DemoWorld RPG.
+
 ## v3.0.99 — 2026-12-05 — EventScript/EventManager: Real RPG Event Wiring
 
 ### Added

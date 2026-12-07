@@ -1611,6 +1611,40 @@ export class DemoWorld {
 		);
 	}
 
+	/**
+	 * Load a real map from the server via MapLoader (IDEAS.md integration).
+	 * Bridges the ported MapManager/MapLoader pipeline into the DemoWorld
+	 * rendering system. Falls back to procedural map on failure.
+	 */
+	async loadRealMap(mapId: number): Promise<boolean> {
+		try {
+			const { MapManager } = await import("../map/MapManager");
+			const { MapLoader } = await import("../map/MapLoader");
+			const mapManager = new MapManager();
+			const mapLoader = new MapLoader(mapManager);
+			const mapData = await mapLoader.loadFromServer(mapId);
+			if (!mapData) {
+				log.warn(`Real map ${mapId} not available, keeping procedural map`);
+				return false;
+			}
+			// Bridge MapData → loadFromMapData format
+			this.loadFromMapData({
+				name: mapData.name,
+				width: mapData.width,
+				height: mapData.height,
+				tiles: mapData.tiles as number[][],
+				defaultSpawnX: (mapData as any).defaultSpawnX,
+				defaultSpawnY: (mapData as any).defaultSpawnY,
+				doors: (mapData as any).doors,
+				warps: (mapData as any).warps,
+			});
+			return true;
+		} catch (e) {
+			log.warn(`Failed to load real map ${mapId}: ${e}`);
+			return false;
+		}
+	}
+
 	private tryUseLoadedMapDoor(): boolean {
 		if (
 			!this.usingLoadedMapData ||
