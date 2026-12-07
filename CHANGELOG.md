@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.99 — 2026-12-05 — EventScript/EventManager: Real RPG Event Wiring
+
+### Added
+
+- **DefaultEvents auto-registration in DemoWorld**: when no `EventManager` is provided via config, DemoWorld now creates one and registers `DefaultEvents` (map enter greetings, NPC dialogues, item pickups, area transitions, tutorial sequences). `SHOW_MESSAGE` callback wires event text to `initDialogue()`. `ENTER_AREA` fires automatically on init. Dynamic imports avoid circular dependency.
+
 ## v3.0.98 — 2026-12-05 — SharedArrayBufferRing: Opponent Grid Rendering Integration
 
 ### Added
