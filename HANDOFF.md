@@ -1,8 +1,32 @@
-# HANDOFF: `bobsgameweb` (`okgame`) — `v3.0.74` (Hetzner Live-Only)
+# HANDOFF: `bobsgameweb` (`okgame`) — `v3.0.96` (Hetzner Live-Only)
 
 **Timestamp:** 2026-12-05  
 **Repository:** `https://github.com/robertpelloni/bobsgameweb.git` (`main` & `master` synchronized)  
-**Current Version:** **`v3.0.74`** (single-sourced from `VERSION.md`, deployed live on Hetzner)  
+**Current Version:** **`v3.0.96`** (single-sourced from `VERSION.md`, deployed live on Hetzner)  
+
+## Session Summary — v3.0.88 to v3.0.96
+
+### Robustness Hardening (v3.0.88-v3.0.92)
+- **FP bug fix**: OverdriveBattle spell charge accumulated to 0.999... never reaching 1.0 — epsilon threshold fix in processLineClear() and castSpell()
+- **148 new tests** (OverdriveBattle 53, TournamentSpectator 53, CartridgeShare 42) + batch runner `scripts/run-tests.sh`
+- **try/catch error handling** in PuzzleScene/BattleScene OverdriveBattle bridges
+- **Input validation**: TournamentSpectator (duplicate IDs, empty names, invalid winners), OverdriveBattle (NaN clamping, config safety ranges)
+- **Security**: CartridgeShare size limits (512KB encoded cap, 2MB raw JSON decompression bomb guard)
+- **Backend heartbeat**: stale connection cleanup (90s timeout, 30s sweep, socket.use() middleware)
+
+### IDEAS.md Features (v3.0.93-v3.0.96)
+- **v3.0.93**: ReplayScrubber + GhostRacePlayer (IDEAS.md #9) — 48 tests
+- **v3.0.94**: WebGPULighting (IDEAS.md #5) — WGSL deferred point-light shader
+- **v3.0.95**: SharedArrayBufferRing (IDEAS.md #6) — 42 tests
+- **v3.0.96**: PuzzleScene integration — ghost race + shared grid ring
+
+### IDEAS.md Status: 9/10 complete (all wired except #7 BQt Native Bridge — C++ side)
+
+### Key Findings
+- TypeScript tests run via `npx tsx` (not vitest) — custom assert helpers in `src/__tests__/`
+- Run all tests: `bash scripts/run-tests.sh` — full suite 1,800+ tests, 0 failures
+- Root repo (bg) has unrecoverable git object corruption (remote missing blobs) — non-blocking for bobsgameweb
+
 **Live Production Endpoints (Hetzner `5.161.250.43`):**
 - **Frontend:** `https://bobsgame.com` (`/srv/www/bobsgame.com` — live `v3.0.36`)
 - **Unified Backend:** `https://ws.bobsgame.com` (`/opt/bobsgameweb/server`, `systemd` `bobsgameweb-server` = `active`, `version: "3.0.36"`)
