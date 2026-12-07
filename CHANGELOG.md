@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0.97 — 2026-12-05 — LightingSystem: WebGPU Runtime Integration
+
+### Added
+
+- **WebGPULighting wired into LightingSystem** (IDEAS.md #5): async non-blocking `WebGPULighting.init()` in constructor detects WebGPU support and activates the WGSL deferred point-light shader. `update()` uploads map lights and renders the shader pass each frame. Runtime toggle `enableWebGPULighting` (default true). Graceful fallback: on init failure or render error, falls back to the existing radial alpha mask path. Fixed module path (`../../graphics/WebGPULighting`) and implicit `any` types.
+
 ## v3.0.96 — 2026-12-05 — PuzzleScene: Ghost Race & Shared Grid Ring Integration
 
 ### Added

@@ -5,6 +5,7 @@ import { LightComponent } from '../components/LightComponent';
 import { TransformComponent } from '../components/TransformComponent';
 import { Application, Container, Graphics, RenderTexture, Sprite, Texture, BLEND_MODES } from 'pixi.js';
 import { AudioManager } from '../../../audio/AudioManager';
+import { WebGPULighting } from '../../graphics/WebGPULighting';
 
 /** Light data from map_lights.json (extracted from _Project.txt) */
 export interface MapLightData {
@@ -53,6 +54,12 @@ export class LightingSystem extends System {
   /** Current map name for light lookup */
   public currentMapName: string = '';
 
+  /** WebGPU deferred lighting path (IDEAS.md #5) — upgrades radial alpha masks to WGSL shader. */
+  private webgpuLighting: WebGPULighting | null = null;
+  private useWebGPULighting: boolean = false;
+  /** Runtime toggle: enable/disable WebGPU path (falls back to radial alpha masks). */
+  public enableWebGPULighting: boolean = true;
+
   constructor(app: Application, parentContainer: Container) {
     super();
     this.app = app;
@@ -87,6 +94,24 @@ export class LightingSystem extends System {
 
     // Load map lights data
     this.loadMapLights();
+
+    // Initialize WebGPU deferred lighting (IDEAS.md #5) — async, non-blocking.
+    // Falls back to radial alpha masks if WebGPU is unavailable.
+    if (this.enableWebGPULighting) {
+      const canvas = app.canvas as HTMLCanvasElement | undefined ?? app.view as HTMLCanvasElement;
+      if (canvas) {
+        this.webgpuLighting = new WebGPULighting(canvas, app.screen.width, app.screen.height);
+        this.webgpuLighting.init().then((supported: boolean) => {
+          this.useWebGPULighting = supported;
+          if (supported) {
+            console.log('[LightingSystem] WebGPU deferred lighting active (IDEAS.md #5)');
+          }
+        }).catch((e: unknown) => {
+          console.warn('[LightingSystem] WebGPU init failed, using radial alpha fallback:', e);
+          this.webgpuLighting = null;
+        });
+      }
+    }
   }
 
   /** Load per-map light data from map_lights.json */
@@ -121,6 +146,18 @@ export class LightingSystem extends System {
     if (this.enableDayNightCycle) {
       this.timeOfDay = (this.timeOfDay + (dt / (this.dayDuration * 1000))) % 1.0;
       this.updateAmbientColor();
+    }
+
+    // WebGPU deferred lighting path (IDEAS.md #5) — upload lights and render shader pass.
+    // Falls through to radial alpha masks below if WebGPU is not active.
+    if (this.useWebGPULighting && this.webgpuLighting) {
+      try {
+        this.webgpuLighting.setLights(this.mapLights);
+        this.webgpuLighting.render(this.cameraX, this.cameraY, this.ambientColor, this.timeOfDay);
+      } catch (err) {
+        console.warn('[LightingSystem] WebGPU render failed, falling back to radial alpha:', err);
+        this.useWebGPULighting = false;
+      }
     }
 
     // 0. Process FFT for audio-reactive lighting
