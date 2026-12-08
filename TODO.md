@@ -31,6 +31,8 @@
 
 ## Upcoming / Actionable Backlog
 - [ ] Set `OPENAI_API_KEY` in `/etc/bobsgameweb-server.env` on Hetzner to activate live GPT-4o-mini NPC dialogue (currently deterministic fallback).
+- [ ] **Test-suite performance** (verified 2026-12-08): full `scripts/run-tests.sh` is green (30 suites, 0 failures) but exceeds 500s wall-clock. Root cause: 25+ files × tsx cold-start (~10s each) + several heavy suites (event-system ~38s, legacy-import ~34s). Consider a shared-runner/parallel mode or `tsx --test` batching so CI/local gate stays under a few minutes. Note: `e2e-flow.test.ts` is NOT hung — it completes in ~10s standalone (earlier "timeouts" were resource contention + suite duration).
+- [ ] **Two placeholder test files report "0 passed, 0 failed"** (green with zero assertions = false confidence): `physics-stress.test.ts`, `shop-config.test.ts`. Either add real assertions or mark them explicitly as smoke-stubs so the green tally is honest.
 - [x] ~~Refactor `MainMenuScene.ts` and `WorldScene.ts` template-literal HTML rendering paths~~ — verified: both use Pixi.js rendering, no DOM `innerHTML` present. Item satisfied.
 - [ ] Address remaining 11 moderate npm vulnerabilities (transitive deps, no non-breaking fix). Reduced from 62 → 13 → 11 over the session (0 critical, 0 high). `tar` override + `electron-builder@26.18.0` + `esbuild@0.28.2` + `@typescript-eslint@8.74.0` upgrades applied.
 
