@@ -34,6 +34,11 @@ import { ShopScene } from "./ShopScene";
 import { SkillTreeScene } from "./SkillTreeScene";
 import { Sprite, Graphics, Texture, Container, Text, TextStyle } from "pixi.js";
 import { GamepadButton, InputManager, Key } from "../input/InputManager";
+import {
+	MapBrowserModel,
+	MAP_BROWSER_FILTER_KEYS,
+	type MapBrowserView,
+} from "../shared/MapBrowserModel";
 import { StateManager } from "../state/StateManager";
 import { SceneTransition } from "../state/SceneTransition";
 import type { Tileset } from "../../shared/Tileset";
@@ -148,14 +153,21 @@ export class WorldScene extends Scene {
 	private mapBrowserVisible = false;
 	private mapBrowserCursor = 0;
 	private mapBrowserScroll = 0;
-	private mapBrowserFilter = "";
 	private mapBrowserStatus = "";
-	// Map browser view mode: All maps, Favorites only, or Recently-visited.
-	// WHY: 280 maps is a lot to scroll every time; favorites/recents give players
-	// a short, personal shortlist. Both persist in localStorage across sessions.
-	private mapBrowserView: "all" | "favorites" | "recent" = "all";
-	private mapBrowserFavorites: string[] = [];
-	private mapBrowserRecent: string[] = [];
+	// Map browser filter/favorites/recents/view logic lives in MapBrowserModel
+	// (pure + unit-tested in src/__tests__/map-browser.test.ts). WorldScene keeps
+	// only rendering state (cursor/scroll/container) and key routing. WHY: the
+	// filter semantics must be testable in isolation, and the a-z0-9 filter /
+	// non-letter-action-key contract (v3.1.22 fix) is enforced in one place.
+	private mapBrowserModel = new MapBrowserModel(
+		typeof localStorage !== "undefined" ? localStorage : undefined,
+		(mapName, nowFavorite) => {
+			this.mapBrowserStatus = nowFavorite
+				? `Favorited: ${mapName}`
+				: `Unfavorited: ${mapName}`;
+			AudioManager.playSound("menu_select", { volume: 0.2 });
+		},
+	);
 	private mapBrowserContainer: Container | null = null;
 	private mapBrowserListTexts: Text[] = [];
 	private mapBrowserFilterText: Text | null = null;
@@ -2502,75 +2514,14 @@ export class WorldScene extends Scene {
 	// Map Browser (Phase 7 — real-world fast-travel)
 	// ============================================================
 
-	/**
-	 * Printable keys probed for the map-browser type-ahead filter.
-	 * Map names are alphanumeric (e.g. TOWNYUUUpstairsYuusRoom), so A-Z + 0-9
-	 * covers every character that can appear; case is folded lowercase below.
-	 */
-	private static readonly MAP_BROWSER_FILTER_KEYS =
-		"abcdefghijklmnopqrstuvwxyz0123456789".split("");
-
-	/** Filtered view of all real map names, honoring the active type-ahead filter. */
-	private getFilteredMapNames(): string[] {
-		// View mode narrows the candidate pool before the text filter applies.
-		let all = this.mapBrowserAllNames;
-		if (this.mapBrowserView === "favorites")
-			all = all.filter((n) => this.mapBrowserFavorites.includes(n));
-		else if (this.mapBrowserView === "recent")
-			all = this.mapBrowserRecent.filter((n) => this.mapBrowserAllNames.includes(n));
-		if (!this.mapBrowserFilter) return all;
-		const q = this.mapBrowserFilter.toLowerCase();
-		return all.filter((n) => n.toLowerCase().includes(q));
-	}
-
-	/** Load favorites + recents from localStorage (called when the browser opens). */
-	private loadMapBrowserPrefs(): void {
-		try {
-			this.mapBrowserFavorites = JSON.parse(
-				localStorage.getItem("bobsgame_map_favs") || "[]",
-			);
-			this.mapBrowserRecent = JSON.parse(
-				localStorage.getItem("bobsgame_map_recent") || "[]",
-			);
-		} catch {
-			this.mapBrowserFavorites = [];
-			this.mapBrowserRecent = [];
-		}
-	}
-
-	/** Toggle the selected map in the favorites list and persist it. */
-	private toggleMapFavorite(mapName: string): void {
-		const i = this.mapBrowserFavorites.indexOf(mapName);
-		if (i >= 0) {
-			this.mapBrowserFavorites.splice(i, 1);
-			this.mapBrowserStatus = `Unfavorited: ${mapName}`;
-		} else {
-			this.mapBrowserFavorites.unshift(mapName);
-			this.mapBrowserStatus = `Favorited: ${mapName}`;
-		}
-		localStorage.setItem("bobsgame_map_favs", JSON.stringify(this.mapBrowserFavorites));
-		AudioManager.playSound("menu_select", { volume: 0.2 });
-	}
-
-	/** Push a map to the front of the recently-visited list (capped at 20). */
-	private pushMapRecent(mapName: string): void {
-		this.mapBrowserRecent = [
-			mapName,
-			...this.mapBrowserRecent.filter((n) => n !== mapName),
-		].slice(0, 20);
-		localStorage.setItem("bobsgame_map_recent", JSON.stringify(this.mapBrowserRecent));
-	}
-
 	/** Open the map browser overlay listing all real legacy maps. */
 	private openMapBrowser(): void {
 		this.mapBrowserAllNames = LegacyMapLoader.getAllMapNames();
+		this.mapBrowserModel.open(this.mapBrowserAllNames); // resets view+filter, loads prefs
 		this.mapBrowserVisible = true;
 		this.mapBrowserCursor = 0;
 		this.mapBrowserScroll = 0;
-		this.mapBrowserFilter = "";
 		this.mapBrowserStatus = "";
-		this.mapBrowserView = "all";
-		this.loadMapBrowserPrefs();
 		if (!this.mapBrowserContainer) {
 			this.mapBrowserContainer = new Container();
 			this.mapBrowserContainer.zIndex = 10000;
@@ -2613,7 +2564,7 @@ export class WorldScene extends Scene {
 
 		// Type-ahead filter row.
 		this.mapBrowserFilterText = new Text({
-			text: `Filter: ${this.mapBrowserFilter || "___"}  [${this.mapBrowserView.toUpperCase()}]  (type to search — letters/numbers filter; Enter=travel, Home=start map, Space=favorite, Tab=view, Esc=close)`,
+			text: `Filter: ${this.mapBrowserModel.getFilter() || "___"}  [${this.mapBrowserModel.getView().toUpperCase()}]  (type to search — letters/numbers filter; Enter=travel, Home=start map, Space=favorite, Tab=view, Esc=close)`,
 			style: new TextStyle({ fill: "#ffcc44", fontSize: 15 }),
 		});
 		this.mapBrowserFilterText.anchor.set(0.5);
@@ -2624,7 +2575,7 @@ export class WorldScene extends Scene {
 		const ROWS = 18;
 		const rowH = 22;
 		const listTop = 104;
-		const filtered = this.getFilteredMapNames();
+		const filtered = this.mapBrowserModel.getFiltered();
 
 		// Keep the cursor inside the visible window.
 		if (this.mapBrowserCursor < this.mapBrowserScroll)
@@ -2686,7 +2637,7 @@ export class WorldScene extends Scene {
 			const h = meta?.height ?? "?";
 			const kind = meta ? (meta.isOutside ? "OUTDOOR" : "INDOOR") : "UNKNOWN";
 			const preview = new Text({
-				text: `${this.mapBrowserFavorites.includes(sel) ? "\u2605 " : ""}Preview: ${sel}\nSize: ${w} x ${h} tiles   ·   ${kind}   ·   ${doorCount} door${doorCount === 1 ? "" : "s"}`,
+				text: `${this.mapBrowserModel.isFavorite(sel) ? "\u2605 " : ""}Preview: ${sel}\nSize: ${w} x ${h} tiles   ·   ${kind}   ·   ${doorCount} door${doorCount === 1 ? "" : "s"}`,
 				style: new TextStyle({ fill: "#cfe0ff", fontSize: 15, lineHeight: 22 }),
 			});
 			preview.anchor.set(0.5, 0);
@@ -2733,7 +2684,7 @@ export class WorldScene extends Scene {
 					// destination. Passing arrX/arrY as-is = pixel coords for changeMap.
 					row.on("pointerdown", () => {
 						this.closeMapBrowser();
-						this.pushMapRecent(d.destMap);
+						this.mapBrowserModel.pushRecent(d.destMap);
 						void this.changeMap(d.destMap, d.arrX, d.arrY);
 					});
 					c.addChild(row);
@@ -2760,7 +2711,7 @@ export class WorldScene extends Scene {
 			this.closeMapBrowser();
 			return;
 		}
-		const filtered = this.getFilteredMapNames();
+		const filtered = this.mapBrowserModel.getFiltered();
 
 		// "Choose Start Map" (Home): persist the selected map as the fresh-start map.
 		// localStorage is used (not the save file) so it survives save expiry and
@@ -2784,7 +2735,7 @@ export class WorldScene extends Scene {
 		if (InputManager.isKeyPressed(Key.Space)) {
 			const sel = filtered[this.mapBrowserCursor];
 			if (sel) {
-				this.toggleMapFavorite(sel);
+				this.mapBrowserModel.toggleFavorite(sel); // sets mapBrowserStatus via listener
 				this.renderMapBrowser();
 			}
 			return;
@@ -2792,21 +2743,16 @@ export class WorldScene extends Scene {
 
 		// View mode (Tab): cycle All -> Favorites -> Recent.
 		if (InputManager.isKeyPressed(Key.Tab)) {
-			this.mapBrowserView =
-				this.mapBrowserView === "all"
-					? "favorites"
-					: this.mapBrowserView === "favorites"
-						? "recent"
-						: "all";
+			const newView: MapBrowserView = this.mapBrowserModel.cycleView();
 			this.mapBrowserCursor = 0;
 			this.mapBrowserScroll = 0;
-			this.mapBrowserStatus = `View: ${this.mapBrowserView.toUpperCase()}`;
+			this.mapBrowserStatus = `View: ${newView.toUpperCase()}`;
 			this.renderMapBrowser();
 			return;
 		}
 
 		if (InputManager.isKeyPressed(Key.Backspace)) {
-			this.mapBrowserFilter = this.mapBrowserFilter.slice(0, -1);
+			this.mapBrowserModel.backspaceFilter();
 			this.mapBrowserCursor = 0;
 			this.mapBrowserScroll = 0;
 			this.renderMapBrowser();
@@ -2822,9 +2768,9 @@ export class WorldScene extends Scene {
 		// CONSUMES the key on read, so an earlier letter-reading handler would starve
 		// the filter — e.g. typing "SCHOOL"/"TOWN" once triggered nav/actions instead
 		// of searching. Keep all action keys disjoint from this set.
-		for (const k of WorldScene.MAP_BROWSER_FILTER_KEYS) {
+		for (const k of MAP_BROWSER_FILTER_KEYS) {
 			if (InputManager.isKeyPressed(k as Key)) {
-				this.mapBrowserFilter += k;
+				this.mapBrowserModel.appendFilter(k);
 				this.mapBrowserCursor = 0;
 				this.mapBrowserScroll = 0;
 			}
@@ -2875,7 +2821,7 @@ export class WorldScene extends Scene {
 				const arrival = getArrivalPosition(target, "") ?? null;
 				const spawnX = (arrival?.x ?? 10) * WorldScene.TILE_PX;
 				const spawnY = (arrival?.y ?? 10) * WorldScene.TILE_PX;
-				this.pushMapRecent(target);
+				this.mapBrowserModel.pushRecent(target);
 				void this.changeMap(target, spawnX, spawnY);
 			}
 			return;

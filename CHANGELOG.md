@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v3.1.23 — 2026-12-08 — MapBrowserModel Extraction + 50 Regression Tests
+
+### Refactor / Tests
+
+- **Extracted map-browser logic into `MapBrowserModel`** (`src/renderer/shared/MapBrowserModel.ts`): pure, dependency-free (no PixiJS/DOM/localStorage — storage injected via the `MapBrowserStorage` interface). Owns filter semantics, view modes, favorites, recents, and persistence. `WorldScene` keeps only rendering state + key routing and delegates to the model. Eliminates the duplicated inline logic (code-consolidation directive).
+- **50 new regression tests** (`src/__tests__/map-browser.test.ts`, `npx tsx`, runner-compatible): lock in the **v3.1.22 key-conflict fix** (a-z0-9 filter vs non-letter action-key contract, via `MAP_BROWSER_FILTER_KEYS` ∩ `MAP_BROWSER_ACTION_KEYS` = ∅ assertion), type-ahead search across names containing w/s/z/c/f/v, view modes, favorites toggle/persistence, recents de-dupe + 20-cap + known-set filtering, corrupt-JSON tolerance, and open/reset semantics.
+- `MAP_BROWSER_FILTER_KEYS` / `MAP_BROWSER_ACTION_KEYS` now a single source of truth in the model; the key-disjointness invariant is enforced by construction and tested.
+
 ## v3.1.22 — 2026-12-08 — Bug Fix: Map Browser Type-Ahead Key Conflict
 
 ### Fixed
