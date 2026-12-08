@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.06 — 2026-12-05 — PuzzleScene: Multiplayer Auto-Matchmaking (Room-Based Puzzle Matching)
+
+### Added
+
+- **Auto-matchmaking in PuzzleScene multiplayer**: `autoMatchmake()` runs when the network connects — requests the room list, joins an open room with fewer than 2 players, or creates a new room if none are available. Uses `networkManager.listRooms()` → `joinRoom()`/`createRoom()`. Room name auto-generated (`Puzzle NNNN`). Hooks into the existing `room_list` event.
+
 ## v3.1.05 — 2026-12-05 — GameSave: EventManager Snapshots in DemoWorld Save/Load
 
 ### Added

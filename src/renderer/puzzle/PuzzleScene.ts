@@ -196,6 +196,7 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
       this.setupNetworkHandlers();
       this.createChatUI();
       this.loadAchievementSnapshot();
+      this.autoMatchmake();
     }
 
     this.createHelpOverlay();
@@ -254,6 +255,43 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     banner.anchor.set(0.5);
     banner.position.set(this.width / 2, 50);
     this.container.addChild(banner);
+  }
+
+  /**
+   * Auto-matchmaking: try to join an existing puzzle room, or create one.
+   * Runs once when the network connects. Uses room_list to find open rooms
+   * with fewer than 2 players; creates a new room if none are available.
+   */
+  private autoMatchmake(): void {
+    let matched = false;
+
+    // Listen for room list to find an open room
+    const onRoomList = (rooms: any[]) => {
+      if (matched) return;
+      const openRoom = rooms.find((r: any) =>
+        r.playerCount !== undefined && r.playerCount < 2 && !r.password);
+      if (openRoom) {
+        matched = true;
+        networkManager.joinRoom(openRoom.id ?? openRoom.roomID);
+        console.log('[PuzzleScene] Joined room:', openRoom.name ?? openRoom.id);
+      } else {
+        matched = true;
+        const roomName = `Puzzle ${Math.floor(Math.random() * 10000)}`;
+        networkManager.createRoom(roomName, {
+          gameType: this.gameType ?? 'PUZZLE',
+          maxPlayers: 2,
+        });
+        console.log('[PuzzleScene] Created room:', roomName);
+      }
+    };
+
+    networkManager.on('room_list', onRoomList);
+    // Request room list once connected
+    if (networkManager.connected) {
+      networkManager.listRooms();
+    } else {
+      networkManager.on('connected', () => networkManager.listRooms());
+    }
   }
 
   private setupNetworkHandlers(): void {
