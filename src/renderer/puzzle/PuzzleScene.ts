@@ -112,6 +112,9 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
   /** Ring opponent mini-board render surface (IDEAS.md #6) — one Graphics per dirty slot. */
   private ringBoardsContainer: Container | null = null;
   private ringBoardGraphics: Map<number, Graphics> = new Map();
+  /** Ghost race HUD (IDEAS.md #9) — progress bars + win/lose banner (was console-only). */
+  private ghostHudContainer: Container | null = null;
+  private ghostResultBanner: Text | null = null;
 
   constructor(config: PuzzleSceneConfig, bindings?: Partial<PuzzleKeyBindings>) {
     super(config);
@@ -186,6 +189,12 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     if (this.gridRingReader) {
       this.ringBoardsContainer = new Container();
       this.container.addChild(this.ringBoardsContainer);
+    }
+
+    // Ghost race HUD (IDEAS.md #9) — only in Sprint with a loaded ghost.
+    if (this.ghostRace) {
+      this.ghostHudContainer = new Container();
+      this.container.addChild(this.ghostHudContainer);
     }
 
     this.centerRenderer();
@@ -813,10 +822,12 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
           if (this.ghostRace.isGhostFinished()) {
             const playerWon = this.ghostRace.hasPlayerWon(this.game.linesClearedTotal, this.game.elapsedTime ?? 0);
             console.log(`[GhostRace] Ghost finished. Player ${playerWon ? 'WON' : 'LOST'}.`);
+            this.showGhostResultBanner(playerWon);
           }
         } catch (err) {
           console.error('[GhostRace] Tick error (non-fatal):', err);
         }
+        this.renderGhostHud();
       }
 
       if (this.gameMode === 'sprint' && this.game.linesClearedTotal >= 40 && !this.game.won) {
@@ -912,6 +923,100 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
       } catch (e) {
           console.warn('[PuzzleScene] Grid ring render failed:', e);
       }
+  }
+
+  /**
+   * Render the ghost race HUD (IDEAS.md #9).
+   *
+   * GhostRacePlayer derives progress from tick ratio (no per-frame board state), so
+   * a full ghost-piece overlay isn't possible. Instead we surface the actual race
+   * signal: side-by-side progress bars toward the ghost's target line count, with a
+   * live AHEAD/BEHIND readout — turning a console-only race into a visible one.
+   */
+  private renderGhostHud(): void {
+      if (!this.ghostRace || !this.ghostHudContainer) return;
+      this.ghostHudContainer.removeChildren();
+
+      const targetLines = Math.max(1, this.ghostRace.getGhostTargetLines());
+      const playerLines = this.game.linesClearedTotal ?? 0;
+      const ghostLines = this.ghostRace.getGhostLines();
+      const playerPct = Math.min(1, playerLines / targetLines);
+      const ghostPct = Math.min(1, ghostLines / targetLines);
+
+      // Panel anchored top-right (left of ring mini-boards would overlap in MP, but
+      // ghost race is Sprint-only so the top-right is free).
+      const panelW = 180;
+      const panelH = 74;
+      const px = this.width - panelW - 12;
+      const py = 12;
+
+      const panel = new Graphics();
+      panel.roundRect(px, py, panelW, panelH, 6);
+      panel.fill({ color: 0x0a0a2a, alpha: 0.85 });
+      panel.stroke({ color: 0x8844cc, width: 1, alpha: 0.9 });
+      this.ghostHudContainer.addChild(panel);
+
+      const title = new Text({
+          text: `GHOST RACE — ${this.ghostRace.getGhostName()}`,
+          style: new TextStyle({ fontFamily: 'monospace', fontSize: 10, fill: 0xbb88ff, fontWeight: 'bold' }),
+      });
+      title.position.set(px + 8, py + 6);
+      this.ghostHudContainer.addChild(title);
+
+      // Two progress bars (player = cyan, ghost = purple).
+      const barX = px + 8;
+      const barW = panelW - 16;
+      const barH = 10;
+      this.ghostHudContainer.addChild(this.makeHudBar(barX, py + 22, barW, barH, playerPct, 0x44ddff, `YOU ${playerLines}/${targetLines}`));
+      this.ghostHudContainer.addChild(this.makeHudBar(barX, py + 44, barW, barH, ghostPct, 0xaa66ff, `GHOST ${ghostLines}/${targetLines}`));
+
+      // Live ahead/behind indicator.
+      const delta = playerLines - ghostLines;
+      const leadText = new Text({
+          text: delta >= 0 ? `▲ AHEAD +${delta}` : `▼ BEHIND ${delta}`,
+          style: new TextStyle({ fontFamily: 'monospace', fontSize: 10, fill: delta >= 0 ? 0x44ff88 : 0xff6644, fontWeight: 'bold' }),
+      });
+      leadText.anchor.set(1, 0);
+      leadText.position.set(px + panelW - 8, py + 6);
+      this.ghostHudContainer.addChild(leadText);
+  }
+
+  /** Build a labeled progress bar Graphics for the ghost HUD. */
+  private makeHudBar(x: number, y: number, w: number, h: number, pct: number, color: number, label: string): Graphics {
+      const g = new Graphics();
+      g.roundRect(x, y, w, h, 4);
+      g.fill({ color: 0x222244, alpha: 1 });
+      const fillW = Math.max(0, w * pct);
+      if (fillW > 0) {
+          g.roundRect(x, y, fillW, h, 4);
+          g.fill({ color, alpha: 0.9 });
+      }
+      const t = new Text({
+          text: label,
+          style: new TextStyle({ fontFamily: 'monospace', fontSize: 8, fill: 0xffffff }),
+      });
+      t.position.set(x + 4, y + h + 1);
+      g.addChild(t);
+      return g;
+  }
+
+  /** Show a win/lose banner when the ghost race concludes (IDEAS.md #9). */
+  private showGhostResultBanner(playerWon: boolean): void {
+      if (this.ghostResultBanner || !this.ghostHudContainer) return;
+      const style = new TextStyle({
+          fontFamily: 'monospace',
+          fontSize: 28,
+          fill: playerWon ? 0x44ff88 : 0xff5544,
+          fontWeight: 'bold',
+          dropShadow: true,
+      });
+      this.ghostResultBanner = new Text({
+          text: playerWon ? 'YOU BEAT THE GHOST!' : 'GHOST WINS!',
+          style,
+      });
+      this.ghostResultBanner.anchor.set(0.5);
+      this.ghostResultBanner.position.set(this.width / 2, this.height / 2 - 60);
+      this.ghostHudContainer.addChild(this.ghostResultBanner);
   }
 
   public onResize(width: number, height: number): void {

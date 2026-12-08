@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.10 — 2026-12-05 — Ghost Race HUD (IDEAS.md #9 Visual Completion)
+
+### Added
+
+- **Ghost race visual HUD**: Sprint ghost race was console-only (invisible to player). Now renders a top-right HUD panel with the ghost's name, side-by-side progress bars (YOU vs GHOST) toward the ghost's target line count, and a live AHEAD/BEHIND indicator. Win/lose banner ("YOU BEAT THE GHOST!" / "GHOST WINS!") appears when the ghost finishes. `makeHudBar()` helper for labeled progress bars. Since `GhostRacePlayer` derives progress from tick ratio (no per-frame board state), a full ghost-piece overlay isn't possible — the progress-bar race signal is the correct visualization.
+
 ## v3.1.09 — 2026-12-05 — Shared Grid Ring Opponent Board Rendering (IDEAS.md #6 Complete)
 
 ### Added
