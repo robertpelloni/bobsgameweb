@@ -25,4 +25,5 @@
     - [x] **SharedArrayBufferRing opponent rendering** (`v3.0.98`): Wire `GridRingReader` into PuzzleScene multi-opponent rendering. Verified: `PuzzleScene.ts` lines 342-344 `flattenGridState()` feeds `SharedGridRing`/`GridRingReader` for opponent grid rendering.
     - [x] **Wire `lancedb/` vector memory into `/api/chat`** (`v3.0.56`): `searchMemories()` retrieves relevant NPC memories for contextual chat (3 memories injected into system prompt). `storeMemory()` persists each interaction with real semantic embeddings (all-MiniLM-L6-v2, 384-dim). Verified live on Hetzner.
     - [ ] Integrate `submodules/bobui` (`BQt` `v1.2.60`) native client bridges with `https://ws.bobsgame.com` MMO rooms.
+    - [x] **Ghost race HUD (`v3.1.10`)**: Sprint ghost race visualized with progress bars (YOU vs GHOST toward target lines), AHEAD/BEHIND indicator, and win/lose banner (was console-only). `GhostRacePlayer` derives progress from tick ratio (no per-frame board state), so progress bars are the correct signal.
     - [ ] Expand automated Playwright visual regression and live cloud latency-reconciliation suites.

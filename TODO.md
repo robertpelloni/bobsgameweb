@@ -35,6 +35,12 @@
 - [ ] Address remaining 11 moderate npm vulnerabilities (transitive deps, no non-breaking fix). Reduced from 62 → 13 → 11 over the session (0 critical, 0 high). `tar` override + `electron-builder@26.18.0` + `esbuild@0.28.2` + `@typescript-eslint@8.74.0` upgrades applied.
 
 
+## Completed (`v3.1.07` – `v3.1.10`)
+- [x] **Audio volume controls (`v3.1.07`)**: Settings overlay in pause menu — Master/Music/SFX volume bars (Left/Right adjust), Mute All toggle, full keyboard nav. Uses `AudioManager` clamped setters.
+- [x] **Play Multiplayer Puzzle menu entry (`v3.1.08`)**: Section 4 quick-play item launching PuzzleScene in multiplayer mode with auto-matchmaking.
+- [x] **Shared grid ring opponent board rendering (`v3.1.09`)**: `renderGridRingBoards()` draws real opponent mini-boards from the ring (was stats-only stub). Cached Graphics/slot, 2-column top-right thumbnails, name labels. Completes IDEAS.md #6 write→read→render pipeline.
+- [x] **Ghost race HUD (`v3.1.10`)**: Sprint ghost race was console-only — now renders progress bars (YOU vs GHOST), AHEAD/BEHIND indicator, win/lose banner. Completes IDEAS.md #9 visualization.
+
 ## Completed (`v3.0.88` – `v3.0.96`)
 - [x] **FP spell-charge bug fix (`v3.0.88`)**: OverdriveBattle spell charge accumulated to 0.999... never reaching 1.0 threshold. Fixed with epsilon comparison (>= 0.999) in `processLineClear()` and `castSpell()`.
 - [x] **148+ new unit tests (`v3.0.88`)**: OverdriveBattle (53), TournamentSpectator (53), CartridgeShare (42), SharedArrayBufferRing (42), ReplayScrubber (48). Batch runner: `scripts/run-tests.sh`.
