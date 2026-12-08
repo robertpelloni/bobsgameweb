@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.1.33 - 2026-12-08 - Fix: deep-link scene layering (use SceneTransition)
+
+### Fixed
+
+- **`#puzzle`/`#editor` deep-links left the world scene visible on top.** Root cause: the deep-links used raw `StateManager.push`, which does not run the fade/layer setup the menu uses. Every working scene launch (`startGame`, `openCustomEditor`) goes through `SceneTransition.pushWithFade(app, scene)`. Deep-links now match that proven render path (dashboard base + `SceneTransition.pushWithFade`), so the puzzle/editor draw on top instead of the world.
+
+
 ## v3.1.32 - 2026-12-08 - Fix: deep-link scene push (awaited, matches #world)
 
 ### Fixed

@@ -5,6 +5,7 @@ import { GameSequence } from "../shared/puzzle/GameSequence";
 import { AudioManager } from "./audio/AudioManager";
 import { AchievementManager } from "./data/AchievementManager";
 import { GameMode } from "./data/HighScoreManager";
+import { SceneTransition } from "./state/SceneTransition";
 import { DebugConsole } from "./engine/debug/DebugConsole";
 import { PerformanceMonitor } from "./engine/debug/PerformanceMonitor";
 import { Camera } from "./graphics/Camera";
@@ -224,8 +225,11 @@ export class Game extends EventEmitter<GameEvents> {
 						gameMode: "marathon",
 						startLevel: 1,
 					};
+					// Match MainMenuScene.startGame's proven render path: dashboard base +
+					// SceneTransition.pushWithFade(PuzzleScene). Raw StateManager.push did not
+					// run the fade/layer setup and left the world scene visible on top.
 					await StateManager.push(this.mainMenuScene!);
-					await StateManager.push(new PuzzleScene(puzzleConfig));
+					await SceneTransition.pushWithFade(this.app, new PuzzleScene(puzzleConfig));
 				} catch (e) {
 					console.error("[Game] #puzzle deep link error:", e);
 					this.showMainMenu();
@@ -236,7 +240,7 @@ export class Game extends EventEmitter<GameEvents> {
 				try {
 					const { CustomGameEditorScene } = await import("./scenes/CustomGameEditorScene");
 					await StateManager.push(this.mainMenuScene!);
-					await StateManager.push(new CustomGameEditorScene({
+					await SceneTransition.pushWithFade(this.app, new CustomGameEditorScene({
 						name: "custom-editor",
 						app: this.app,
 						camera: this._camera,
