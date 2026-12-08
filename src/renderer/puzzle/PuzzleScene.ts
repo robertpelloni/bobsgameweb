@@ -9,6 +9,7 @@ import { GameType } from './index';
 import { GameOverScene, GameStats } from '../scenes/GameOverScene';
 import { PauseOverlay } from '../scenes/PauseOverlay';
 import { TouchControls } from '../ui/TouchControls';
+import { SafeHTML } from '../ui/SafeHTML';
 import { ReplayRecorder, ReplayPlayer, GhostRacePlayer } from '../../shared/puzzle/Replay';
 import { SharedGridRing, GridRingReader } from '../engine/network/SharedArrayBufferRing';
 import { BobNet } from './BobNet';

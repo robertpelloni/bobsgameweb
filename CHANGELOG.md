@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v3.1.30 - 2026-12-08 - CRITICAL FIX: puzzle game crash (SafeHTML ReferenceError)
+
+### Fixed
+
+- **Puzzle game crashed with `SafeHTML is not defined`** (ReferenceError), caught by the new `#puzzle` deep-link visual QA. `src/renderer/puzzle/PuzzleScene.ts` calls `SafeHTML.set()` at lines 454 (help overlay), 1115 & 1132 (chat) but was MISSING the `import { SafeHTML } from '../ui/SafeHTML'` that every other SafeHTML consumer has. This crashed the help overlay + chat and threw a downstream `Cannot read properties of undefined`.
+- WHY it was never caught: the puzzle game was never actually LAUNCHED in prior QA (keyboard navigation stayed in the DemoWorld RPG), so the render path was never exercised. The deterministic `#puzzle` deep-link (v3.1.29) exposed it immediately - exactly the value of reliable scene entry points.
+
+
 ## v3.1.29 - 2026-12-08 - Feature: scene deep-links (#puzzle, #editor)
 
 ### Added
