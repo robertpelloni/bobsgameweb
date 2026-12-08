@@ -597,6 +597,15 @@ export class MainMenuScene extends Scene {
 
 			// --- SECTION 4: MULTIPLAYER, RANKINGS & COMPENDIUM ---
 			{
+				label: "Play Multiplayer Puzzle",
+				description: "Quick online puzzle match (auto-matchmake)",
+				tooltip:
+					"Jump straight into a live multiplayer puzzle battle. Automatically joins an open room or creates one if none exists. Use the Multiplayer Lobby for room selection and chat.",
+				section: "community",
+				action: () => this.startMultiplayerPuzzle(),
+				prefetch: () => void import("../puzzle/PuzzleScene"),
+			},
+			{
 				label: "Multiplayer Lobby",
 				description: "Real-time rooms, chat & 30-player sync",
 				tooltip:
@@ -1797,6 +1806,26 @@ export class MainMenuScene extends Scene {
 			gameType,
 			gameMode,
 			startLevel: 1,
+		};
+		SceneTransition.pushWithFade(this.app, new PuzzleScene(puzzleConfig));
+	}
+
+	/**
+	 * Launch PuzzleScene in multiplayer mode with auto-matchmaking.
+	 * Uses the currently selected puzzle mode (Marathon/Sprint/Ultra) and game type.
+	 * PuzzleScene.autoMatchmake() will join an open room or create one.
+	 */
+	private startMultiplayerPuzzle(): void {
+		const gameType = GameTypes.CLASSIC;
+		const gameMode = this.gameModes[this.selectedCategoryIndex];
+		const puzzleConfig: PuzzleSceneConfig = {
+			name: "puzzle-multiplayer",
+			app: this.app,
+			camera: this.camera ?? undefined,
+			gameType,
+			gameMode,
+			startLevel: 1,
+			multiplayer: true,
 		};
 		SceneTransition.pushWithFade(this.app, new PuzzleScene(puzzleConfig));
 	}

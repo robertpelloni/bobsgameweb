@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.08 — 2026-12-05 — Play Multiplayer Puzzle Menu Entry
+
+### Added
+
+- **"Play Multiplayer Puzzle" menu entry**: new Section 4 menu item that launches PuzzleScene in multiplayer mode with auto-matchmaking. Uses the currently selected puzzle mode (Marathon/Sprint/Ultra) and game type. `PuzzleScene.autoMatchmake()` joins an open room or creates one. Tooltip explains auto-matchmaking behavior and points to the Multiplayer Lobby for room selection and chat.
+
 ## v3.1.07 — 2026-12-05 — Audio Volume Controls in Pause Menu Settings
 
 ### Added
