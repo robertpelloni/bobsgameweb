@@ -55,6 +55,7 @@ import {
 	loadDoorGraph,
 	getDoorGraphForMap,
 } from "../engine/map/DoorGraphLoader";
+import { getArrivalPosition } from "../engine/map/DoorGraph";
 import { TilesetBuilder } from "../engine/map/TilesetBuilder";
 import { RealTileset } from "../engine/map/RealTileset";
 import { SpriteAtlas } from "../engine/map/SpriteAtlas";
@@ -140,6 +141,18 @@ export class WorldScene extends Scene {
 	private pauseOptionTexts: Text[] = [];
 	private _autoSaveTimer: number = 0;
 	private pauseContainer: Container | null = null;
+	// Map Browser overlay (Phase 7) — scrollable, filterable list of real legacy maps.
+	// WHY: 280 real maps (data/maps/) were only reachable via door transitions or the
+	// debug console; the decorative WorldMapScene node map is disconnected from real
+	// map data. This gives players direct fast-travel to any real map.
+	private mapBrowserVisible = false;
+	private mapBrowserCursor = 0;
+	private mapBrowserScroll = 0;
+	private mapBrowserFilter = "";
+	private mapBrowserContainer: Container | null = null;
+	private mapBrowserListTexts: Text[] = [];
+	private mapBrowserFilterText: Text | null = null;
+	private mapBrowserAllNames: string[] = [];
 	private static readonly TILE_PX = 8; // pixels per tile at 1X (matches Tileset.TILE_SIZE)
 	private playerIsMoving: boolean = false;
 	private playerIsSprinting: boolean = false;
@@ -1732,7 +1745,7 @@ export class WorldScene extends Scene {
 			title.anchor.set(0.5);
 			title.position.set(this.width / 2, this.height / 2 - 100);
 			this.pauseContainer.addChild(title);
-			const options = ["Resume", "Save Game", "Controls", "Quit to Menu"];
+			const options = ["Resume", "Save Game", "Controls", "Map Browser", "Quit to Menu"];
 			for (const [idx, opt] of options.entries()) {
 				const btn = new Text({
 					text: opt,
@@ -1780,13 +1793,17 @@ export class WorldScene extends Scene {
 				this.togglePause();
 				break;
 			case 3:
+				this.togglePause();
+				this.openMapBrowser();
+				break;
+			case 4:
 				void this.openConsolidatedDashboard();
 				break;
 		}
 	}
 
 	private updatePauseCursor(): void {
-		const labels = ["Resume", "Save Game", "Controls", "Quit to Menu"];
+		const labels = ["Resume", "Save Game", "Controls", "Map Browser", "Quit to Menu"];
 		for (const [i, t] of this.pauseOptionTexts.entries()) {
 			const selected = i === this.pauseCursor;
 			t.text = (selected ? "▶ " : "") + labels[i];
@@ -2464,7 +2481,198 @@ export class WorldScene extends Scene {
 				);
 		}
 	}
+
+	// ============================================================
+	// Map Browser (Phase 7 — real-world fast-travel)
+	// ============================================================
+
+	/**
+	 * Printable keys probed for the map-browser type-ahead filter.
+	 * Map names are alphanumeric (e.g. TOWNYUUUpstairsYuusRoom), so A-Z + 0-9
+	 * covers every character that can appear; case is folded lowercase below.
+	 */
+	private static readonly MAP_BROWSER_FILTER_KEYS =
+		"abcdefghijklmnopqrstuvwxyz0123456789".split("");
+
+	/** Filtered view of all real map names, honoring the active type-ahead filter. */
+	private getFilteredMapNames(): string[] {
+		const all = this.mapBrowserAllNames;
+		if (!this.mapBrowserFilter) return all;
+		const q = this.mapBrowserFilter.toLowerCase();
+		return all.filter((n) => n.toLowerCase().includes(q));
+	}
+
+	/** Open the map browser overlay listing all real legacy maps. */
+	private openMapBrowser(): void {
+		this.mapBrowserAllNames = LegacyMapLoader.getAllMapNames();
+		this.mapBrowserVisible = true;
+		this.mapBrowserCursor = 0;
+		this.mapBrowserScroll = 0;
+		this.mapBrowserFilter = "";
+		if (!this.mapBrowserContainer) {
+			this.mapBrowserContainer = new Container();
+			this.mapBrowserContainer.zIndex = 10000;
+			this.container.addChild(this.mapBrowserContainer);
+		}
+		this.renderMapBrowser();
+		AudioManager.playSound("menu_select", { volume: 0.2 });
+	}
+
+	/** Close the map browser overlay and return to the game. */
+	private closeMapBrowser(): void {
+		this.mapBrowserVisible = false;
+		if (this.mapBrowserContainer) this.mapBrowserContainer.visible = false;
+		AudioManager.playSound("menu_cancel", { volume: 0.2 });
+	}
+
+	/**
+	 * Render the map browser overlay: a scrollable list of real map names with a
+	 * type-ahead filter. The visible window shows 18 rows and scrolls with the cursor.
+	 */
+	private renderMapBrowser(): void {
+		if (!this.mapBrowserContainer) return;
+		const c = this.mapBrowserContainer;
+		c.removeChildren();
+		this.mapBrowserListTexts = [];
+		c.visible = true;
+
+		const bg = new Graphics();
+		bg.rect(0, 0, this.width, this.height);
+		bg.fill({ color: 0x000000, alpha: 0.82 });
+		c.addChild(bg);
+
+		const title = new Text({
+			text: `MAP BROWSER  —  ${this.mapBrowserAllNames.length} maps`,
+			style: new TextStyle({ fill: "#4488ff", fontSize: 28, fontWeight: "bold" }),
+		});
+		title.anchor.set(0.5);
+		title.position.set(this.width / 2, 40);
+		c.addChild(title);
+
+		// Type-ahead filter row.
+		this.mapBrowserFilterText = new Text({
+			text: `Filter: ${this.mapBrowserFilter || "___"}  (type to search, Backspace to clear, Enter to travel, Esc to close)`,
+			style: new TextStyle({ fill: "#ffcc44", fontSize: 15 }),
+		});
+		this.mapBrowserFilterText.anchor.set(0.5);
+		this.mapBrowserFilterText.position.set(this.width / 2, 76);
+		c.addChild(this.mapBrowserFilterText);
+
+		// Scrollable list window.
+		const ROWS = 18;
+		const rowH = 22;
+		const listTop = 104;
+		const filtered = this.getFilteredMapNames();
+
+		// Keep the cursor inside the visible window.
+		if (this.mapBrowserCursor < this.mapBrowserScroll)
+			this.mapBrowserScroll = this.mapBrowserCursor;
+		if (this.mapBrowserCursor >= this.mapBrowserScroll + ROWS)
+			this.mapBrowserScroll = this.mapBrowserCursor - ROWS + 1;
+		const maxScroll = Math.max(0, filtered.length - ROWS);
+		this.mapBrowserScroll = Math.min(this.mapBrowserScroll, maxScroll);
+
+		for (let i = 0; i < ROWS; i++) {
+			const idx = this.mapBrowserScroll + i;
+			if (idx >= filtered.length) break;
+			const selected = idx === this.mapBrowserCursor;
+			const row = new Text({
+				text: `${selected ? "\u25b8 " : "  "}${filtered[idx]}`,
+				style: new TextStyle({
+					fill: selected ? "#ffee88" : "#aabbcc",
+					fontSize: 15,
+					fontWeight: selected ? "bold" : "normal",
+				}),
+			});
+			row.position.set(this.width / 2 - 260, listTop + i * rowH);
+			c.addChild(row);
+			this.mapBrowserListTexts.push(row);
+		}
+
+		// Scrollbar hint + position indicator.
+		const posText = new Text({
+			text: filtered.length === 0
+				? "No maps match filter."
+				: `${this.mapBrowserCursor + 1} / ${filtered.length}`,
+			style: new TextStyle({ fill: "#8899aa", fontSize: 13 }),
+		});
+		posText.anchor.set(0.5);
+		posText.position.set(this.width / 2, listTop + ROWS * rowH + 12);
+		c.addChild(posText);
+	}
+
+	/**
+	 * Handle map-browser input each frame while visible: type-ahead filter,
+	 * cursor movement, Enter to fast-travel, Escape to close.
+	 */
+	private updateMapBrowserInput(): void {
+		if (InputManager.isKeyPressed(Key.Escape)) {
+			this.closeMapBrowser();
+			return;
+		}
+		const filtered = this.getFilteredMapNames();
+
+		if (InputManager.isKeyPressed(Key.Backspace)) {
+			this.mapBrowserFilter = this.mapBrowserFilter.slice(0, -1);
+			this.mapBrowserCursor = 0;
+			this.mapBrowserScroll = 0;
+			this.renderMapBrowser();
+			return;
+		}
+
+		// Type-ahead: build the filter from the A-Z / 0-9 key set each frame.
+		// (InputManager has no getPrintableKeysPressed API; we probe the keys that
+		// can appear in map names directly.)
+		for (const k of WorldScene.MAP_BROWSER_FILTER_KEYS) {
+			if (InputManager.isKeyPressed(k as Key)) {
+				this.mapBrowserFilter += k;
+				this.mapBrowserCursor = 0;
+				this.mapBrowserScroll = 0;
+			}
+		}
+
+		if (InputManager.isUpPressed() || InputManager.isKeyPressed(Key.Up)) {
+			this.mapBrowserCursor = Math.max(0, this.mapBrowserCursor - 1);
+		}
+		if (InputManager.isDownPressed() || InputManager.isKeyPressed(Key.Down)) {
+			this.mapBrowserCursor = Math.min(
+				Math.max(0, filtered.length - 1),
+				this.mapBrowserCursor + 1,
+			);
+		}
+		if (InputManager.isKeyPressed(Key.PageUp)) {
+			this.mapBrowserCursor = Math.max(0, this.mapBrowserCursor - 18);
+		}
+		if (InputManager.isKeyPressed(Key.PageDown)) {
+			this.mapBrowserCursor = Math.min(
+				Math.max(0, filtered.length - 1),
+				this.mapBrowserCursor + 18,
+			);
+		}
+
+		if (InputManager.isActionPressed() || InputManager.isKeyPressed(Key.Enter)) {
+			const target = filtered[this.mapBrowserCursor];
+			if (target) {
+				this.closeMapBrowser();
+				// Fast-travel: resolve an arrival position from the door graph, then
+				// changeMap. changeMap handles fade + entity cleanup + spawn validation.
+				const arrival = getArrivalPosition(target, "") ?? null;
+				const spawnX = arrival?.x ?? 10;
+				const spawnY = arrival?.y ?? 10;
+				void this.changeMap(target, spawnX, spawnY);
+			}
+			return;
+		}
+
+		this.renderMapBrowser();
+	}
+
 	protected onUpdate(dt: number): void {
+		// Map browser input first (Phase 7): consumes key presses like pause does.
+		if (this.mapBrowserVisible) {
+			this.updateMapBrowserInput();
+			return;
+		}
 		// Pause-menu input first: isActionPressed()/isKeyPressed() below consume
 		// the pressed-state, so Enter would never reach the pause handler.
 		if (this.isPaused) this.updatePauseMenuInput();

@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.1.13 — 2026-12-08 — Real-World Map Browser (Phase 7 Opens)
+
+### Added
+
+- **Real-world map browser** in WorldScene: a pause-menu "Map Browser" entry opens a scrollable, type-ahead-filterable list of all real legacy maps (`LegacyMapLoader.getAllMapNames()` — 280 maps from `data/maps/`). Arrow keys navigate (PageUp/PageDown for fast scroll), printable keys filter the list, Enter fast-travels via `changeMap()` with an arrival position resolved from the door graph (`getArrivalPosition()`), Esc closes. This closes the gap where the real 244-map/726-door world was only reachable via door transitions or the debug console — the decorative `WorldMapScene` node map is disconnected from real map data.
+- **ROADMAP Phase 7** (Real World Exploration & Content) opened.
+
 ## v3.1.12 — 2026-12-08 — Cloud Latency-Reconciliation Suite (ROADMAP Phase 6 Complete)
 
 ### Added
