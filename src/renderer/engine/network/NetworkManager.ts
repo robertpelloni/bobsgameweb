@@ -37,6 +37,58 @@ export class NetworkManager {
     // Connection
     // ============================================================
 
+    // ============================================================
+    // WebRTC Signaling Relay (PeerConnection ↔ Socket.io)
+    // ============================================================
+
+    /**
+     * Send a WebRTC offer to a specific peer via the signaling server.
+     * The server relays it to the target socket ID.
+     */
+    sendSignalOffer(toPeerID: string, offer: RTCSessionDescriptionInit): void {
+        this.socket?.emit('webrtc_offer', { to: toPeerID, offer });
+    }
+
+    /**
+     * Send a WebRTC answer to a specific peer via the signaling server.
+     */
+    sendSignalAnswer(toPeerID: string, answer: RTCSessionDescriptionInit): void {
+        this.socket?.emit('webrtc_answer', { to: toPeerID, answer });
+    }
+
+    /**
+     * Send an ICE candidate to a specific peer via the signaling server.
+     */
+    sendSignalCandidate(toPeerID: string, candidate: RTCIceCandidateInit): void {
+        this.socket?.emit('webrtc_candidate', { to: toPeerID, candidate });
+    }
+
+    /**
+     * Listen for WebRTC signaling events from the server.
+     * Callbacks fire when a remote peer sends an offer/answer/candidate.
+     */
+    onSignal(handlers: {
+        onOffer?: (fromPeerID: string, offer: RTCSessionDescriptionInit) => void;
+        onAnswer?: (fromPeerID: string, answer: RTCSessionDescriptionInit) => void;
+        onCandidate?: (fromPeerID: string, candidate: RTCIceCandidateInit) => void;
+    }): void {
+        if (handlers.onOffer) {
+            this.socket?.on('webrtc_offer', (data: { from: string; offer: RTCSessionDescriptionInit }) => {
+                handlers.onOffer!(data.from, data.offer);
+            });
+        }
+        if (handlers.onAnswer) {
+            this.socket?.on('webrtc_answer', (data: { from: string; answer: RTCSessionDescriptionInit }) => {
+                handlers.onAnswer!(data.from, data.answer);
+            });
+        }
+        if (handlers.onCandidate) {
+            this.socket?.on('webrtc_candidate', (data: { from: string; candidate: RTCIceCandidateInit }) => {
+                handlers.onCandidate!(data.from, data.candidate);
+            });
+        }
+    }
+
     connect(url: string): void {
         this.serverURL = url;
         this.socket = io(url, {

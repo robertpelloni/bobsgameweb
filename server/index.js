@@ -1298,6 +1298,26 @@ io.on("connection", (socket) => {
 		}
 	});
 
+	// ============================================================
+	// WebRTC Signaling Relay (PeerConnection ↔ Socket.io)
+	// Relays offers/answers/ICE candidates between peers in the same room.
+	// The server never inspects the SDP/ICE payloads — pure relay.
+	// ============================================================
+	socket.on("webrtc_offer", (data) => {
+		if (!data || typeof data.to !== "string" || !data.offer) return;
+		io.to(data.to).emit("webrtc_offer", { from: socket.id, offer: data.offer });
+	});
+
+	socket.on("webrtc_answer", (data) => {
+		if (!data || typeof data.to !== "string" || !data.answer) return;
+		io.to(data.to).emit("webrtc_answer", { from: socket.id, answer: data.answer });
+	});
+
+	socket.on("webrtc_candidate", (data) => {
+		if (!data || typeof data.to !== "string" || !data.candidate) return;
+		io.to(data.to).emit("webrtc_candidate", { from: socket.id, candidate: data.candidate });
+	});
+
 	// ----------------------------------------------------------
 	// Garbage Routing (multiplayer VS mode)
 	// ----------------------------------------------------------

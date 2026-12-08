@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.03 — 2026-12-05 — WebRTC Signaling Relay (NetworkManager + Server)
+
+### Added
+
+- **WebRTC signaling relay through Socket.io**: `NetworkManager` gained `sendSignalOffer()`, `sendSignalAnswer()`, `sendSignalCandidate()`, and `onSignal()` for WebRTC peer-to-peer connection setup. Server (`server/index.js`) relays `webrtc_offer`/`webrtc_answer`/`webrtc_candidate` events between peers in the same room — pure relay, no SDP/ICE inspection. This unlocks direct P2P data channels alongside the existing Socket.io game state relay.
+
 ## v3.1.02 — 2026-12-05 — SpriteManager: Real Sprite Data Registry in DemoWorld
 
 ### Added
