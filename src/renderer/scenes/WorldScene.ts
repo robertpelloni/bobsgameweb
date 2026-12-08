@@ -2692,22 +2692,60 @@ export class WorldScene extends Scene {
 			c.addChild(preview);
 
 			// Connection view (Phase 7 world graph): list each outbound door and the
-			// map it leads to, so the browser doubles as a navigable world graph rather
-			// than an isolated list. Destinations come from the already-loaded door graph.
+			// map it leads to. Each row is CLICKABLE — clicking jumps straight to that
+			// destination map at its arrival point, making the graph navigable rather
+			// than just readable. DoorInfo.arrX/arrY are already pixels at 1X (the
+			// DoorGraph header says so) and changeMap consumes pixels, so we pass them
+			// directly — no tile round-trip needed here (unlike getArrivalPosition).
 			const conns = doors ? doors.doors : [];
 			const maxConn = 8;
 			const shown = conns.slice(0, maxConn);
-			const connLines = shown.map((d) => `   ${d.name}  \u2192  ${d.destMap}`).join("\n");
-			const more = conns.length > maxConn ? `\n   \u2026 +${conns.length - maxConn} more` : "";
-			const connText = new Text({
-				text: conns.length === 0
-					? "Connections: (no doors on this map)"
-					: `Connections (${conns.length}):\n${connLines}${more}`,
-				style: new TextStyle({ fill: "#a0d0ff", fontSize: 13, lineHeight: 18 }),
-			});
-			connText.anchor.set(0.5, 0);
-			connText.position.set(this.width / 2, listTop + ROWS * rowH + 102);
-			c.addChild(connText);
+			const connTop = listTop + ROWS * rowH + 102;
+
+			if (conns.length === 0) {
+				const noneText = new Text({
+					text: "Connections: (no doors on this map)",
+					style: new TextStyle({ fill: "#a0d0ff", fontSize: 13 }),
+				});
+				noneText.anchor.set(0.5, 0);
+				noneText.position.set(this.width / 2, connTop);
+				c.addChild(noneText);
+			} else {
+				const header = new Text({
+					text: `Connections (${conns.length}) — click to travel:`,
+					style: new TextStyle({ fill: "#a0d0ff", fontSize: 13 }),
+				});
+				header.anchor.set(0.5, 0);
+				header.position.set(this.width / 2, connTop);
+				c.addChild(header);
+
+				for (const [ci, d] of shown.entries()) {
+					const row = new Text({
+						text: `   ${d.name}  \u2192  ${d.destMap}`,
+						style: new TextStyle({ fill: "#88c0ff", fontSize: 13 }),
+					});
+					row.position.set(this.width / 2 - 240, connTop + 20 + ci * 18);
+					row.eventMode = "static";
+					row.cursor = "pointer";
+					// WHY closure over d (not a shared ref): each row jumps to its OWN
+					// destination. Passing arrX/arrY as-is = pixel coords for changeMap.
+					row.on("pointerdown", () => {
+						this.closeMapBrowser();
+						this.pushMapRecent(d.destMap);
+						void this.changeMap(d.destMap, d.arrX, d.arrY);
+					});
+					c.addChild(row);
+				}
+
+				if (conns.length > maxConn) {
+					const moreText = new Text({
+						text: `   \u2026 +${conns.length - maxConn} more (scroll map list to see all)`,
+						style: new TextStyle({ fill: "#6688aa", fontSize: 12 }),
+					});
+					moreText.position.set(this.width / 2 - 240, connTop + 20 + maxConn * 18);
+					c.addChild(moreText);
+				}
+			}
 		}
 	}
 

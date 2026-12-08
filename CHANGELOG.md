@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.19 — 2026-12-08 — Jump-to-Connected-Map (Navigable World Graph)
+
+### Added
+
+- **Clickable connection rows** in the map browser: each outbound door row (`door → destMap`) is now clickable and fast-travels to that destination at its arrival point. The connection view is therefore **navigable**, not just readable — players can hop door-to-door from the browser. `DoorInfo.arrX/arrY` are already pixels at 1X (per the `DoorGraph` header) and `changeMap` consumes pixels, so the jump passes them directly with no tile round-trip. Each row's jump also records the destination in recents.
+
 ## v3.1.18 — 2026-12-08 — Map Browser Connection View (World Graph)
 
 ### Added
