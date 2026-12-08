@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.1.21 — 2026-12-08 — Docs & In-Game Help Sync (Map Browser Manual)
+
+### Docs
+
+- **In-game Controls help updated on both surfaces** (pause-menu Controls dialogue + the controls overlay) to document the Map Browser and its keys (Enter = travel, C = start map, F = favorite, V = view) — both were stale, predating the whole Phase 7 exploration feature set.
+- **`docs/manual/USER_MANUAL.md`**: new **World Exploration — Map Browser** section — full key table, connection-view/jump-to-connected-map behavior, and Start Map / Favorites / Recents persistence. The manual previously omitted the Map Browser entirely (doc-reality gap).
+
 ## v3.1.20 — 2026-12-08 — Server Security Fix: engine.io/ws DoS Patches
 
 ### Fixed

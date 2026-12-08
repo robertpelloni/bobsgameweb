@@ -13,7 +13,30 @@ Welcome to the ultimate version of 'bob's game'. This manual covers the modern e
 | Inventory | I | Y Button |
 | Quest Log | Q | X Button |
 | Debug Console | ` (Tilde) | - |
-| Toggle Visualizer | V | - |
+| Toggle Visualizer | V (main menu) | - |
+| Map Browser (in-game) | Esc > Map Browser | - |
+
+## 🗺️ World Exploration — Map Browser
+
+The real world is **280 maps** across a **726-door** connection graph. The Map Browser lets you explore and fast-travel to any of them from the pause menu.
+
+**Open it:** press **Esc** (Pause) → **Map Browser**.
+
+| Key | Action |
+| :--- | :--- |
+| Type letters/numbers | Filter maps by name (type-ahead search) |
+| Backspace | Clear the filter / delete a character |
+| ↑ / ↓ | Move selection (PgUp / PgDn scroll faster) |
+| Enter | Fast-travel to the selected map (arrives at its door) |
+| **C** | Set the selected map as your **Start Map** (where new games begin) |
+| **F** | Toggle **Favorite** (★) — builds a personal shortlist |
+| **V** | Cycle view: **All → Favorites → Recent** |
+| Esc | Close the browser |
+
+Each selected map shows a **preview** (size in tiles, indoor/outdoor, door count) and its **connections** — the outbound doors and the maps they lead to. **Click any connection row to jump straight there**, so you can hop door-to-door across the world graph.
+
+- **Start Map** persists across sessions and applies to brand-new games (survives save expiry).
+- **Favorites** and **Recents** persist too; Recents keeps your last 20 visited maps.
 
 ## 🌟 Modern Features
 

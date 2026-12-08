@@ -1803,6 +1803,8 @@ export class WorldScene extends Scene {
 					"E - Interact",
 					"Tilde - Console",
 					"F5/F9 - Save/Load",
+					"Pause > Map Browser: explore 280 maps",
+					"  (Enter=travel, C=start, F=fav, V=view)",
 				]);
 				this.togglePause();
 				break;
@@ -2175,7 +2177,7 @@ export class WorldScene extends Scene {
 		this.controlsOverlay.addChild(title);
 
 		const controls = new Text({
-			text: "WASD / Arrows - Move\nShift - Sprint\nE - Talk / Interact\nEsc - Pause Menu\nI - Inventory\nQ - Quest Log\n` (Tilde) - Debug Console",
+			text: "WASD / Arrows - Move\nShift - Sprint\nE - Talk / Interact\nEsc - Pause Menu\nI - Inventory\nQ - Quest Log\n` (Tilde) - Debug Console\nPause > Map Browser - Explore all maps\n  (Enter = travel, C = start map, F = favorite, V = view)",
 			style: new TextStyle({
 				fill: "#cccccc",
 				fontSize: 13,
