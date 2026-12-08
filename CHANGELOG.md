@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.05 — 2026-12-05 — GameSave: EventManager Snapshots in DemoWorld Save/Load
+
+### Added
+
+- **GameSave EventManager snapshots wired into DemoWorld**: `quickSave()` now writes a proper `GameSave.createSnapshot()` (slot 0) alongside the existing quicksave JSON — persists flags, skills, dialogues, strings, clock state. `quickLoad()` restores EventManager state via `GameSave.applyToEventManager()` from slot 0. Multi-slot save system enabled.
+
 ## v3.1.04 — 2026-12-05 — PeerConnection: P2P Data Channel Management in NetworkManager
 
 ### Added

@@ -24,6 +24,7 @@ import { NetworkManager } from "../network/NetworkManager";
 import { TileBatcher } from "../core/TileBatcher";
 import { Cameraman, CameramanTarget } from "../entity/Cameraman";
 import { SpriteManager } from "../entity/SpriteManager";
+import { GameSave } from "./save/GameSave";
 import { WeatherRenderer, type WeatherType } from "../graphics/WeatherRenderer";
 import { EventTrigger } from "./event/BobEvent";
 import { AudioManager } from "../../audio/AudioManager";
@@ -1080,6 +1081,31 @@ export class DemoWorld {
 			timestamp: Date.now(),
 		};
 		localStorage.setItem("bobsgame_quicksave", JSON.stringify(saveData));
+
+		// Also write a proper GameSave snapshot (slot 0) with EventManager state.
+		// This enables the multi-slot save system and EventManager flag/skill/dialogue persistence.
+		if (this.eventManager) {
+			try {
+				const slot = GameSave.createSnapshot({
+					eventManager: this.eventManager,
+					playerName: "Player",
+					playerX: this.playerX,
+					playerY: this.playerY,
+					money: this.totalGoldEarned,
+					playTimeSeconds: this.gameTime,
+					clock: {
+						day: Math.floor(this.gameTime / 86400),
+						hour: Math.floor((this.gameTime % 86400) / 3600),
+						minute: Math.floor((this.gameTime % 3600) / 60),
+						second: Math.floor(this.gameTime % 60),
+					},
+				});
+				GameSave.saveToLocal(slot);
+			} catch (e) {
+				console.warn("[DemoWorld] GameSave snapshot failed:", e);
+			}
+		}
+
 		this.notifications.push({
 			text: "💾 Game Saved!",
 			x: this.playerX,
@@ -1127,6 +1153,19 @@ export class DemoWorld {
 			this.gameTime = data.gameTime;
 			this.currentAreaID = data.currentAreaID ?? "town";
 			this.combatWins = data.combatWins ?? 0;
+
+			// Restore EventManager state from GameSave slot 0 (flags, skills, dialogues, strings)
+			if (this.eventManager) {
+				try {
+					const slot = GameSave.loadFromLocal(0);
+					if (slot) {
+						GameSave.applyToEventManager(slot, this.eventManager);
+						console.log("[DemoWorld] EventManager state restored from GameSave slot 0");
+					}
+				} catch (e) {
+					console.warn("[DemoWorld] GameSave restore failed:", e);
+				}
+			}
 
 			// Restore event manager state (flags, skills, dialogues)
 			if (data.eventData && this.eventManager) {
