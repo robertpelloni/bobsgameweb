@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.1.15 — 2026-12-08 — Choose Start Map (Fresh-Start Map Preference)
+
+### Added
+
+- **Choose Start Map** in the map browser: press `C` on any map to persist it as the fresh-start map (`bobsgame_startmap` localStorage pref). Start-map resolution is now: active save resume → chosen start map → canonical `TOWNYUUUpstairsYuusRoom` default. The preference survives save-file expiry and applies to brand-new games. A status line in the browser confirms the selection and always shows the current start map; the filter row documents the `C` key.
+- WHY: 280 real maps exist but only the default was reachable on a fresh start; players can now begin anywhere they like.
+
 ## v3.1.14 — 2026-12-08 — Map Browser Preview Panel
 
 ### Added

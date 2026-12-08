@@ -149,6 +149,7 @@ export class WorldScene extends Scene {
 	private mapBrowserCursor = 0;
 	private mapBrowserScroll = 0;
 	private mapBrowserFilter = "";
+	private mapBrowserStatus = "";
 	private mapBrowserContainer: Container | null = null;
 	private mapBrowserListTexts: Text[] = [];
 	private mapBrowserFilterText: Text | null = null;
@@ -316,7 +317,14 @@ export class WorldScene extends Scene {
 		await loadGameScript();
 		// Check for local save (resume where player left off)
 		const localSave = this.loadLocalSave();
-		const startMap = localSave?.map || "TOWNYUUUpstairsYuusRoom";
+		// Start-map resolution (Phase 7 "Choose Start Map"):
+		//   1. resume from an active save (where the player last stood),
+		//   2. else the player's chosen start map (bobsgame_startmap pref),
+		//   3. else the canonical Yuu's Room default.
+		// WHY: 280 real maps exist but only the default was reachable on a fresh
+		// start; a persistent preference lets players begin anywhere they like.
+		const chosenStart = localStorage.getItem("bobsgame_startmap");
+		const startMap = localSave?.map || chosenStart || "TOWNYUUUpstairsYuusRoom";
 		const loaded = await this.loadLegacyMapByName(startMap);
 		if (!loaded) {
 			const fb1 = await this.loadLegacyMapByName("TOWNYUUDownstairs");
@@ -2509,6 +2517,7 @@ export class WorldScene extends Scene {
 		this.mapBrowserCursor = 0;
 		this.mapBrowserScroll = 0;
 		this.mapBrowserFilter = "";
+		this.mapBrowserStatus = "";
 		if (!this.mapBrowserContainer) {
 			this.mapBrowserContainer = new Container();
 			this.mapBrowserContainer.zIndex = 10000;
@@ -2551,7 +2560,7 @@ export class WorldScene extends Scene {
 
 		// Type-ahead filter row.
 		this.mapBrowserFilterText = new Text({
-			text: `Filter: ${this.mapBrowserFilter || "___"}  (type to search, Backspace to clear, Enter to travel, Esc to close)`,
+			text: `Filter: ${this.mapBrowserFilter || "___"}  (type to search, Backspace to clear, Enter to travel, C = set start map, Esc to close)`,
 			style: new TextStyle({ fill: "#ffcc44", fontSize: 15 }),
 		});
 		this.mapBrowserFilterText.anchor.set(0.5);
@@ -2600,6 +2609,17 @@ export class WorldScene extends Scene {
 		posText.position.set(this.width / 2, listTop + ROWS * rowH + 12);
 		c.addChild(posText);
 
+		// Status line: confirmation for "Choose Start Map" (C key) + current start map.
+		const statusText = new Text({
+			text:
+				this.mapBrowserStatus ||
+				`Current start map: ${localStorage.getItem("bobsgame_startmap") || "TOWNYUUUpstairsYuusRoom (default)"}`,
+			style: new TextStyle({ fill: "#88ffaa", fontSize: 13 }),
+		});
+		statusText.anchor.set(0.5);
+		statusText.position.set(this.width / 2, listTop + ROWS * rowH + 30);
+		c.addChild(statusText);
+
 		// Preview panel: dimensions + type + door count for the selected map.
 		// WHY: raw map names are opaque — players want to know size and kind
 		// before fast-traveling. Metadata comes from the manifest (cheap) and the
@@ -2617,7 +2637,7 @@ export class WorldScene extends Scene {
 				style: new TextStyle({ fill: "#cfe0ff", fontSize: 15, lineHeight: 22 }),
 			});
 			preview.anchor.set(0.5, 0);
-			preview.position.set(this.width / 2, listTop + ROWS * rowH + 34);
+			preview.position.set(this.width / 2, listTop + ROWS * rowH + 54);
 			c.addChild(preview);
 		}
 	}
@@ -2632,6 +2652,20 @@ export class WorldScene extends Scene {
 			return;
 		}
 		const filtered = this.getFilteredMapNames();
+
+		// "Choose Start Map" (C): persist the selected map as the fresh-start map.
+		// localStorage is used (not the save file) so it survives save expiry and
+		// applies to brand-new games. Confirmation is shown in the filter row.
+		if (InputManager.isKeyPressed(Key.C)) {
+			const sel = filtered[this.mapBrowserCursor];
+			if (sel) {
+				localStorage.setItem("bobsgame_startmap", sel);
+				this.mapBrowserStatus = `Start map set to: ${sel}`;
+				this.renderMapBrowser();
+				AudioManager.playSound("rpg_save", { volume: 0.3 });
+			}
+			return;
+		}
 
 		if (InputManager.isKeyPressed(Key.Backspace)) {
 			this.mapBrowserFilter = this.mapBrowserFilter.slice(0, -1);
