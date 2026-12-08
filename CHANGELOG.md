@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.17 — 2026-12-08 — Map Browser Favorites, Recents & View Modes
+
+### Added
+
+- **Favorites + recently-visited maps** in the map browser. `F` toggles the selected map as a favorite (★ shown in preview); `V` cycles view mode **All → Favorites → Recent**. Favorites and recents persist in localStorage (`bobsgame_map_favs`, `bobsgame_map_recent`); recents are capped at 20 and prepend on each fast-travel. The filter row documents the new keys and shows the active view. Rationale: 280 maps is a lot to scroll every time — a personal shortlist makes return trips fast.
+
 ## v3.1.16 — 2026-12-08 — Fast-Travel Spawn Bug Fix (Tile→Pixel Unit Mismatch)
 
 ### Fixed

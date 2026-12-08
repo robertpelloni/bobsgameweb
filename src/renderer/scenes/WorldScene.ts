@@ -150,6 +150,12 @@ export class WorldScene extends Scene {
 	private mapBrowserScroll = 0;
 	private mapBrowserFilter = "";
 	private mapBrowserStatus = "";
+	// Map browser view mode: All maps, Favorites only, or Recently-visited.
+	// WHY: 280 maps is a lot to scroll every time; favorites/recents give players
+	// a short, personal shortlist. Both persist in localStorage across sessions.
+	private mapBrowserView: "all" | "favorites" | "recent" = "all";
+	private mapBrowserFavorites: string[] = [];
+	private mapBrowserRecent: string[] = [];
 	private mapBrowserContainer: Container | null = null;
 	private mapBrowserListTexts: Text[] = [];
 	private mapBrowserFilterText: Text | null = null;
@@ -2504,10 +2510,53 @@ export class WorldScene extends Scene {
 
 	/** Filtered view of all real map names, honoring the active type-ahead filter. */
 	private getFilteredMapNames(): string[] {
-		const all = this.mapBrowserAllNames;
+		// View mode narrows the candidate pool before the text filter applies.
+		let all = this.mapBrowserAllNames;
+		if (this.mapBrowserView === "favorites")
+			all = all.filter((n) => this.mapBrowserFavorites.includes(n));
+		else if (this.mapBrowserView === "recent")
+			all = this.mapBrowserRecent.filter((n) => this.mapBrowserAllNames.includes(n));
 		if (!this.mapBrowserFilter) return all;
 		const q = this.mapBrowserFilter.toLowerCase();
 		return all.filter((n) => n.toLowerCase().includes(q));
+	}
+
+	/** Load favorites + recents from localStorage (called when the browser opens). */
+	private loadMapBrowserPrefs(): void {
+		try {
+			this.mapBrowserFavorites = JSON.parse(
+				localStorage.getItem("bobsgame_map_favs") || "[]",
+			);
+			this.mapBrowserRecent = JSON.parse(
+				localStorage.getItem("bobsgame_map_recent") || "[]",
+			);
+		} catch {
+			this.mapBrowserFavorites = [];
+			this.mapBrowserRecent = [];
+		}
+	}
+
+	/** Toggle the selected map in the favorites list and persist it. */
+	private toggleMapFavorite(mapName: string): void {
+		const i = this.mapBrowserFavorites.indexOf(mapName);
+		if (i >= 0) {
+			this.mapBrowserFavorites.splice(i, 1);
+			this.mapBrowserStatus = `Unfavorited: ${mapName}`;
+		} else {
+			this.mapBrowserFavorites.unshift(mapName);
+			this.mapBrowserStatus = `Favorited: ${mapName}`;
+		}
+		localStorage.setItem("bobsgame_map_favs", JSON.stringify(this.mapBrowserFavorites));
+		AudioManager.playSound("menu_select", { volume: 0.2 });
+	}
+
+	/** Push a map to the front of the recently-visited list (capped at 20). */
+	private pushMapRecent(mapName: string): void {
+		this.mapBrowserRecent = [
+			mapName,
+			...this.mapBrowserRecent.filter((n) => n !== mapName),
+		].slice(0, 20);
+		localStorage.setItem("bobsgame_map_recent", JSON.stringify(this.mapBrowserRecent));
 	}
 
 	/** Open the map browser overlay listing all real legacy maps. */
@@ -2518,6 +2567,8 @@ export class WorldScene extends Scene {
 		this.mapBrowserScroll = 0;
 		this.mapBrowserFilter = "";
 		this.mapBrowserStatus = "";
+		this.mapBrowserView = "all";
+		this.loadMapBrowserPrefs();
 		if (!this.mapBrowserContainer) {
 			this.mapBrowserContainer = new Container();
 			this.mapBrowserContainer.zIndex = 10000;
@@ -2560,7 +2611,7 @@ export class WorldScene extends Scene {
 
 		// Type-ahead filter row.
 		this.mapBrowserFilterText = new Text({
-			text: `Filter: ${this.mapBrowserFilter || "___"}  (type to search, Backspace to clear, Enter to travel, C = set start map, Esc to close)`,
+			text: `Filter: ${this.mapBrowserFilter || "___"}  [${this.mapBrowserView.toUpperCase()}]  (type to search, Enter = travel, C = start map, F = favorite, V = view, Esc = close)`,
 			style: new TextStyle({ fill: "#ffcc44", fontSize: 15 }),
 		});
 		this.mapBrowserFilterText.anchor.set(0.5);
@@ -2633,7 +2684,7 @@ export class WorldScene extends Scene {
 			const h = meta?.height ?? "?";
 			const kind = meta ? (meta.isOutside ? "OUTDOOR" : "INDOOR") : "UNKNOWN";
 			const preview = new Text({
-				text: `Preview: ${sel}\nSize: ${w} x ${h} tiles   ·   ${kind}   ·   ${doorCount} door${doorCount === 1 ? "" : "s"}`,
+				text: `${this.mapBrowserFavorites.includes(sel) ? "\u2605 " : ""}Preview: ${sel}\nSize: ${w} x ${h} tiles   ·   ${kind}   ·   ${doorCount} door${doorCount === 1 ? "" : "s"}`,
 				style: new TextStyle({ fill: "#cfe0ff", fontSize: 15, lineHeight: 22 }),
 			});
 			preview.anchor.set(0.5, 0);
@@ -2664,6 +2715,31 @@ export class WorldScene extends Scene {
 				this.renderMapBrowser();
 				AudioManager.playSound("rpg_save", { volume: 0.3 });
 			}
+			return;
+		}
+
+		// Favorites (F): toggle the selected map in the favorites shortlist.
+		if (InputManager.isKeyPressed(Key.F)) {
+			const sel = filtered[this.mapBrowserCursor];
+			if (sel) {
+				this.toggleMapFavorite(sel);
+				this.renderMapBrowser();
+			}
+			return;
+		}
+
+		// View mode (V): cycle All -> Favorites -> Recent.
+		if (InputManager.isKeyPressed(Key.V)) {
+			this.mapBrowserView =
+				this.mapBrowserView === "all"
+					? "favorites"
+					: this.mapBrowserView === "favorites"
+						? "recent"
+						: "all";
+			this.mapBrowserCursor = 0;
+			this.mapBrowserScroll = 0;
+			this.mapBrowserStatus = `View: ${this.mapBrowserView.toUpperCase()}`;
+			this.renderMapBrowser();
 			return;
 		}
 
@@ -2718,6 +2794,7 @@ export class WorldScene extends Scene {
 				const arrival = getArrivalPosition(target, "") ?? null;
 				const spawnX = (arrival?.x ?? 10) * WorldScene.TILE_PX;
 				const spawnY = (arrival?.y ?? 10) * WorldScene.TILE_PX;
+				this.pushMapRecent(target);
 				void this.changeMap(target, spawnX, spawnY);
 			}
 			return;
