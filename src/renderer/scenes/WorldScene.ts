@@ -1226,6 +1226,13 @@ export class WorldScene extends Scene {
 		AudioManager.playSound("door_open", { volume: 0.3 });
 		// Fade to black
 		await this.fadeOut(200);
+		// Wrap the ENTIRE transition in try/finally so the screen ALWAYS comes back
+		// (v3.1.25 black-screen fix). Previously a failed map load, or ANY throw
+		// during setup (doors/NPCs/lighting), returned/errored BEFORE the final
+		// fadeIn — leaving a permanent black screen and mapTransitioning stuck true
+		// (which also blocked every future door). The finally below is the single
+		// place that reveals + unlocks, guaranteed on every path.
+		try {
 		// Clean up old map entities (doors, NPCs, torches) - keep only player
 		if (this.map) {
 			for (const entity of [...this.map.entities]) {
@@ -1258,8 +1265,10 @@ export class WorldScene extends Scene {
 		// Remove loading text
 		loadingText.destroy();
 		if (!loaded) {
+			// Destination map missing/unloadable. Do NOT move the player; return and
+			// let the finally fade the current map back in so we never sit on black
+			// (this early-return used to skip fadeIn entirely -> black screen).
 			this.showDialogue(`The way to "${mapId}" is not yet available...`);
-			this.mapTransitioning = false;
 			return;
 		}
 		// Set cooldown to prevent immediate re-trigger
@@ -1349,10 +1358,7 @@ export class WorldScene extends Scene {
 				this.lightingSystem.enableDayNightCycle = false;
 			}
 		}
-		// Fade in from black (room transition effect)
-		// Fade in from black
-		await this.fadeIn(300);
-		// Show room name banner
+		// Show room name banner (the finally below reveals it from black).
 		this.showRoomBanner(
 			WorldScene.friendlyMapName(this.currentMapName || "Unknown"),
 		);
@@ -1362,7 +1368,16 @@ export class WorldScene extends Scene {
 		//   this.currentMapName || "",
 		// );
 		// this.ambientMusic.play(newMood);
-		this.mapTransitioning = false;
+		} catch (e) {
+			// A throw mid-transition must NEVER leave the screen black or doors
+			// stuck. Log it and fall through to the finally, which always reveals.
+			console.error("[WorldScene] changeMap failed mid-transition:", e);
+		} finally {
+			// GUARANTEE: reveal from black + unlock door transitions on EVERY path
+			// (success, failed load via return, or a caught throw). (v3.1.25)
+			await this.fadeIn(300);
+			this.mapTransitioning = false;
+		}
 	}
 	public onMapGenerated(mapData: MapData): void {
 		this.map = new GameMap(mapData, this.realTileset);

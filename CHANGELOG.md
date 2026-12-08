@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.1.25 — 2026-12-08 — CRITICAL FIX: Door Transition Black Screen
+
+### Fixed
+
+- **Walking into a door left a permanent black screen** (reported live). Root cause: `changeMap()` did `fadeOut()` (screen to black), then if the destination map failed to load — OR any setup step (doors/NPCs/lighting) threw — the function returned/errored BEFORE the final `fadeIn()`. Result: stuck black screen + `mapTransitioning` stuck true (blocking every future door). Fix: wrapped the entire transition in `try/catch/finally`; the `finally` GUARANTEES `fadeIn()` + unlocks transitions on every path (success, failed load via return, or a caught throw). The failed-load path no longer strands the player on black.
+
+
 ## v3.1.24 — 2026-12-08 — Inbound Connections (World-Graph Reverse View)
 
 ### Added
