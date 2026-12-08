@@ -8,7 +8,11 @@ import { defineConfig } from '@playwright/test';
  * Snapshots are stored in `__screenshots__/` and compared on subsequent runs.
  */
 export default defineConfig({
-  testDir: './src/__tests__/visual',
+  // Scope Playwright to the browser-driven subdirs only. The flat `src/__tests__/*.test.ts`
+  // files are node unit tests (vitest) and must NOT be picked up by the Playwright runner;
+  // `visual/` holds screenshot regression tests, `e2e/` holds live-site engine smoke tests.
+  testDir: './src/__tests__',
+  testMatch: ['**/visual/**/*.test.ts', '**/e2e/**/*.test.ts'],
   snapshotDir: './src/__tests__/__screenshots__',
   timeout: 30_000,
   retries: 1,

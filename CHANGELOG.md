@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v3.1.27 — 2026-12-08 — QA: Live engine E2E smoke gate (puzzle + editors)
+
+### Added
+
+- **`src/__tests__/e2e/engine-smoke.test.ts`** — a Playwright E2E regression gate that drives the LIVE production PixiJS engine (https://bobsgame.com) through the dashboard keyboard surface (sections 1–5, arrows, Enter to launch puzzle + editors) and asserts **zero** uncaught exceptions, zero console errors, and zero first-party network failures. Verified green against the live build (0/0/0). This is the practical verification path for "puzzle game + editor at 100%": real runtime telemetry, not assumption.
+- **`playwright.config.ts`** — widened `testDir` to `src/__tests__` with a `testMatch` scoping Playwright to the browser-driven `visual/` + `e2e/` subdirs (the flat `*.test.ts` files are vitest unit tests and must not be picked up by the Playwright runner).
+
+### Fixed
+
+- First-party-only failure enforcement in the smoke gate: third-party CDN noise (e.g. YouTube avatar `yt3.ggpht.com` aborting) no longer fails the game's runtime gate — only same-origin / API / socket host failures do.
+
 ## v3.1.26 — 2026-12-08 — Fix: Door Placement (sprite offset)
 
 ### Fixed
