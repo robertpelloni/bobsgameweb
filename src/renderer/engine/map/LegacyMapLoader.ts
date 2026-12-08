@@ -49,6 +49,9 @@ const mapCache: Map<string, RealMapJSON> = new Map();
 
 /** Map name to filename mapping */
 const MAP_FILE_MAP: Record<string, string> = {};
+// Per-map metadata (dimensions + type) cached from the manifest so UIs like the
+// WorldScene map browser can show a preview without fetching the full map JSON.
+const MAP_META_MAP: Record<string, { width: number; height: number; isOutside: boolean }> = {};
 let manifestLoaded = false;
 
 /** Load the manifest to build the name->file mapping */
@@ -67,6 +70,11 @@ async function ensureManifest(): Promise<void> {
 			}[] = await resp.json();
 			for (const entry of manifest) {
 				MAP_FILE_MAP[entry.name] = entry.file;
+				MAP_META_MAP[entry.name] = {
+					width: entry.width,
+					height: entry.height,
+					isOutside: entry.isOutside,
+				};
 			}
 			console.log(`[LegacyMapLoader] Loaded manifest: ${manifest.length} maps`);
 		}
@@ -141,6 +149,19 @@ export class LegacyMapLoader {
 	/**
 	 * Convert a RealMapJSON into the engine's MapData object.
 	 */
+	/**
+	 * Metadata for a map (width/height/isOutside) from the manifest, without
+	 * fetching the full map JSON. Returns null if the map is unknown.
+	 */
+	static getMetadata(mapName: string): { width: number; height: number; isOutside: boolean } | null {
+		return MAP_META_MAP[mapName] ?? null;
+	}
+
+	/** Count of maps in the loaded manifest (for UI headers). */
+	static getMapCount(): number {
+		return Object.keys(MAP_FILE_MAP).length;
+	}
+
 	static toMapData(legacy: RealMapJSON): MapData {
 		const w = legacy.width;
 		const h = legacy.height;

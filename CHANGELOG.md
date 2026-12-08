@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.1.14 — 2026-12-08 — Map Browser Preview Panel
+
+### Added
+
+- **Map preview panel** in the map browser: the selected map now shows its dimensions (width x height in tiles), type (OUTDOOR/INDOOR), and door count before fast-traveling. Metadata comes from the manifest (`LegacyMapLoader.getMetadata()` — new static, no fetch needed) and the already-loaded door graph (`getMapDoors()`), so previews render instantly as the cursor moves.
+- **`LegacyMapLoader` metadata accessors**: `getMetadata(mapName)` returns `{width, height, isOutside}` from the manifest without fetching the full map JSON; `getMapCount()` returns the manifest size. A `MAP_META_MAP` cache is populated alongside `MAP_FILE_MAP` at manifest load.
+
 ## v3.1.13 — 2026-12-08 — Real-World Map Browser (Phase 7 Opens)
 
 ### Added

@@ -55,7 +55,7 @@ import {
 	loadDoorGraph,
 	getDoorGraphForMap,
 } from "../engine/map/DoorGraphLoader";
-import { getArrivalPosition } from "../engine/map/DoorGraph";
+import { getArrivalPosition, getMapDoors } from "../engine/map/DoorGraph";
 import { TilesetBuilder } from "../engine/map/TilesetBuilder";
 import { RealTileset } from "../engine/map/RealTileset";
 import { SpriteAtlas } from "../engine/map/SpriteAtlas";
@@ -2599,6 +2599,27 @@ export class WorldScene extends Scene {
 		posText.anchor.set(0.5);
 		posText.position.set(this.width / 2, listTop + ROWS * rowH + 12);
 		c.addChild(posText);
+
+		// Preview panel: dimensions + type + door count for the selected map.
+		// WHY: raw map names are opaque — players want to know size and kind
+		// before fast-traveling. Metadata comes from the manifest (cheap) and the
+		// door graph (already loaded), so no extra fetch is needed.
+		if (filtered.length > 0) {
+			const sel = filtered[this.mapBrowserCursor];
+			const meta = LegacyMapLoader.getMetadata(sel);
+			const doors = getMapDoors(sel);
+			const doorCount = doors ? doors.doors.length : 0;
+			const w = meta?.width ?? "?";
+			const h = meta?.height ?? "?";
+			const kind = meta ? (meta.isOutside ? "OUTDOOR" : "INDOOR") : "UNKNOWN";
+			const preview = new Text({
+				text: `Preview: ${sel}\nSize: ${w} x ${h} tiles   ·   ${kind}   ·   ${doorCount} door${doorCount === 1 ? "" : "s"}`,
+				style: new TextStyle({ fill: "#cfe0ff", fontSize: 15, lineHeight: 22 }),
+			});
+			preview.anchor.set(0.5, 0);
+			preview.position.set(this.width / 2, listTop + ROWS * rowH + 34);
+			c.addChild(preview);
+		}
 	}
 
 	/**
