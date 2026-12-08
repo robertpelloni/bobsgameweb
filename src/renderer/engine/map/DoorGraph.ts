@@ -134,3 +134,32 @@ export function getArrivalPosition(destMapName: string, destDoorName: string): {
 export function getMapNamesWithDoors(): string[] {
   return Object.keys(DOOR_GRAPH);
 }
+
+/**
+ * Inbound connections: every door in the world whose destination is `mapName`.
+ *
+ * WHY: getMapDoors() gives OUTBOUND doors (where this map leads). For the map
+ * browser's world-graph view we also want INBOUND doors (which maps lead HERE) —
+ * together they reveal a map's place in the world topology, which aids
+ * exploration far more than outbound alone. This is a reverse index over the
+ * whole DOOR_GRAPH; results are cached per map since the graph is static.
+ *
+ * Returns a list of { fromMap, doorName } — the source map and the door on it
+ * that arrives at `mapName`.
+ */
+const inboundCache = new Map<string, { fromMap: string; doorName: string }[]>();
+export function getInboundConnections(
+  mapName: string,
+): { fromMap: string; doorName: string }[] {
+  if (inboundCache.has(mapName)) return inboundCache.get(mapName)!;
+  const result: { fromMap: string; doorName: string }[] = [];
+  for (const [fromMap, mapDoors] of Object.entries(DOOR_GRAPH)) {
+    for (const door of mapDoors.doors) {
+      if (door.destMap === mapName) {
+        result.push({ fromMap, doorName: door.name });
+      }
+    }
+  }
+  inboundCache.set(mapName, result);
+  return result;
+}

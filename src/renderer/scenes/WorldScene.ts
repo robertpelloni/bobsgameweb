@@ -60,7 +60,7 @@ import {
 	loadDoorGraph,
 	getDoorGraphForMap,
 } from "../engine/map/DoorGraphLoader";
-import { getArrivalPosition, getMapDoors } from "../engine/map/DoorGraph";
+import { getArrivalPosition, getMapDoors, getInboundConnections } from "../engine/map/DoorGraph";
 import { TilesetBuilder } from "../engine/map/TilesetBuilder";
 import { RealTileset } from "../engine/map/RealTileset";
 import { SpriteAtlas } from "../engine/map/SpriteAtlas";
@@ -2698,6 +2698,51 @@ export class WorldScene extends Scene {
 					moreText.position.set(this.width / 2 - 240, connTop + 20 + maxConn * 18);
 					c.addChild(moreText);
 				}
+			}
+
+			// Inbound connections ("what leads here"): the reverse of the outbound
+			// list. Together they show the map's place in the world topology, which
+			// is far more useful for exploration than outbound alone. Read-only rows
+			// (the source map is where you'd come FROM, so "travel" here would be
+			// going backward — clicking a source map still jumps there for convenience).
+			const inbound = getInboundConnections(sel);
+			const inTop = connTop + 20 + (shown.length > 0 ? shown.length : 1) * 18 + 16;
+			const inHeader = new Text({
+				text: `Leads here (${inbound.length}):`,
+				style: new TextStyle({ fill: "#a0ffa0", fontSize: 13 }),
+			});
+			inHeader.anchor.set(0.5, 0);
+			inHeader.position.set(this.width / 2, inTop);
+			c.addChild(inHeader);
+
+			const maxIn = 6;
+			for (const [ii, inc] of inbound.slice(0, maxIn).entries()) {
+				const row = new Text({
+					text: `   ${inc.fromMap}  \u2192  ${inc.doorName}`,
+					style: new TextStyle({ fill: "#88dd88", fontSize: 12 }),
+				});
+				row.position.set(this.width / 2 - 240, inTop + 18 + ii * 16);
+				row.eventMode = "static";
+				row.cursor = "pointer";
+				// Clicking a source map jumps to it (convenience travel), same as
+				// outbound rows. Uses the source map's own first-door arrival point.
+				row.on("pointerdown", () => {
+					this.closeMapBrowser();
+					this.mapBrowserModel.pushRecent(inc.fromMap);
+					const arrival = getArrivalPosition(inc.fromMap, "") ?? null;
+					const sx = (arrival?.x ?? 10) * WorldScene.TILE_PX;
+					const sy = (arrival?.y ?? 10) * WorldScene.TILE_PX;
+					void this.changeMap(inc.fromMap, sx, sy);
+				});
+				c.addChild(row);
+			}
+			if (inbound.length > maxIn) {
+				const moreIn = new Text({
+					text: `   \u2026 +${inbound.length - maxIn} more`,
+					style: new TextStyle({ fill: "#66aa66", fontSize: 11 }),
+				});
+				moreIn.position.set(this.width / 2 - 240, inTop + 18 + maxIn * 16);
+				c.addChild(moreIn);
 			}
 		}
 	}

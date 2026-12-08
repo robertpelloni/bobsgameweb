@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.1.24 — 2026-12-08 — Inbound Connections (World-Graph Reverse View)
+
+### Added
+
+- **"Leads here" inbound-connections section** in the map browser: below the outbound connection rows, the selected map now shows every door in the world that arrives at it (`sourceMap → doorName`), capped at 6 with overflow. Outbound (where this map leads) + inbound (what leads here) together reveal a map's place in the world topology — far more useful for exploration than outbound alone. Source-map rows are clickable (convenience travel via `getArrivalPosition` × `TILE_PX`).
+- **`getInboundConnections(mapName)`** in `DoorGraph.ts`: a reverse index over the door graph, cached per map (the graph is static). Returns `{fromMap, doorName}[]`.
+
 ## v3.1.23 — 2026-12-08 — MapBrowserModel Extraction + 50 Regression Tests
 
 ### Refactor / Tests
