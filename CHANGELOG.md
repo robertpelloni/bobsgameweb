@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## v3.1.28 - 2026-12-08 - UI Polish: version governance + banner
+
+### Fixed
+
+- **Hardcoded stale version in the RPG HUD** (`WorldScene.versionText` read `v3.3.5`) - a version-governance violation showing a wrong version to players. Now reads `APP_VERSION` from `shared/Config` (single source of truth: `VERSION.md` -> Vite `__APP_VERSION__` define). The RPG corner version now always matches the deployed build.
+- **Misleading `UNDER CONSTRUCTION` banner** on a live product. Kept the nostalgic 90s hazard-stripe frame but swapped the text for the product identity (`bob's game - THE ULTIMATE OMNI-ENGINE`). A live product should not advertise itself as under construction.
+
+### Notes
+
+- Room-name banner (fades at top-center over 3s) verified as by-design, not a render bug.
+
+
 ## v3.1.27 — 2026-12-08 — QA: Live engine E2E smoke gate (puzzle + editors)
 
 ### Added
