@@ -1,5 +1,8 @@
 # Hetzner Backend Hardening Checklist
 
+> **📜 HISTORICAL (2026-06-23).** VPS hardening checklist — **already applied**.
+> Kept for reference if re-hardening is ever needed. See **[`DEPLOY.md`](DEPLOY.md)**.
+
 Use this after the backend is functional on the VPS.
 
 ## Base OS

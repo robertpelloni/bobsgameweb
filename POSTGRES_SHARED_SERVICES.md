@@ -1,5 +1,8 @@
 # Shared PostgreSQL Plan — Hetzner Unified Stack
 
+> **📜 HISTORICAL (2026-06-23).** Postgres shared-services notes — **already provisioned**.
+> Kept for reference. See **[`DEPLOY.md`](DEPLOY.md)**.
+
 The Hetzner server (`5.161.250.43`) now has PostgreSQL installed as part of the unified backend stack for `bobsgame` + `fwber`.
 
 ## Current observed state

@@ -1,5 +1,8 @@
 # Hetzner First Deploy — Exact Command Sequence
 
+> **📜 HISTORICAL (2026-06-23).** First-deploy command sequence — **already done**.
+> The current deployment authority is **[`DEPLOY.md`](DEPLOY.md)**. Kept for reference.
+
 This is the shortest path from a fresh Hetzner server to a live backend on `ws.bobsgame.com`, followed by frontend cutover on `bobsgame.com`.
 
 ## Assumptions

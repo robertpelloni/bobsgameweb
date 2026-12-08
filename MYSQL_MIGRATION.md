@@ -1,5 +1,8 @@
 # MySQL Migration Plan — DreamHost to Hetzner
 
+> **📜 HISTORICAL (2026-06-23).** MySQL setup/migration notes — the data store is
+> **already provisioned**. Kept for reference. See **[`DEPLOY.md`](DEPLOY.md)**.
+
 ## Current direction
 The architecture is moving toward:
 - **Hetzner** as the long-running backend host

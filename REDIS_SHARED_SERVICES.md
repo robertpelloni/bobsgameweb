@@ -1,5 +1,8 @@
 # Shared Redis Plan — Hetzner Realtime Host
 
+> **📜 HISTORICAL (2026-06-23).** Redis shared-services notes — **already provisioned**.
+> Kept for reference. See **[`DEPLOY.md`](DEPLOY.md)**.
+
 The Hetzner server (`5.161.250.43`) is now the right place for shared realtime/event infrastructure used by both **bobsgame** and **fwber**.
 
 ## Current observed state

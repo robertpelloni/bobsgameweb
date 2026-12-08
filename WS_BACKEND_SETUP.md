@@ -1,5 +1,9 @@
 # DreamHost Backend Subdomain Setup — `ws.bobsgame.com`
 
+> **🗑️ OBSOLETE — DO NOT FOLLOW.** This document describes a **DreamHost** backend
+> setup. The stack has **moved to Hetzner** and now follows the **Hetzner Live-Only**
+> policy. Use **[`DEPLOY.md`](DEPLOY.md)** (canonical) instead. Kept for archaeology only.
+
 This checklist is the fastest path to getting the multiplayer / Socket.io backend live in production while keeping the static frontend on `bobsgame.com`.
 
 ## Goal

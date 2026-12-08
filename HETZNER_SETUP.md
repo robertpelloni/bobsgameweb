@@ -1,5 +1,9 @@
 # Hetzner Backend Setup Guide
 
+> **📜 HISTORICAL (2026-06-23).** One-time Hetzner provisioning guide. The server
+> is **already provisioned**. The current deployment authority is **[`DEPLOY.md`](DEPLOY.md)**.
+> Kept for reference if re-provisioning is ever needed.
+
 This guide assumes:
 - backend runs on a Hetzner Ubuntu server
 - backend public hostname will be `ws.bobsgame.com`

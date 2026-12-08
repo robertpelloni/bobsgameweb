@@ -1,5 +1,9 @@
 # Backend Deployment Notes
 
+> **📜 HISTORICAL (2026-06-23).** Provider-neutral backend deployment notes,
+> predating the **Hetzner Live-Only** policy. The current deployment authority is
+> **[`DEPLOY.md`](DEPLOY.md)**. Kept for background — verify against `DEPLOY.md` before use.
+
 This document is provider-neutral and applies whether the Node/Socket.io backend is hosted on a VPS, Hetzner, DigitalOcean, Railway, Render, or a DreamHost subdomain with proper Node support.
 
 ## Runtime Requirements

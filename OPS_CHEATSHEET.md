@@ -1,5 +1,8 @@
 # Ops Cheatsheet
 
+> **📜 HISTORICAL (2026-06-23).** Command reference predating the **Hetzner Live-Only**
+> policy. Verify every command against **[`DEPLOY.md`](DEPLOY.md)** before use.
+
 Short command reference for the backend rollout and maintenance workflow.
 
 ## First deploy on Hetzner

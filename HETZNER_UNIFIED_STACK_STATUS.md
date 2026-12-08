@@ -1,5 +1,8 @@
 # Hetzner Unified Stack Status — Live Verification Snapshot
 
+> **📜 HISTORICAL (2026-06-23).** Point-in-time stack status snapshot — values are stale.
+> For current status hit `https://ws.bobsgame.com/healthz` or see **[`DEPLOY.md`](DEPLOY.md)**.
+
 This document captures the **actual observed state** of the Hetzner consolidation effort for `bobsgame` + `fwber`.
 
 ## Target direction
