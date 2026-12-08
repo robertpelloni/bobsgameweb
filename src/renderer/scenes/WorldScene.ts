@@ -2690,6 +2690,24 @@ export class WorldScene extends Scene {
 			preview.anchor.set(0.5, 0);
 			preview.position.set(this.width / 2, listTop + ROWS * rowH + 54);
 			c.addChild(preview);
+
+			// Connection view (Phase 7 world graph): list each outbound door and the
+			// map it leads to, so the browser doubles as a navigable world graph rather
+			// than an isolated list. Destinations come from the already-loaded door graph.
+			const conns = doors ? doors.doors : [];
+			const maxConn = 8;
+			const shown = conns.slice(0, maxConn);
+			const connLines = shown.map((d) => `   ${d.name}  \u2192  ${d.destMap}`).join("\n");
+			const more = conns.length > maxConn ? `\n   \u2026 +${conns.length - maxConn} more` : "";
+			const connText = new Text({
+				text: conns.length === 0
+					? "Connections: (no doors on this map)"
+					: `Connections (${conns.length}):\n${connLines}${more}`,
+				style: new TextStyle({ fill: "#a0d0ff", fontSize: 13, lineHeight: 18 }),
+			});
+			connText.anchor.set(0.5, 0);
+			connText.position.set(this.width / 2, listTop + ROWS * rowH + 102);
+			c.addChild(connText);
 		}
 	}
 

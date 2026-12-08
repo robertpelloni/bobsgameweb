@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.18 — 2026-12-08 — Map Browser Connection View (World Graph)
+
+### Added
+
+- **Connection view** in the map browser: the selected map now lists its outbound doors and the map each leads to (e.g. `toHallway → TOWNYUUUpstairs`), capped at 8 with a `+N more` overflow line. Destinations come from the already-loaded door graph (`getMapDoors()`), so it renders instantly. This turns the browser from an isolated map list into a **navigable world graph** — players can see how maps connect before fast-traveling.
+
 ## v3.1.17 — 2026-12-08 — Map Browser Favorites, Recents & View Modes
 
 ### Added
