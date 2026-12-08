@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## v3.1.20 — 2026-12-08 — Server Security Fix: engine.io/ws DoS Patches
+
+### Fixed
+
+- **3 HIGH server-side network DoS vulns patched** (`npm audit --omit=dev` on `server/`). Root cause found by investigation: `server/package.json` had `overrides: { engine.io: ">=6.6.12" }` but the advisory `GHSA-v775-f652-7rv6` marks `engine.io <=6.6.12` vulnerable, so `>=6.6.12` still *permitted* the vulnerable 6.6.12. Additionally the lockfile was stale (never re-resolved after the override was added), so it still pinned `engine.io 6.6.11` / `ws 8.21.0`. Fixes:
+  - Bumped override to `engine.io ">=6.6.13"` (the actually-patched version).
+  - Regenerated `server/package-lock.json` via `npm install --package-lock-only` (nondestructive — never touches `node_modules`; avoids the Windows `ENOTEMPTY` install failure and any `@lancedb` pin churn). Resolved now: `engine.io 6.6.13`, `ws 8.23.1`.
+- Cleared advisories: `GHSA-v775-f652-7rv6` (engine.io DoS via upgrade error), `GHSA-c8pq-854x-25q2` (engine.io memory-exhaustion DoS), `GHSA-37g9-w4hg-h9qr` (ws unbounded-pong memory exhaustion), `socket.io-adapter`→`ws`.
+- **Rejected the auto-generated Dependabot branch** (`dependabot/npm_and_yarn/server/npm_and_yarn-365e342cf5`): its lockfile churn re-added `@lancedb`/`@xenova`/`apache-arrow`/`esbuild` to `server/package.json` from a stale base, risking regression of the pinned `@lancedb`. The security goal is met more safely by the targeted override fix.
+
+### Known remaining (pre-existing, not addressable without breaking change)
+
+- 6 moderate/high vulns in the `@xenova/transformers`→`onnx-proto`/`onnxruntime-web`/`sharp`/`protobufjs` chain + `esbuild`. Only fix is a **breaking** `@xenova/transformers` major upgrade (offline model loader) — deferred to avoid destabilizing the AI pipeline.
+
 ## v3.1.19 — 2026-12-08 — Jump-to-Connected-Map (Navigable World Graph)
 
 ### Added
