@@ -12,6 +12,7 @@
     "lint": "eslint src --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
     "test:smoke": "playwright test src/__tests__/visual/production-smoke.spec.ts",
+    "test:latency": "playwright test src/__tests__/visual/latency-reconciliation.spec.ts",
     "test:visual": "playwright test src/__tests__/visual --update-snapshots",
     "test:e2e": "playwright test",
     "deploy:hetzner": "./scripts/deploy-with-rollback.sh",

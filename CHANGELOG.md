@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.1.12 — 2026-12-08 — Cloud Latency-Reconciliation Suite (ROADMAP Phase 6 Complete)
+
+### Added
+
+- **Cloud latency-reconciliation suite** (`src/__tests__/visual/latency-reconciliation.spec.ts`): measures live round-trips against `ws.bobsgame.com` and fails on latency regressions. Covers REST (`/healthz` cold+warm, `/api/status`) and the realtime path (Socket.io handshake + real `listRooms`→`roomList` request/response RTT — the event the gameplay lobby actually uses). Median-based assertions prevent single-spike flake. Budgets: cold REST <3s, warm <800ms, WS handshake <4s, RTT <1s. **Verified live:** cold=300ms, warm median=72ms, handshake=314ms, roomList RTT=101ms. npm `test:latency`.
+- **Completes ROADMAP Phase 6** (Next-Gen World Polish & Cross-Engine Convergence) — the last open item.
+
 ## v3.1.11 — 2026-12-05 — Playwright Production Smoke & Visual Regression Suite
 
 ### Added
