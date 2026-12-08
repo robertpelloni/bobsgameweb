@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v3.1.11 — 2026-12-05 — Playwright Production Smoke & Visual Regression Suite
+
+### Added
+
+- **Production smoke + console-telemetry suite** (`src/__tests__/visual/production-smoke.spec.ts`): loads live `bobsgame.com`, asserts the PixiJS canvas mounts (catches white-screen boot crashes), zero uncaught exceptions / console errors during boot + idle, zero critical network failures (hashed chunks, WASM, JSON, API, healthz), and captures a `boot-frame.png` visual-regression baseline. Second test asserts the canvas actually painted non-trivial content (PNG-size heuristic — a blank canvas compresses tiny). Read-only, non-destructive.
+- **npm scripts**: `test:smoke` (run smoke), `test:visual` (regenerate snapshots), `test:e2e` (full Playwright suite). Verified: `npx playwright test --list` discovers 10 tests across `production-smoke.spec.ts` + existing `dashboard.visual.test.ts`; smoke test passes against live production.
+- Fills ROADMAP Phase 6 "automated Playwright visual regression + live cloud latency-reconciliation" gap.
+
 ## v3.1.10 — 2026-12-05 — Ghost Race HUD (IDEAS.md #9 Visual Completion)
 
 ### Added

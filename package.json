@@ -11,6 +11,9 @@
     "build:electron": "npm run build && electron-builder",
     "lint": "eslint src --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
+    "test:smoke": "playwright test src/__tests__/visual/production-smoke.spec.ts",
+    "test:visual": "playwright test src/__tests__/visual --update-snapshots",
+    "test:e2e": "playwright test",
     "deploy:hetzner": "./scripts/deploy-with-rollback.sh",
     "deploy:backend": "./scripts/deploy-backend-vps.sh",
     "verify:live": "./scripts/verify-production-stack.sh"
