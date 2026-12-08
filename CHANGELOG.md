@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.1.26 — 2026-12-08 — Fix: Door Placement (sprite offset)
+
+### Fixed
+
+- **Door sprite drew in the wrong place** (reported live). The atlas door sprite used a bottom-LEFT anchor `(0.0, 1.0)` while the player uses bottom-CENTER `(0.5, 1.0)`, and the procedural fallback panel was left-aligned (`rect(0,-16,16,16)`). Result: doors rendered shifted right of their doorway. Fix: door sprite now bottom-CENTER anchored (matches the player convention) and the fallback panel is centered on `x=0`. Doors now sit centered on their walkway tile, rising up into the wall frame.
+
+
 ## v3.1.25 — 2026-12-08 — CRITICAL FIX: Door Transition Black Screen
 
 ### Fixed

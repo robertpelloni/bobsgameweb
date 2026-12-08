@@ -852,8 +852,11 @@ export class WorldScene extends Scene {
 				: null;
 
 			if (doorAnim) {
-				// Anchor at bottom-left (0, 1) so multi-tile doors rise above the walkway origin.
-				doorAnim.anchor.set(0.0, 1.0);
+				// Anchor bottom-CENTER (0.5, 1), matching the player sprite convention, so
+				// the door is horizontally centered on its walkway tile (a left-anchor (0,1)
+				// drew it shifted right of the doorway -> "door in the wrong place" bug).
+				// It still rises UP into the wall frame above the walkable threshold.
+				doorAnim.anchor.set(0.5, 1.0);
 				doorAnim.gotoAndStop(0);
 				spriteComp.sprite = doorAnim;
 			} else {
@@ -869,11 +872,12 @@ export class WorldScene extends Scene {
 				const trimColor = isGray ? 0xc0c8d0 : 0xd4af37;
 
 				const g = new Graphics();
-				g.rect(0, -16, 16, 16);
+				// Center the 16x16 panel on x=0 to match the bottom-center door anchor.
+				g.rect(-8, -16, 16, 16);
 				g.fill({ color: panelColor });
-				g.rect(0, -16, 16, 16);
+				g.rect(-8, -16, 16, 16);
 				g.stroke({ width: 1, color: trimColor });
-				g.circle(12, -8, 1.8);
+				g.circle(4, -8, 1.8);
 				g.fill({ color: trimColor });
 				// SAFETY: Graphics and Sprite both extend PixiJS DisplayObject; the SpriteComponent
 				// type declares sprite as Sprite but we only call DisplayObject-level methods
