@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v3.1.29 - 2026-12-08 - Feature: scene deep-links (#puzzle, #editor)
+
+### Added
+
+- **URL-hash scene deep-links** alongside the existing `#play`/`#replay`/`#cartridge`/`#world`/`#menu` handlers in `Game.ts`:
+  - `#puzzle` - boots straight into a playable puzzle game (default rules).
+  - `#editor` - boots straight into the Custom Game Rule Editor.
+- WHY: shareable direct URLs to the puzzle game + editor for players, and a reliable visual-QA entry point (navigating the dashboard via blind keystrokes was unreliable; deep-links are deterministic). Both handlers follow the existing `#cartridge` pattern (dashboard base scene + pushed target scene) and fall back to the main menu on error.
+
+
 ## v3.1.28 - 2026-12-08 - UI Polish: version governance + banner
 
 ### Fixed

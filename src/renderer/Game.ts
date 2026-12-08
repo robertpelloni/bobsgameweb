@@ -206,6 +206,42 @@ export class Game extends EventEmitter<GameEvents> {
 					console.error("[Game] Cartridge deep link error:", e);
 					this.showMainMenu();
 				}
+			} else if (hash === "#puzzle") {
+				// Deep link: boot straight into a playable puzzle game (default rules).
+				// WHY: Lets QA and users share a direct URL to the puzzle game without
+				// walking the dashboard menu (also the visual-QA entry point).
+				console.log("[Game] Deep link: loading PuzzleScene directly (default rules)");
+				try {
+					const gameType = new GameType();
+					const puzzleConfig: PuzzleSceneConfig = {
+						name: "puzzle-deeplink",
+						app: this.app,
+						camera: this._camera,
+						gameType,
+						gameMode: gameType.gameMode as any,
+						startLevel: 1,
+					};
+					StateManager.pushSync(this.mainMenuScene!);
+					StateManager.pushSync(new PuzzleScene(puzzleConfig));
+				} catch (e) {
+					console.error("[Game] #puzzle deep link error:", e);
+					this.showMainMenu();
+				}
+			} else if (hash === "#editor") {
+				// Deep link: boot straight into the Custom Game Rule Editor.
+				console.log("[Game] Deep link: loading CustomGameEditorScene directly");
+				try {
+					const { CustomGameEditorScene } = await import("./scenes/CustomGameEditorScene");
+					StateManager.pushSync(this.mainMenuScene!);
+					StateManager.pushSync(new CustomGameEditorScene({
+						name: "custom-editor",
+						app: this.app,
+						camera: this._camera,
+					}));
+				} catch (e) {
+					console.error("[Game] #editor deep link error:", e);
+					this.showMainMenu();
+				}
 			} else if (hash === "#world") {
 				console.log("[Game] Deep link: loading WorldScene directly (with Dashboard base scene)");
 				const { WorldScene } = await import("./scenes/WorldScene");
