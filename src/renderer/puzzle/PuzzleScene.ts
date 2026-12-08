@@ -17,7 +17,7 @@ import { AchievementManager } from '../data/AchievementManager';
 import { getAchievementIdentity, getPlayerDisplayName } from '../data/AchievementIdentity';
 import { SERVER_URL } from '../../shared/Config';
 import { OverdriveBattle, OverdriveBattleConfig } from '../engine/puzzle/OverdriveBattle';
-import { Text, TextStyle, Container } from 'pixi.js';
+import { Text, TextStyle, Container, Graphics } from 'pixi.js';
 
 export interface PuzzleSceneConfig extends SceneConfig {
   gameType?: GameType;
@@ -109,6 +109,9 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
   private gridRingReader: GridRingReader | null = null;
   /** Ring render stats for HUD/debug (IDEAS.md #6). */
   private gridRingStats: { totalSlots: number; dirtySlots: number; isShared: boolean } | null = null;
+  /** Ring opponent mini-board render surface (IDEAS.md #6) — one Graphics per dirty slot. */
+  private ringBoardsContainer: Container | null = null;
+  private ringBoardGraphics: Map<number, Graphics> = new Map();
 
   constructor(config: PuzzleSceneConfig, bindings?: Partial<PuzzleKeyBindings>) {
     super(config);
@@ -176,6 +179,13 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     if (this.opponentGame && this.opponentRenderer) {
       this.opponentRenderer.attachGame(this.opponentGame);
       this.container.addChild(this.opponentRenderer.container);
+    }
+
+    // Ring opponent mini-board surface (IDEAS.md #6) — created lazily only in
+    // multiplayer so single-player scenes never allocate the container.
+    if (this.gridRingReader) {
+      this.ringBoardsContainer = new Container();
+      this.container.addChild(this.ringBoardsContainer);
     }
 
     this.centerRenderer();
@@ -832,16 +842,72 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
 
   /**
    * Render all dirty opponent boards from the shared ring (IDEAS.md #6).
-   * GridRingReader collapses 100 opponent boards into 1-2 draw calls.
-   * Currently logs stats; full instanced rendering is the next step.
+   *
+   * Each dirty slot's flattened grid (Uint8Array, 1=filled/0=empty) is drawn as a
+   * mini-board via one cached Graphics per slot. Only dirty slots are redrawn this
+   * frame, so a 100-player room costs ~1-2 redraws/frame instead of 100 full renders.
+   *
+   * Layout: mini-boards tile left-to-right along the right edge of the screen in a
+   * grid of up to 2 columns, so opponents are visible without obscuring the main board.
    */
   private renderGridRingBoards(): void {
-      if (!this.gridRingReader) return;
+      if (!this.gridRingReader || !this.ringBoardsContainer) return;
       try {
           const boards = this.gridRingReader.getDirtyBoards();
-          if (boards.length > 0) {
-              // Stats only for now — instanced rendering path is the next integration step.
-              this.gridRingStats = this.gridRingReader.getStats();
+          this.gridRingStats = this.gridRingReader.getStats();
+          if (boards.length === 0) return;
+
+          const slots = this.gridRing.getSlots();
+          // Mini-board geometry: 10x20 ring slots at 4px/cell => 40x80px thumbnails.
+          const cell = 4;
+          const boardW = 40;
+          const boardH = 80;
+          const gap = 8;
+          const cols = 2;
+          // Anchor the thumbnail grid to the top-right corner.
+          const originX = this.width - cols * (boardW + gap) - 10;
+          const originY = 60;
+
+          for (const board of boards) {
+              const slot = slots[board.slot];
+              if (!slot) continue;
+              let g = this.ringBoardGraphics.get(board.slot);
+              if (!g) {
+                  g = new Graphics();
+                  this.ringBoardGraphics.set(board.slot, g);
+                  this.ringBoardsContainer.addChild(g);
+              }
+              g.clear();
+              const gx = originX + (board.slot % cols) * (boardW + gap);
+              const gy = originY + Math.floor(board.slot / cols) * (boardH + gap + 12);
+              const w = slot.width;
+              const h = slot.height;
+
+              // Panel background + border.
+              g.roundRect(gx - 2, gy - 2, boardW + 4, boardH + 4, 3);
+              g.fill({ color: 0x0a0a2a, alpha: 0.85 });
+              g.stroke({ color: 0x4466aa, width: 1, alpha: 0.8 });
+
+              // Filled cells only (empty cells leave the panel background).
+              for (let y = 0; y < h && y * w < board.data.length; y++) {
+                  for (let x = 0; x < w; x++) {
+                      if (board.data[y * w + x]) {
+                          g.rect(gx + x * cell, gy + y * cell, cell - 1, cell - 1);
+                          g.fill({ color: 0x44ddff, alpha: 0.9 });
+                      }
+                  }
+              }
+
+              // Player name label under the thumbnail.
+              if (board.name) {
+                  const label = new Text({
+                      text: board.name,
+                      style: new TextStyle({ fontFamily: 'monospace', fontSize: 8, fill: 0x8888aa }),
+                  });
+                  label.anchor.set(0.5, 0);
+                  label.position.set(gx + boardW / 2, gy + boardH + 2);
+                  this.ringBoardsContainer.addChild(label);
+              }
           }
       } catch (e) {
           console.warn('[PuzzleScene] Grid ring render failed:', e);

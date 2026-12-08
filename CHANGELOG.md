@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v3.1.09 — 2026-12-05 — Shared Grid Ring Opponent Board Rendering (IDEAS.md #6 Complete)
+
+### Added
+
+- **Real opponent mini-board rendering from SharedArrayBufferRing**: `renderGridRingBoards()` now draws actual opponent boards (was stats-only stub). Each dirty ring slot renders as a 40x80px mini-board thumbnail (4px/cell) with player name label, tiled 2-column along the top-right edge. Only dirty slots redraw per frame (1-2 draw calls for 100-player rooms). Cached `Graphics` per slot, lazy container allocation in multiplayer only. Completes the full IDEAS.md #6 write→read→render pipeline (`flattenGridState()` → `SharedGridRing.writeGrid()` → `GridRingReader.getDirtyBoards()` → mini-board render).
+
+### Fixed
+
+- **Missing `Graphics` import in PuzzleScene.ts**: `Graphics` was used for ring board rendering but not imported from pixi.js (vite build passes without type-check; TSC would have caught it).
+
 ## v3.1.08 — 2026-12-05 — Play Multiplayer Puzzle Menu Entry
 
 ### Added
