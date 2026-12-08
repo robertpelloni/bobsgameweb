@@ -22,6 +22,7 @@ import {
 } from "../graphics/ParticleSystem";
 import { NetworkManager } from "../network/NetworkManager";
 import { TileBatcher } from "../core/TileBatcher";
+import { Cameraman, CameramanTarget } from "../entity/Cameraman";
 import { WeatherRenderer, type WeatherType } from "../graphics/WeatherRenderer";
 import { EventTrigger } from "./event/BobEvent";
 import { AudioManager } from "../../audio/AudioManager";
@@ -86,6 +87,10 @@ export class DemoWorld {
 	private container: Container;
 	private mapContainer: Container;
 	private tileBatcher: TileBatcher | null = null;
+	/** Smooth camera follow with zoom/shake (ported from Java Cameraman). */
+	private cameraman: Cameraman | null = null;
+	/** Camera target proxy — mirrors player state for CameramanTarget interface. */
+	private cameraTarget: CameramanTarget = { x: 0, y: 0, width: TILE_SIZE, height: TILE_SIZE, isMoving: false, isRunning: false };
 	private weatherRenderer: WeatherRenderer | null = null;
 	private currentWeather: WeatherType = "clear";
 	private entityContainer: Container;
@@ -558,6 +563,13 @@ export class DemoWorld {
 		this.container = new Container();
 		this.mapContainer = new Container();
 		this.tileBatcher = new TileBatcher(TILE_SIZE);
+
+		// Initialize smooth camera follow (Cameraman port)
+		this.cameraman = new Cameraman();
+		this.cameraman.setTarget(this.cameraTarget);
+		this.cameraTarget.x = this.playerX;
+		this.cameraTarget.y = this.playerY;
+		this.cameraman.snapToTarget();
 		this.weatherRenderer = new WeatherRenderer(
 			this.container,
 			this.width,
@@ -1818,6 +1830,14 @@ export class DemoWorld {
 	// Update
 
 	update(dt: number): void {
+		// Update camera target to mirror player state, then tick the Cameraman
+		if (this.cameraman) {
+			this.cameraTarget.x = this.playerX;
+			this.cameraTarget.y = this.playerY;
+			this.cameraTarget.isMoving = this.playerMoving ?? false;
+			this.cameraTarget.isRunning = this.playerRunning ?? false;
+			this.cameraman.update(dt);
+		}
 		this.gameTime += dt;
 		if (this.loadedMapTransitionCooldown > 0) {
 			this.loadedMapTransitionCooldown = Math.max(

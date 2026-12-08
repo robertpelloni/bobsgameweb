@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.01 — 2026-12-05 — Cameraman: Smooth Camera Follow in DemoWorld
+
+### Added
+
+- **Cameraman wired into DemoWorld**: smooth camera follow with auto-zoom, screen shake, and movement-based zoom (ported from Java `Cameraman`). `CameraTarget` proxy mirrors player position/movement state each frame. `cameraman.update(dt)` ticks in the main update loop. `snapToTarget()` centers on spawn.
+
 ## v3.1.00 — 2026-12-05 — MapManager/MapLoader: Real Map Data Loading Bridge
 
 ### Added
