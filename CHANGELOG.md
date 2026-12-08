@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.07 — 2026-12-05 — Audio Volume Controls in Pause Menu Settings
+
+### Added
+
+- **Settings overlay with audio volume controls**: new "Settings" option in the pause menu opens a settings panel with Master Volume, Music Volume, SFX Volume (Left/Right arrows adjust, visual volume bars with percentage), Mute All toggle, and Back. Uses `AudioManager` clamped setters (0.0–1.0) with live `volume:change` events. Full keyboard navigation (Up/Down/Left/Right/Enter/Esc).
+
 ## v3.1.06 — 2026-12-05 — PuzzleScene: Multiplayer Auto-Matchmaking (Room-Based Puzzle Matching)
 
 ### Added

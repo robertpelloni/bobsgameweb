@@ -504,8 +504,20 @@ export class DemoWorld {
 		"Quests",
 		"Equipment",
 		"Achievements",
+		"Settings",
 		"Save Game",
 		"Quit to Menu",
+	];
+
+	// Settings overlay state (audio volume controls)
+	private showSettings = false;
+	private settingsCursorPos = 0;
+	private readonly settingsOptions = [
+		"Master Volume",
+		"Music Volume",
+		"SFX Volume",
+		"Mute All",
+		"Back",
 	];
 
 	// Celebration particles (level-up, achievement)
@@ -2114,6 +2126,45 @@ export class DemoWorld {
 			return;
 		}
 
+		// Settings overlay input (audio volume controls)
+		if (this.showSettings) {
+			if (this.keys["ArrowUp"] || this.keys["w"]) {
+				this.keys["ArrowUp"] = false;
+				this.keys["w"] = false;
+				this.settingsCursorPos = Math.max(0, this.settingsCursorPos - 1);
+			}
+			if (this.keys["ArrowDown"] || this.keys["s"]) {
+				this.keys["ArrowDown"] = false;
+				this.keys["s"] = false;
+				this.settingsCursorPos = Math.min(
+					this.settingsOptions.length - 1,
+					this.settingsCursorPos + 1,
+				);
+			}
+			// Left/Right arrows adjust volume for the selected setting
+			if (this.keys["ArrowLeft"] || this.keys["a"]) {
+				this.keys["ArrowLeft"] = false;
+				this.keys["a"] = false;
+				this.adjustVolume(-0.1);
+			}
+			if (this.keys["ArrowRight"] || this.keys["d"]) {
+				this.keys["ArrowRight"] = false;
+				this.keys["d"] = false;
+				this.adjustVolume(0.1);
+			}
+			if (this.keys[" "] || this.keys["Enter"]) {
+				this.keys[" "] = false;
+				this.keys["Enter"] = false;
+				this.handleSettingsOption();
+			}
+			if (this.keys["Escape"]) {
+				this.keys["Escape"] = false;
+				this.showSettings = false;
+				this.isPaused = true;
+			}
+			return;
+		}
+
 		// Shop navigation (inside Shop building)
 		if (this.showShop) {
 			if (this.keys["ArrowUp"] || this.keys["w"]) {
@@ -2808,6 +2859,11 @@ export class DemoWorld {
 					color: 0xffcc00,
 				});
 				break;
+			case "Settings":
+				this.isPaused = false;
+				this.showSettings = true;
+				this.settingsCursorPos = 0;
+				break;
 			case "Save Game":
 				this.isPaused = false;
 				this.quickSave();
@@ -2815,6 +2871,42 @@ export class DemoWorld {
 			case "Quit to Menu":
 				// Handled by EngineScene
 				break;
+		}
+	}
+
+	/**
+	 * Adjust volume for the currently selected settings option.
+	 * Uses AudioManager's clamped setters (0.0–1.0).
+	 */
+	private adjustVolume(delta: number): void {
+		const am = AudioManager;
+		switch (this.settingsOptions[this.settingsCursorPos]) {
+			case "Master Volume":
+				am.masterVolume = Math.max(0, Math.min(1, am.masterVolume + delta));
+				break;
+			case "Music Volume":
+				am.musicVolume = Math.max(0, Math.min(1, am.musicVolume + delta));
+				break;
+			case "SFX Volume":
+				am.sfxVolume = Math.max(0, Math.min(1, am.sfxVolume + delta));
+				break;
+			case "Mute All":
+				am.muted = !am.muted;
+				break;
+		}
+	}
+
+	private handleSettingsOption(): void {
+		const option = this.settingsOptions[this.settingsCursorPos];
+		switch (option) {
+			case "Mute All":
+				AudioManager.muted = !AudioManager.muted;
+				break;
+			case "Back":
+				this.showSettings = false;
+				this.isPaused = true;
+				break;
+			// Volume rows are adjusted with Left/Right arrows
 		}
 	}
 
@@ -2828,6 +2920,129 @@ export class DemoWorld {
 	}
 
 	// Building Entry
+
+	/**
+	 * Render the settings overlay with audio volume bars.
+	 * Left/Right arrows adjust the selected volume; Mute All toggles global mute.
+	 */
+	private renderSettingsOverlay(): void {
+		const overlay = new Graphics();
+		overlay.rect(0, 0, this.width, this.height);
+		overlay.fill({ color: 0x000000, alpha: 0.8 });
+		this.container.addChild(overlay);
+
+		const panelW = 320;
+		const panelH = 40 + this.settingsOptions.length * 40 + 50;
+		const panelX = (this.width - panelW) / 2;
+		const panelY = (this.height - panelH) / 2;
+
+		const panel = new Graphics();
+		panel.roundRect(panelX, panelY, panelW, panelH, 12);
+		panel.fill({ color: 0x0a0a2a, alpha: 0.95 });
+		panel.stroke({ color: 0x4466aa, width: 2 });
+		this.container.addChild(panel);
+
+		const titleStyle = new TextStyle({
+			fontFamily: "Arial, sans-serif",
+			fontSize: 20,
+			fill: 0x44aaff,
+			fontWeight: "bold",
+		});
+		const title = new Text({ text: "SETTINGS", style: titleStyle });
+		title.anchor.set(0.5);
+		title.position.set(this.width / 2, panelY + 25);
+		this.container.addChild(title);
+
+		const sep = new Graphics();
+		sep.moveTo(panelX + 15, panelY + 45);
+		sep.lineTo(panelX + panelW - 15, panelY + 45);
+		sep.stroke({ color: 0x334466, width: 1 });
+		this.container.addChild(sep);
+
+		const am = AudioManager;
+		const volumes: Record<string, number> = {
+			"Master Volume": am.masterVolume,
+			"Music Volume": am.musicVolume,
+			"SFX Volume": am.sfxVolume,
+		};
+
+		for (const [i, opt] of this.settingsOptions.entries()) {
+			const selected = i === this.settingsCursorPos;
+			const optStyle = new TextStyle({
+				fontFamily: "Arial, sans-serif",
+				fontSize: 16,
+				fill: selected ? 0xffff88 : 0x8888aa,
+			});
+			const optText = new Text({
+				text: `${selected ? "\u25b8 " : "  "}${opt}`,
+				style: optStyle,
+			});
+			optText.anchor.set(0.5);
+			optText.position.set(this.width / 2 - 60, panelY + 65 + i * 40);
+			this.container.addChild(optText);
+
+			// Volume bar for volume settings
+			if (volumes[opt] !== undefined) {
+				const barW = 120;
+				const barH = 12;
+				const barX = this.width / 2 + 40;
+				const barY = panelY + 65 + i * 40 - barH / 2;
+				const barBg = new Graphics();
+				barBg.roundRect(barX, barY, barW, barH, 6);
+				barBg.fill({ color: 0x222244, alpha: 1 });
+				this.container.addChild(barBg);
+				const fillW = Math.max(0, barW * volumes[opt]);
+				if (fillW > 0) {
+					const barFill = new Graphics();
+					barFill.roundRect(barX, barY, fillW, barH, 6);
+					barFill.fill({ color: selected ? 0x44ddff : 0x4488cc, alpha: 1 });
+					this.container.addChild(barFill);
+				}
+				const pctStyle = new TextStyle({
+					fontFamily: "Arial, sans-serif",
+					fontSize: 12,
+					fill: 0xaaaacc,
+				});
+				const pct = new Text({
+					text: `${Math.round(volumes[opt] * 100)}%`,
+					style: pctStyle,
+				});
+				pct.anchor.set(0, 0.5);
+				pct.position.set(barX + barW + 8, barY + barH / 2);
+				this.container.addChild(pct);
+			}
+
+			// Mute indicator
+			if (opt === "Mute All") {
+				const muteStyle = new TextStyle({
+					fontFamily: "Arial, sans-serif",
+					fontSize: 14,
+					fill: am.muted ? 0xff6644 : 0x44ff88,
+				});
+				const muteText = new Text({
+					text: am.muted ? "MUTED" : "ON",
+					style: muteStyle,
+				});
+				muteText.anchor.set(0, 0.5);
+				muteText.position.set(this.width / 2 + 40, panelY + 65 + i * 40);
+				this.container.addChild(muteText);
+			}
+		}
+
+		// Hint text
+		const hintStyle = new TextStyle({
+			fontFamily: "Arial, sans-serif",
+			fontSize: 12,
+			fill: 0x667799,
+		});
+		const hint = new Text({
+			text: "Left/Right: Adjust  |  Enter: Toggle  |  Esc: Back",
+			style: hintStyle,
+		});
+		hint.anchor.set(0.5);
+		hint.position.set(this.width / 2, panelY + panelH - 25);
+		this.container.addChild(hint);
+	}
 
 	private tryEnterBuilding(): void {
 		const playerTileX = Math.floor(this.playerX / TILE_SIZE);
@@ -3115,6 +3330,11 @@ export class DemoWorld {
 			optText.anchor.set(0.5);
 			optText.position.set(this.width / 2, panelY + 60 + i * 36);
 			this.container.addChild(optText);
+		}
+
+		// Settings overlay (audio volume controls)
+		if (this.showSettings) {
+			this.renderSettingsOverlay();
 		}
 
 
