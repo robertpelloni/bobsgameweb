@@ -5,6 +5,7 @@
  * Handles room management, game state sync, chat, and scoring.
  */
 import { io, type Socket } from 'socket.io-client';
+import { PeerConnection, PeerConfig } from './PeerConnection';
 
 export interface LobbyRoom {
     id: string;
@@ -72,21 +73,131 @@ export class NetworkManager {
         onAnswer?: (fromPeerID: string, answer: RTCSessionDescriptionInit) => void;
         onCandidate?: (fromPeerID: string, candidate: RTCIceCandidateInit) => void;
     }): void {
-        if (handlers.onOffer) {
-            this.socket?.on('webrtc_offer', (data: { from: string; offer: RTCSessionDescriptionInit }) => {
-                handlers.onOffer!(data.from, data.offer);
-            });
-        }
-        if (handlers.onAnswer) {
-            this.socket?.on('webrtc_answer', (data: { from: string; answer: RTCSessionDescriptionInit }) => {
-                handlers.onAnswer!(data.from, data.answer);
-            });
-        }
-        if (handlers.onCandidate) {
-            this.socket?.on('webrtc_candidate', (data: { from: string; candidate: RTCIceCandidateInit }) => {
-                handlers.onCandidate!(data.from, data.candidate);
-            });
-        }
+        this.socket?.on('webrtc_offer', (data: { from: string; offer: RTCSessionDescriptionInit }) => {
+            if (handlers.onOffer) {
+                handlers.onOffer(data.from, data.offer);
+            } else {
+                // Default: auto-answer via peer management
+                this.handlePeerOffer(data.from, data.offer).catch((e) =>
+                    console.warn('[NetworkManager] Auto-answer failed:', e));
+            }
+        });
+        this.socket?.on('webrtc_answer', (data: { from: string; answer: RTCSessionDescriptionInit }) => {
+            if (handlers.onAnswer) {
+                handlers.onAnswer(data.from, data.answer);
+            } else {
+                this.handlePeerAnswer(data.from, data.answer).catch((e) =>
+                    console.warn('[NetworkManager] Handle answer failed:', e));
+            }
+        });
+        this.socket?.on('webrtc_candidate', (data: { from: string; candidate: RTCIceCandidateInit }) => {
+            if (handlers.onCandidate) {
+                handlers.onCandidate(data.from, data.candidate);
+            } else {
+                this.handlePeerCandidate(data.from, data.candidate).catch((e) =>
+                    console.warn('[NetworkManager] Handle candidate failed:', e));
+            }
+        });
+    }
+
+    // ============================================================
+    // Peer-to-Peer Connection Management (uses signaling relay above)
+    // ============================================================
+
+    /** Active peer connections keyed by remote socket ID. */
+    private peers: Map<string, PeerConnection> = new Map();
+
+    /** Callback when a P2P data channel message arrives. */
+    private onPeerMessageCallback?: (fromPeerID: string, data: string) => void;
+
+    /** Set the callback for incoming P2P data channel messages. */
+    onPeerMessage(cb: (fromPeerID: string, data: string) => void): void {
+        this.onPeerMessageCallback = cb;
+    }
+
+    /**
+     * Create a PeerConnection to a remote peer and start the offer/answer handshake.
+     * Uses the Socket.io signaling relay (webrtc_offer/webrtc_answer/webrtc_candidate).
+     */
+    async connectToPeer(peerID: string, config?: PeerConfig): Promise<PeerConnection> {
+        // Tear down any stale connection to this peer first
+        this.peers.get(peerID)?.close();
+
+        const pc = new PeerConnection({
+            ...config,
+            onMessage: (data: string) => this.onPeerMessageCallback?.(peerID, data),
+            onICECandidate: (candidate: RTCIceCandidate) => {
+                this.sendSignalCandidate(peerID, candidate.toJSON());
+            },
+        });
+        pc.peerID = peerID;
+        this.peers.set(peerID, pc);
+
+        // Create and send the offer
+        const offer = await pc.createOffer();
+        this.sendSignalOffer(peerID, offer);
+        return pc;
+    }
+
+    /**
+     * Handle an incoming WebRTC offer: create an answer and send it back.
+     * Called from the onSignal() handler when a remote peer initiates.
+     */
+    async handlePeerOffer(fromPeerID: string, offer: RTCSessionDescriptionInit, config?: PeerConfig): Promise<PeerConnection> {
+        this.peers.get(fromPeerID)?.close();
+
+        const pc = new PeerConnection({
+            ...config,
+            onMessage: (data: string) => this.onPeerMessageCallback?.(fromPeerID, data),
+            onICECandidate: (candidate: RTCIceCandidate) => {
+                this.sendSignalCandidate(fromPeerID, candidate.toJSON());
+            },
+        });
+        pc.peerID = fromPeerID;
+        this.peers.set(fromPeerID, pc);
+
+        const answer = await pc.createAnswer(offer);
+        this.sendSignalAnswer(fromPeerID, answer);
+        return pc;
+    }
+
+    /** Handle an incoming WebRTC answer. */
+    async handlePeerAnswer(fromPeerID: string, answer: RTCSessionDescriptionInit): Promise<void> {
+        const pc = this.peers.get(fromPeerID);
+        if (pc) await pc.setRemoteAnswer(answer);
+    }
+
+    /** Handle an incoming ICE candidate. */
+    async handlePeerCandidate(fromPeerID: string, candidate: RTCIceCandidateInit): Promise<void> {
+        const pc = this.peers.get(fromPeerID);
+        if (pc) await pc.addICECandidate(candidate);
+    }
+
+    /** Send a message to a specific peer over its data channel. */
+    sendToPeer(peerID: string, message: string): boolean {
+        return this.peers.get(peerID)?.send(message) ?? false;
+    }
+
+    /** Get a peer connection by ID. */
+    getPeer(peerID: string): PeerConnection | undefined {
+        return this.peers.get(peerID);
+    }
+
+    /** Get all connected peers. */
+    getAllPeers(): PeerConnection[] {
+        return [...this.peers.values()];
+    }
+
+    /** Close and remove a peer connection. */
+    closePeer(peerID: string): void {
+        this.peers.get(peerID)?.close();
+        this.peers.delete(peerID);
+    }
+
+    /** Close all peer connections. */
+    closeAllPeers(): void {
+        for (const pc of this.peers.values()) pc.close();
+        this.peers.clear();
     }
 
     connect(url: string): void {

@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.04 — 2026-12-05 — PeerConnection: P2P Data Channel Management in NetworkManager
+
+### Added
+
+- **PeerConnection management in NetworkManager**: `connectToPeer()`, `handlePeerOffer()`, `handlePeerAnswer()`, `handlePeerCandidate()`, `sendToPeer()`, `closePeer()`, `closeAllPeers()`. Auto-routing: when `onSignal()` is called without custom handlers, incoming offers/answers/ICE candidates are automatically routed to the peer management layer. `onPeerMessage()` callback for P2P data channel messages. Fixed `handleAnswer` → `setRemoteAnswer` (actual PeerConnection API name).
+
 ## v3.1.03 — 2026-12-05 — WebRTC Signaling Relay (NetworkManager + Server)
 
 ### Added
