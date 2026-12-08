@@ -224,8 +224,8 @@ export class Game extends EventEmitter<GameEvents> {
 						gameMode: "marathon",
 						startLevel: 1,
 					};
-					StateManager.pushSync(this.mainMenuScene!);
-					StateManager.pushSync(new PuzzleScene(puzzleConfig));
+					await StateManager.push(this.mainMenuScene!);
+					await StateManager.push(new PuzzleScene(puzzleConfig));
 				} catch (e) {
 					console.error("[Game] #puzzle deep link error:", e);
 					this.showMainMenu();
@@ -235,8 +235,8 @@ export class Game extends EventEmitter<GameEvents> {
 				console.log("[Game] Deep link: loading CustomGameEditorScene directly");
 				try {
 					const { CustomGameEditorScene } = await import("./scenes/CustomGameEditorScene");
-					StateManager.pushSync(this.mainMenuScene!);
-					StateManager.pushSync(new CustomGameEditorScene({
+					await StateManager.push(this.mainMenuScene!);
+					await StateManager.push(new CustomGameEditorScene({
 						name: "custom-editor",
 						app: this.app,
 						camera: this._camera,

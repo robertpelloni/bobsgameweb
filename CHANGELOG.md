@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.1.32 - 2026-12-08 - Fix: deep-link scene push (awaited, matches #world)
+
+### Fixed
+
+- **`#puzzle` / `#editor` deep-links used `StateManager.pushSync`**, which fires `onEnter`->`create()` without awaiting the async scene build and hung PuzzleScene. The working `#world`/`#menu` handlers use awaited `StateManager.push`. Deep-links now match, so scene construction completes before the handler returns.
+
+
 ## v3.1.31 - 2026-12-08 - Fix: #puzzle deep-link hang (invalid gameMode)
 
 ### Fixed
