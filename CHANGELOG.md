@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.1.31 - 2026-12-08 - Fix: #puzzle deep-link hang (invalid gameMode)
+
+### Fixed
+
+- **`#puzzle` deep-link hung the page.** Root cause: `PuzzleSceneConfig.gameMode` requires a `GameMode` (`'marathon'|'sprint'|'ultra'`), but the deep-link passed `gameType.gameMode` which is a `GamePlayMode` (and `undefined` for a bare `new GameType()`). `PuzzleScene` spun forever on the invalid mode. Now passes `'marathon'` (the default the main menu uses). Caught by the deterministic deep-link QA (the page hang was immediately visible in telemetry).
+
+
 ## v3.1.30 - 2026-12-08 - CRITICAL FIX: puzzle game crash (SafeHTML ReferenceError)
 
 ### Fixed

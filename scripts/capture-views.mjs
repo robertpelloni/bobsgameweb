@@ -38,13 +38,13 @@ page.on("console", (m) => {
   if (m.type() === "error") errors.push(`console: ${m.text()}`);
 });
 
-await page.goto("/", { waitUntil: "networkidle", timeout: 30000 });
+await page.goto("/", { waitUntil: "load", timeout: 30000 });
 await page.waitForTimeout(2500);
 
 // Deep-link capture: each shot navigates directly to a scene hash, waits for boot,
 // then screenshots. No keystroke navigation needed (deterministic entry points).
 for (const s of shots) {
-  await page.goto(s.url, { waitUntil: "networkidle", timeout: 30000 });
+  await page.goto(s.url, { waitUntil: "load", timeout: 30000 });
   await page.waitForTimeout(3000); // let PixiJS boot + scene fade in
   await page.screenshot({ path: `${OUT}/${s.name}.png` });
   console.log(`captured ${s.name}.png  <- ${s.url}`);

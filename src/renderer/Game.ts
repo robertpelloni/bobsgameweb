@@ -213,12 +213,15 @@ export class Game extends EventEmitter<GameEvents> {
 				console.log("[Game] Deep link: loading PuzzleScene directly (default rules)");
 				try {
 					const gameType = new GameType();
+					// gameMode must be a real GameMode ('marathon'|'sprint'|'ultra').
+					// gameType.gameMode is a GamePlayMode (and undefined for a bare
+					// new GameType()), which hung PuzzleScene - use the default 'marathon'.
 					const puzzleConfig: PuzzleSceneConfig = {
 						name: "puzzle-deeplink",
 						app: this.app,
 						camera: this._camera,
 						gameType,
-						gameMode: gameType.gameMode as any,
+						gameMode: "marathon",
 						startLevel: 1,
 					};
 					StateManager.pushSync(this.mainMenuScene!);
