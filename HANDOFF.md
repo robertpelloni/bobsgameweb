@@ -1,8 +1,29 @@
-# HANDOFF: `bobsgameweb` (`okgame`) — `v3.0.96` (Hetzner Live-Only)
+# HANDOFF: `bobsgameweb` (`okgame`) — `v3.1.10` (Hetzner Live-Only)
 
 **Timestamp:** 2026-12-05  
 **Repository:** `https://github.com/robertpelloni/bobsgameweb.git` (`main` & `master` synchronized)  
-**Current Version:** **`v3.0.96`** (single-sourced from `VERSION.md`, deployed live on Hetzner)  
+**Current Version:** **`v3.1.10`** (single-sourced from `VERSION.md`, deployed live on Hetzner)  
+
+## Session Summary — v3.1.07 to v3.1.10 (UI Wiring & Visualization Completion)
+
+### Focus: Turning console-only / stub features into real visible UI
+Two features were technically "integrated" but invisible to players — found by auditing render paths:
+- **Shared grid ring (IDEAS.md #6)** was write-only: `flattenGridState()` → `writeGrid()` worked but `renderGridRingBoards()` only logged stats. Fixed in `v3.1.09` — now renders real opponent mini-board thumbnails (40x80px, 2-col top-right, name labels, cached Graphics/slot, dirty-only redraw).
+- **Ghost race (IDEAS.md #9)** was console-only: `GhostRacePlayer.tick()` + win/lose detection logged to console. Fixed in `v3.1.10` — now renders progress bars (YOU vs GHOST toward target lines), AHEAD/BEHIND indicator, and a win/lose banner.
+
+### Features Shipped
+- **v3.1.07**: Audio volume controls in pause menu Settings overlay (Master/Music/SFX bars, Mute All toggle, Left/Right adjust).
+- **v3.1.08**: "Play Multiplayer Puzzle" Section 4 menu entry — launches PuzzleScene in multiplayer mode with auto-matchmake.
+- **v3.1.09**: Shared grid ring opponent board rendering (completes IDEAS.md #6 write→read→render).
+- **v3.1.10**: Ghost race HUD (completes IDEAS.md #9 visualization).
+
+### Key Lesson (for successor models)
+The port has a recurring pattern: a subsystem gets "wired" at the data/logic layer but the **render path is left as a stub** (console.log / stats-only). When integrating a feature, always verify the **visual output reaches the screen**, not just that data flows. Grep for `console.log`, `stats only`, `next step`, `for now` in render methods to find these gaps.
+
+### Gotcha
+`PuzzleScene.ts` uses `Graphics` extensively — ensure it's imported from `pixi.js`. Vite build does NOT type-check, so a missing import passes `vite build` but fails `tsc`. Always run both.
+
+---
 
 ## Session Summary — v3.0.88 to v3.0.96
 
