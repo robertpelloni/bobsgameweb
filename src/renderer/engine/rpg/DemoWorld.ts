@@ -23,6 +23,7 @@ import {
 import { NetworkManager } from "../network/NetworkManager";
 import { TileBatcher } from "../core/TileBatcher";
 import { Cameraman, CameramanTarget } from "../entity/Cameraman";
+import { SpriteManager } from "../entity/SpriteManager";
 import { WeatherRenderer, type WeatherType } from "../graphics/WeatherRenderer";
 import { EventTrigger } from "./event/BobEvent";
 import { AudioManager } from "../../audio/AudioManager";
@@ -91,6 +92,8 @@ export class DemoWorld {
 	private cameraman: Cameraman | null = null;
 	/** Camera target proxy — mirrors player state for CameramanTarget interface. */
 	private cameraTarget: CameramanTarget = { x: 0, y: 0, width: TILE_SIZE, height: TILE_SIZE, isMoving: false, isRunning: false };
+	/** Sprite registry for real sprite data (NPCs, items, doors, games). */
+	private spriteManager: SpriteManager | null = null;
 	private weatherRenderer: WeatherRenderer | null = null;
 	private currentWeather: WeatherType = "clear";
 	private entityContainer: Container;
@@ -567,6 +570,9 @@ export class DemoWorld {
 		// Initialize smooth camera follow (Cameraman port)
 		this.cameraman = new Cameraman();
 		this.cameraman.setTarget(this.cameraTarget);
+
+		// Initialize sprite registry for real sprite data
+		this.spriteManager = new SpriteManager();
 		this.cameraTarget.x = this.playerX;
 		this.cameraTarget.y = this.playerY;
 		this.cameraman.snapToTarget();
@@ -1655,6 +1661,35 @@ export class DemoWorld {
 			log.warn(`Failed to load real map ${mapId}: ${e}`);
 			return false;
 		}
+	}
+
+	/**
+	 * Load sprite data from a JSON manifest into the SpriteManager.
+	 * Enables real sprite rendering for NPCs, items, doors, and games.
+	 * The manifest is an array of SpriteData JSON objects.
+	 */
+	async loadSpriteManifest(path: string): Promise<boolean> {
+		if (!this.spriteManager) return false;
+		try {
+			const resp = await fetch(path);
+			if (!resp.ok) {
+				console.warn(`[DemoWorld] Sprite manifest not found: ${path}`);
+				return false;
+			}
+			const data = await resp.json();
+			const sprites = Array.isArray(data) ? data : data.sprites ?? [];
+			this.spriteManager.loadFromManifest(sprites);
+			console.log(`[DemoWorld] Loaded ${this.spriteManager.getAll().length} sprites from ${path}`);
+			return true;
+		} catch (e) {
+			console.warn(`[DemoWorld] Failed to load sprite manifest: ${e}`);
+			return false;
+		}
+	}
+
+	/** Get the sprite manager (for external callers and rendering). */
+	getSpriteManager(): SpriteManager | null {
+		return this.spriteManager;
 	}
 
 	private tryUseLoadedMapDoor(): boolean {

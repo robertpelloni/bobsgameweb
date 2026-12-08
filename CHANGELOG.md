@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.02 — 2026-12-05 — SpriteManager: Real Sprite Data Registry in DemoWorld
+
+### Added
+
+- **SpriteManager wired into DemoWorld**: sprite registry for real sprite data (NPCs, items, doors, games). `loadSpriteManifest(path)` fetches a JSON manifest of `SpriteData` objects and registers them. `getSpriteManager()` accessor for external callers and rendering. Dynamic import avoids circular dependency.
+
 ## v3.1.01 — 2026-12-05 — Cameraman: Smooth Camera Follow in DemoWorld
 
 ### Added
