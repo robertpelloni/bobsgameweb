@@ -1,8 +1,28 @@
-# HANDOFF: `bobsgameweb` (`okgame`) — `v3.1.10` (Hetzner Live-Only)
+# HANDOFF: `bobsgameweb` (`okgame`) — `v3.1.17` (Hetzner Live-Only)
 
-**Timestamp:** 2026-12-05  
+**Timestamp:** 2026-12-08  
 **Repository:** `https://github.com/robertpelloni/bobsgameweb.git` (`main` & `master` synchronized)  
-**Current Version:** **`v3.1.10`** (single-sourced from `VERSION.md`, deployed live on Hetzner)  
+**Current Version:** **`v3.1.17`** (single-sourced from `VERSION.md`, deployed live on Hetzner)  
+
+## Session Summary — v3.1.11 to v3.1.17 (Phase 7 Opens: Real-World Map Exploration)
+
+### What shipped
+- **v3.1.12 — Cloud latency-reconciliation suite** (`src/__tests__/visual/latency-reconciliation.spec.ts`): REST (`/healthz`, `/api/status`) + Socket.io handshake + real `listRooms`→`roomList` RTT budgets vs `ws.bobsgame.com`. Live: cold=300ms, warm=72ms, handshake=314ms, RTT=101ms. **Completes ROADMAP Phase 6.**
+- **v3.1.13 — Real-world map browser** (opened ROADMAP Phase 7): pause-menu "Map Browser" → scrollable, type-ahead-filterable list of all 280 real legacy maps (`LegacyMapLoader.getAllMapNames()`). Arrows navigate (PgUp/PgDn fast-scroll), Enter fast-travels via `changeMap()` + `getArrivalPosition()`. Closes the gap where the real 244-map/726-door world was only reachable via door transitions or debug console — the decorative `WorldMapScene` node map is disconnected from real map data.
+- **v3.1.14 — Map preview panel**: selected map shows dimensions (WxH tiles), type (OUTDOOR/INDOOR), and door count. New `LegacyMapLoader.getMetadata()`/`getMapCount()` statics + `MAP_META_MAP` cache populated at manifest load (no fetch needed per preview).
+- **v3.1.15 — Choose Start Map**: `C` key persists any map as the fresh-start map (`bobsgame_startmap` localStorage). Start resolution: active save → chosen start map → canonical `TOWNYUUUpstairsYuusRoom` default. Survives save expiry, applies to new games.
+- **v3.1.16 — Fast-travel spawn bug fix (tile→pixel unit mismatch)** — see Gotcha below.
+- **v3.1.17 — Favorites + recents + view modes**: `F` favorites a map (★ in preview), `V` cycles All→Favorites→Recent. Persists in `bobsgame_map_favs`/`bobsgame_map_recent` (recents capped at 20, prepend on travel).
+
+### KEY GOTCHA (crashes/spawns wrong — reconcile API unit contracts across ALL callers)
+`WorldScene.changeMap(mapId, targetX, targetY)` consumes **PIXEL** coords (it does `Math.floor(px / TILE_PX=8)` internally to derive tile coords). `DoorDataList` fields (`door.x/y`, `destinationX/Y`) are **TILE** coords — callers must multiply by `WorldScene.TILE_PX` before passing. The door-trigger path (onUpdate) does this correctly (`destinationX * TILE_PX`), **but** `DoorGraph.getArrivalPosition()` returns **TILE** coords (`arrX/8, arrY/8`). Passing its result directly to `changeMap()` made map-browser fast-travel spawn the player near the map top-left (tile 20 treated as pixel 20 = tile 2). Fixed v3.1.16: multiply `getArrivalPosition` results by `TILE_PX` at the call site. **Lesson: a coordinate API's unit contract must be reconciled against EVERY caller, not just the first one you read.**
+
+### Environment notes for successor
+- HyperNexus memory tools degraded this session (`hypernexus_memory_store` → `Failed: 0`; `hypernexus_add_fact` → timed out). Git-tracked docs (`HANDOFF.md`, `CHANGELOG.md`) are the durable record until memory recovers.
+- `OPENAI_API_KEY` still unset on Hetzner → NPC dialogue in deterministic fallback.
+- Build: `npx vite build` (never `npm run build` — paging-file error on this box). Deploy: see `DEPLOY.md` / `scripts/deploy-frontend-hetzner.sh`.
+
+---
 
 ## Session Summary — v3.1.07 to v3.1.10 (UI Wiring & Visualization Completion)
 
