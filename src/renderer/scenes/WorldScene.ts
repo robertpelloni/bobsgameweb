@@ -2711,9 +2711,13 @@ export class WorldScene extends Scene {
 				this.closeMapBrowser();
 				// Fast-travel: resolve an arrival position from the door graph, then
 				// changeMap. changeMap handles fade + entity cleanup + spawn validation.
+				// UNIT BUG FIXED: getArrivalPosition() returns TILE coords but
+				// changeMap() consumes PIXEL coords (it does Math.floor(px / TILE_PX)
+				// internally). Passing tiles directly made the player spawn near the
+				// map's top-left (tile 20 treated as pixel 20 -> tile 2). Convert here.
 				const arrival = getArrivalPosition(target, "") ?? null;
-				const spawnX = arrival?.x ?? 10;
-				const spawnY = arrival?.y ?? 10;
+				const spawnX = (arrival?.x ?? 10) * WorldScene.TILE_PX;
+				const spawnY = (arrival?.y ?? 10) * WorldScene.TILE_PX;
 				void this.changeMap(target, spawnX, spawnY);
 			}
 			return;

@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.16 — 2026-12-08 — Fast-Travel Spawn Bug Fix (Tile→Pixel Unit Mismatch)
+
+### Fixed
+
+- **Map-browser fast-travel spawned the player near the map's top-left corner** instead of at the destination's arrival point. Root cause: `getArrivalPosition()` returns TILE coordinates but `changeMap()` consumes PIXEL coordinates (it internally does `Math.floor(px / TILE_PX)`). Passing tiles directly made e.g. tile (20,30) arrive as pixel (20,30) = tile (2,3). Now multiplied by `TILE_PX` at the call site. Caught by reading `changeMap`'s coordinate contract against its two callers (the door-trigger path already passed pixels correctly).
+
 ## v3.1.15 — 2026-12-08 — Choose Start Map (Fresh-Start Map Preference)
 
 ### Added
