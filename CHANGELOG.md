@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## v3.1.22 — 2026-12-08 — Bug Fix: Map Browser Type-Ahead Key Conflict
+
+### Fixed
+
+- **Map-browser search was broken for most map names.** Root cause: `InputManager.isKeyPressed()` **consumes** the key on read, and the type-ahead filter (`a-z0-9`) read keys *after* handlers that ate letters first — `C`/`F`/`V` actions returned early, `isUpPressed()`/`isDownPressed()` consumed `W`/`S`, and `isActionPressed()` (travel) consumed `Z`/Space. So typing `TOWN`, `SCHOOL`, `CITY`, `ZOO` triggered stray actions/navigation *instead of* filtering. Fix: type-ahead is now the **sole owner** of `a-z0-9`; all actions moved to non-alphanumeric keys:
+  - Set Start Map: `C` → **`Home`** (mnemonic: starting place)
+  - Favorite: `F` → **`Space`** (travel no longer uses `isActionPressed`, so Space is free)
+  - View cycle: `V` → **`Tab`**
+  - Travel: `isActionPressed()` → **`isStartPressed()` (Enter) + gamepad A** (drops `Z`/Space from the path)
+  - Nav: `isUpPressed()`/`isDownPressed()` → **bare arrows + gamepad D-Pad** (drops `W`/`S` from the path)
+- Updated in-game Controls (pause list + overlay) and `USER_MANUAL.md` to the new non-letter keys, with a note that letters/numbers are reserved for search.
+
 ## v3.1.21 — 2026-12-08 — Docs & In-Game Help Sync (Map Browser Manual)
 
 ### Docs

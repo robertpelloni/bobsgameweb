@@ -24,14 +24,18 @@ The real world is **280 maps** across a **726-door** connection graph. The Map B
 
 | Key | Action |
 | :--- | :--- |
-| Type letters/numbers | Filter maps by name (type-ahead search) |
+| **Type letters/numbers** | Filter maps by name (type-ahead search) |
 | Backspace | Clear the filter / delete a character |
-| ↑ / ↓ | Move selection (PgUp / PgDn scroll faster) |
+| ↑ / ↓ (or PgUp / PgDn) | Move selection (PgUp/PgDn scroll faster) |
 | Enter | Fast-travel to the selected map (arrives at its door) |
-| **C** | Set the selected map as your **Start Map** (where new games begin) |
-| **F** | Toggle **Favorite** (★) — builds a personal shortlist |
-| **V** | Cycle view: **All → Favorites → Recent** |
+| **Home** | Set the selected map as your **Start Map** (where new games begin) |
+| **Space** | Toggle **Favorite** (★) — builds a personal shortlist |
+| **Tab** | Cycle view: **All → Favorites → Recent** |
 | Esc | Close the browser |
+
+> **Note on keys:** letters and numbers are reserved for the search filter, so the
+> map-browser actions use non-letter keys (Home, Space, Tab, Enter, arrows). Gamepad:
+> D-Pad moves, **A** travels.
 
 Each selected map shows a **preview** (size in tiles, indoor/outdoor, door count) and its **connections** — the outbound doors and the maps they lead to. **Click any connection row to jump straight there**, so you can hop door-to-door across the world graph.
 

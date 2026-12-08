@@ -33,7 +33,7 @@ import { InventoryScene } from "./InventoryScene";
 import { ShopScene } from "./ShopScene";
 import { SkillTreeScene } from "./SkillTreeScene";
 import { Sprite, Graphics, Texture, Container, Text, TextStyle } from "pixi.js";
-import { InputManager, Key } from "../input/InputManager";
+import { GamepadButton, InputManager, Key } from "../input/InputManager";
 import { StateManager } from "../state/StateManager";
 import { SceneTransition } from "../state/SceneTransition";
 import type { Tileset } from "../../shared/Tileset";
@@ -1804,7 +1804,7 @@ export class WorldScene extends Scene {
 					"Tilde - Console",
 					"F5/F9 - Save/Load",
 					"Pause > Map Browser: explore 280 maps",
-					"  (Enter=travel, C=start, F=fav, V=view)",
+					"  (Enter=travel, Home=start, Space=fav, Tab=view)",
 				]);
 				this.togglePause();
 				break;
@@ -2177,7 +2177,7 @@ export class WorldScene extends Scene {
 		this.controlsOverlay.addChild(title);
 
 		const controls = new Text({
-			text: "WASD / Arrows - Move\nShift - Sprint\nE - Talk / Interact\nEsc - Pause Menu\nI - Inventory\nQ - Quest Log\n` (Tilde) - Debug Console\nPause > Map Browser - Explore all maps\n  (Enter = travel, C = start map, F = favorite, V = view)",
+			text: "WASD / Arrows - Move\nShift - Sprint\nE - Talk / Interact\nEsc - Pause Menu\nI - Inventory\nQ - Quest Log\n` (Tilde) - Debug Console\nPause > Map Browser - Explore all maps\n  (type to filter; Enter=travel, Home=start map, Space=favorite, Tab=view)",
 			style: new TextStyle({
 				fill: "#cccccc",
 				fontSize: 13,
@@ -2613,7 +2613,7 @@ export class WorldScene extends Scene {
 
 		// Type-ahead filter row.
 		this.mapBrowserFilterText = new Text({
-			text: `Filter: ${this.mapBrowserFilter || "___"}  [${this.mapBrowserView.toUpperCase()}]  (type to search, Enter = travel, C = start map, F = favorite, V = view, Esc = close)`,
+			text: `Filter: ${this.mapBrowserFilter || "___"}  [${this.mapBrowserView.toUpperCase()}]  (type to search — letters/numbers filter; Enter=travel, Home=start map, Space=favorite, Tab=view, Esc=close)`,
 			style: new TextStyle({ fill: "#ffcc44", fontSize: 15 }),
 		});
 		this.mapBrowserFilterText.anchor.set(0.5);
@@ -2762,10 +2762,12 @@ export class WorldScene extends Scene {
 		}
 		const filtered = this.getFilteredMapNames();
 
-		// "Choose Start Map" (C): persist the selected map as the fresh-start map.
+		// "Choose Start Map" (Home): persist the selected map as the fresh-start map.
 		// localStorage is used (not the save file) so it survives save expiry and
 		// applies to brand-new games. Confirmation is shown in the filter row.
-		if (InputManager.isKeyPressed(Key.C)) {
+		// WHY Home (not C): letters are reserved for the type-ahead filter (see the
+		// filter-keys note below); Home is a natural mnemonic for "starting place".
+		if (InputManager.isKeyPressed(Key.Home)) {
 			const sel = filtered[this.mapBrowserCursor];
 			if (sel) {
 				localStorage.setItem("bobsgame_startmap", sel);
@@ -2776,8 +2778,10 @@ export class WorldScene extends Scene {
 			return;
 		}
 
-		// Favorites (F): toggle the selected map in the favorites shortlist.
-		if (InputManager.isKeyPressed(Key.F)) {
+		// Favorites (Space): toggle the selected map in the favorites shortlist.
+		// Space is free here (travel uses Enter/gamepad-A, not the Space-carrying
+		// isActionPressed), so it cannot collide with the letter filter.
+		if (InputManager.isKeyPressed(Key.Space)) {
 			const sel = filtered[this.mapBrowserCursor];
 			if (sel) {
 				this.toggleMapFavorite(sel);
@@ -2786,8 +2790,8 @@ export class WorldScene extends Scene {
 			return;
 		}
 
-		// View mode (V): cycle All -> Favorites -> Recent.
-		if (InputManager.isKeyPressed(Key.V)) {
+		// View mode (Tab): cycle All -> Favorites -> Recent.
+		if (InputManager.isKeyPressed(Key.Tab)) {
 			this.mapBrowserView =
 				this.mapBrowserView === "all"
 					? "favorites"
@@ -2812,6 +2816,12 @@ export class WorldScene extends Scene {
 		// Type-ahead: build the filter from the A-Z / 0-9 key set each frame.
 		// (InputManager has no getPrintableKeysPressed API; we probe the keys that
 		// can appear in map names directly.)
+		// DESIGN RULE: a-z0-9 are the filter's EXCLUSIVE keys. Every map-browser
+		// action (travel/start/favorite/view/nav) must use a NON-alphanumeric key
+		// (Enter, Home, Space, Tab, arrows, PgUp/PgDn, Esc, Backspace). isKeyPressed
+		// CONSUMES the key on read, so an earlier letter-reading handler would starve
+		// the filter — e.g. typing "SCHOOL"/"TOWN" once triggered nav/actions instead
+		// of searching. Keep all action keys disjoint from this set.
 		for (const k of WorldScene.MAP_BROWSER_FILTER_KEYS) {
 			if (InputManager.isKeyPressed(k as Key)) {
 				this.mapBrowserFilter += k;
@@ -2820,10 +2830,18 @@ export class WorldScene extends Scene {
 			}
 		}
 
-		if (InputManager.isUpPressed() || InputManager.isKeyPressed(Key.Up)) {
+		// NOTE: use bare arrows + gamepad dpad (NOT isUpPressed/isDownPressed) —
+		// those helpers also read W/S, which are filter letters and must stay free.
+		if (
+			InputManager.isGamepadButtonPressed(GamepadButton.DPadUp, 0) ||
+			InputManager.isKeyPressed(Key.Up)
+		) {
 			this.mapBrowserCursor = Math.max(0, this.mapBrowserCursor - 1);
 		}
-		if (InputManager.isDownPressed() || InputManager.isKeyPressed(Key.Down)) {
+		if (
+			InputManager.isGamepadButtonPressed(GamepadButton.DPadDown, 0) ||
+			InputManager.isKeyPressed(Key.Down)
+		) {
 			this.mapBrowserCursor = Math.min(
 				Math.max(0, filtered.length - 1),
 				this.mapBrowserCursor + 1,
@@ -2839,7 +2857,12 @@ export class WorldScene extends Scene {
 			);
 		}
 
-		if (InputManager.isActionPressed() || InputManager.isKeyPressed(Key.Enter)) {
+		// Travel: isStartPressed() (Enter) + gamepad A. Deliberately NOT
+		// isActionPressed() — that reads Space and Z (letters the filter needs).
+		if (
+			InputManager.isStartPressed() ||
+			InputManager.isGamepadButtonPressed(GamepadButton.A, 0)
+		) {
 			const target = filtered[this.mapBrowserCursor];
 			if (target) {
 				this.closeMapBrowser();
