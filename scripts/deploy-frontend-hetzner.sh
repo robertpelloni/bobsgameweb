@@ -42,7 +42,10 @@ fi
 
 if [[ "$FRONTEND_FULL_SYNC" == "1" ]]; then
   echo "=== Uploading FULL dist/renderer/ directory to Hetzner ==="
-  tar -C dist/renderer -czf - . | "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "tar xzf - -C '$FRONTEND_REMOTE_PATH'"
+  # Never ship the server-side LanceDB vector memory (data/lancedb) to the public webroot — it is
+  # AI/embeddings data the browser never fetches (the Node server reads it from data/lancedb).
+  # The vite stripServerData() plugin also removes it post-build; this exclude is belt-and-braces.
+  tar -C dist/renderer --exclude='lancedb' -czf - . | "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "tar xzf - -C '$FRONTEND_REMOTE_PATH'"
 else
   echo "=== Uploading code bundle (index.html + assets/) to Hetzner ==="
   tar -C dist/renderer -czf - index.html assets | "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "rm -rf '$FRONTEND_REMOTE_PATH/assets' && mkdir -p '$FRONTEND_REMOTE_PATH/assets' && tar xzf - -C '$FRONTEND_REMOTE_PATH'"
