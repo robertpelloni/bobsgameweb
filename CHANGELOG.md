@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v3.1.41 - 2026-12-08 - Test integrity + roadmap accuracy
+
+### Fixed
+- **Placeholder test eliminated (`physics-stress.test.ts`)**: was a pure timing benchmark whose "performance target" was only a console.log - it could never fail, so the suite showed green even if the solver produced NaN or flung bodies to Infinity. Rewrote with 9 hard physical-invariant assertions (no NaN, no Infinity, no body escaping a sanity bound, `bodyCount` stable, a dropped body settles on a floor without tunneling), the standard `passed`/`failed` harness, and `process.exit(1)` on failure. The timing report remains as informational output.
+
+### Docs
+- ROADMAP.md: marked the Phase 7 real-world map browser complete (verified implemented via `MapBrowserModel.ts` + `MapBrowserView`; the unchecked box was stale).
+- TODO.md: closed the placeholder-test gap item (physics-stress fixed; shop-config was already an honest 3-assertion gate).
+
+
 ## v3.1.39 - 2026-12-08 - Revert render-layering experiment
 
 ### Fixed
