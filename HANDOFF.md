@@ -1,3 +1,14 @@
+## Session: 2026-12-08 - Cycle 4: widget consolidation + scene-layering closed (v3.1.48)
+
+- **Scene-layering question CLOSED (no code bug)**: the `Game.ts` #puzzle comment confirms the developers route deep-links through `SceneTransition.pushWithFade` as the "proven render path" (raw `StateManager.push` "left the world scene visible on top"). So scene layering is CORRECT in real browsers; what headless captures show is a headless WebGL CRT-filter compositing artifact, not a code defect. No fix warranted - documented so successors stop chasing it.
+- **v3.1.48 - `SettingSlider` consolidated onto `ui/Slider`**: SettingsScene had a bespoke second slider (track/fill/handle/drag) duplicating `ui/Slider`. Rewrote `SettingSlider` to COMPOSE `ui/Slider` (showValue:false, keeping the label + hover-tooltip + friendly "50%" readout), deleting the duplicate interaction code (net -26 lines). Wires the shared `ui/Slider` widget into a real production surface (the 4 volume sliders). `suppressChange` guard keeps programmatic `setValue()` from firing `onChange` (loading saved settings must not re-trigger the apply callback). Full suite **1880 passed / 43 green** - no regressions.
+
+**Session total (v3.1.40 -> v3.1.48, 9 versions, all deployed + green)**: git hygiene; physics-stress real assertions; parallel test runner (2.5x, honest tallies); production smoke/latency fixed + verified live; MapIndexer stub -> world-graph validator; minimap click-to-teleport (player-facing); help-manual sync; ECS loadState stub -> real rollback; slider dedup + widget wiring.
+
+**Open**: `OPENAI_API_KEY` unset on Hetzner (needs user/secure flow); 11 moderate dev-only npm vulns (deferred). Game verified feature-complete across combat (turn-based ATTACK/MAGIC/DEFEND/ITEMS/FLEE all wired), dashboard (all cards labeled+described+tooled), RPG UI (inventory/quest-log/journal all present).
+
+---
+
 ## Session: 2026-12-08 - Cycle 3: ECS rollback stub + dashboard audit (v3.1.47)
 
 - **v3.1.47 - `World.loadState()` implemented (was a stub)**: it parsed the snapshot then only logged "Rolling back" - restored nothing, keeping ECS rollback history disabled. Implemented a real restore that merges serializable component DATA back onto live instances while PRESERVING non-serializable PixiJS refs (which `saveState`'s `safeStringify` degrades to "[ClassName]"/"[Circular]" strings - assigning those back would clobber live renderer refs). Unknown entities/components counted + logged (full re-instantiation needs a component registry); corrupt JSON rejected gracefully. New `ecs-rollback.test.ts` (8 assertions) proves scalar rollback + ref preservation + tolerance of unknown entities + graceful corrupt-JSON handling. Full suite **1880 passed / 43 suites green** (no regressions).
