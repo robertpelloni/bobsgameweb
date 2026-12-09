@@ -230,6 +230,13 @@ export class Game extends EventEmitter<GameEvents> {
 					// run the fade/layer setup and left the world scene visible on top.
 					await StateManager.push(this.mainMenuScene!);
 					await SceneTransition.pushWithFade(this.app, new PuzzleScene(puzzleConfig));
+					// DEBUG: dump the real scene stack so QA can confirm what is actually
+					// current/rendered (screenshot alone cannot identify the active scene).
+					{
+						const sm = StateManager as unknown as { stack?: { name?: string }[]; current?: { name?: string } };
+						console.log("[Game] #puzzle stack:", JSON.stringify(sm.stack?.map((s) => s.name)), "current:", sm.current?.name);
+						(window as unknown as { __bg?: unknown }).__bg = { StateManager };
+					}
 				} catch (e) {
 					console.error("[Game] #puzzle deep link error:", e);
 					this.showMainMenu();
