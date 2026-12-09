@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## v3.1.35 - 2026-12-08 - Feature: GWEN/TWL widget toolkit (rich controls)
+
+### Added
+
+New GWEN/TWL-style controls in `src/renderer/ui/`, matching the existing `Button` convention (EventEmitter + `readonly container` + `Required<Style>` + `draw()` + `setupEvents()`), completing the toolkit beyond the basics:
+
+- **`Slider`** - continuous range control (drag + step snapping + global pointer tracking) for volume/gravity/opacity/zoom/difficulty. Uses `globalpointer*` events so the thumb tracks outside bounds without reaching for the untyped `container.stage`.
+- **`ProgressBar`** - passive read-only meter (HP/XP/load/level), `eventMode: 'none'` so it never steals pointer events.
+- **`RadioButton` + `RadioGroup`** - mutually-exclusive choice (2-5 visible options); RadioGroup owns single-selection so selecting one deselects siblings.
+- **`ListBox`** - scrollable, selectable list (template/entity/layer pickers for the editors) with clip-mask viewport, mouse-wheel scrolling, hover/selection highlight. Centralizes the scroll+select logic the editors were duplicating.
+
+### Fixed
+
+- **`ui/index.ts` barrel was incomplete**: `Checkbox`, `Dropdown`, `TextInput`, `Tooltip` existed but weren't exported (callers deep-imported). Now exports the full set + all new rich controls.
+
+
 ## v3.1.34 - 2026-12-08 - QA: puzzle-render telemetry + debug handle
 
 ### Diagnosed
