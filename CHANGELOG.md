@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v3.1.36 - 2026-12-08 - Feature: Widget Gallery scene (#widgets deep-link)
+
+### Added
+
+- **`WidgetGalleryScene`** (`src/renderer/scenes/WidgetGalleryScene.ts`) - a live showcase of the full GWEN/TWL toolkit (Button, Checkbox, Dropdown, TextInput, Slider, ProgressBar, RadioGroup, ListBox) with interactive data flow (Slider drives the ProgressBar) and an on-screen event log so QA can confirm events fire, not just pixels. Doubles as the visual-QA harness for the toolkit before wiring controls into production scenes/editors.
+- **`#widgets` deep-link** in `Game.ts` (matches the `#editor`/`#puzzle` pattern) so QA and users can jump straight to the gallery deterministically.
+
+
 ## v3.1.35 - 2026-12-08 - Feature: GWEN/TWL widget toolkit (rich controls)
 
 ### Added

@@ -250,6 +250,21 @@ export class Game extends EventEmitter<GameEvents> {
 					console.error("[Game] #editor deep link error:", e);
 					this.showMainMenu();
 				}
+			} else if (hash === "#widgets") {
+				// Deep link: live GWEN/TWL widget toolkit showcase (visual QA + demo).
+				console.log("[Game] Deep link: loading WidgetGalleryScene directly");
+				try {
+					const { WidgetGalleryScene } = await import("./scenes/WidgetGalleryScene");
+					await StateManager.push(this.mainMenuScene!);
+					await SceneTransition.pushWithFade(this.app, new WidgetGalleryScene({
+						name: "widget-gallery",
+						app: this.app,
+						camera: this._camera,
+					}));
+				} catch (e) {
+					console.error("[Game] #widgets deep link error:", e);
+					this.showMainMenu();
+				}
 			} else if (hash === "#world") {
 				console.log("[Game] Deep link: loading WorldScene directly (with Dashboard base scene)");
 				const { WorldScene } = await import("./scenes/WorldScene");
