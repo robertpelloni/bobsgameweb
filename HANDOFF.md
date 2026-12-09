@@ -1,3 +1,17 @@
+## Session: 2026-12-08 - Cycle 2: stub-elimination + player-facing feature (v3.1.44 - v3.1.46)
+
+**Continued the autonomous-execution directive. This cycle (after the Cycle 1 hardening pass v3.1.40-43):**
+
+- **v3.1.44 - MapIndexer stub -> real validator**: `indexLegacyAssets()` was a `console.log` stub. Implemented a real world-graph integrity scanner (broken destinations / unverified destinations / dangling arrivals / unreachable maps) returning a testable summary. Honesty guard: the 280-map corpus is async-fetched and empty in bare Node/tsx, so unconfirmable destinations are reported "unverified" (not fabricated as "broken"). New `map-indexer.test.ts` (7 assertions) asserts the no-false-broken-links invariant. Real data surfaced: 11 maps with door graphs / 19 doors / 3 refs to `TOWNOutsideNeighborhood` (real maps outside the loaded door subset).
+- **v3.1.45 - Minimap click-to-teleport**: the minimap was decorative; now clicking any walkable spot fast-travels the player there. Inverts `minimapScale` (captured in `updateMinimap`) to recover the clicked tile, spirals to the nearest walkable tile (mirrors minimap floor coloring), centers the player transform on it. Fills the ROADMAP Phase 7 "Real World Exploration" in-map-movement gap.
+- **v3.1.46 - Help manual sync**: documented the minimap fast-travel control in HelpScene per the manual-sync requirement.
+
+**Verification**: full suite **1872 passed / 42 suites green** (map-indexer added 7 assertions + 1 suite; no regressions). All versions built (vite 1.2-2.1s), typecheck clean, deployed to Hetzner, healthz `{"version":"3.1.46","ok":true}`.
+
+**Carried over (unresolved)**: the scene-layering/CRT-filter capture artifact (see Cycle 1 entry - deferred, needs a focused pass; real browser is fine). `OPENAI_API_KEY` still unset on Hetzner (needs user/secure flow).
+
+---
+
 ## Session: 2026-12-08 - Autopilot hardening pass (v3.1.40 - v3.1.43)
 
 **Scope**: Executed the autonomous-execution directive's actionable parts for bobsgameweb (repo sanitization, test integrity, build pipeline, exhaustive production testing, docs). Skipped non-applicable boilerplate (Muse.ai / Edge CDP :9222 / system tray / ${CWD} portfolio - not present in this environment).
