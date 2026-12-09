@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.48 - 2026-12-08 - Consolidate duplicate slider onto ui/Slider (widget wired to production)
+
+### Changed
+- **`SettingSlider` (SettingsScene) now composes `ui/Slider`** instead of carrying its own bespoke track/fill/handle/drag copy. This removes the duplicated slider-interaction logic (the second full slider implementation in the codebase) and wires the shared `ui/Slider` widget into a real production surface (the four volume sliders). The label + hover-tooltip + friendly "50%" readout are preserved (ui/Slider runs with `showValue:false` so it doesn't show a raw decimal). A `suppressChange` guard keeps programmatic `setValue()` from firing `onChange` (loading saved settings must not re-trigger the apply callback), matching prior behavior.
+
+
 ## v3.1.47 - 2026-12-08 - Implement ECS World.loadState() (was a stub)
 
 ### Changed

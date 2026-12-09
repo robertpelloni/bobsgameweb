@@ -23,6 +23,7 @@ import { StateManager } from "../state/StateManager";
 import { SceneTransition } from "../state/SceneTransition";
 import { ToastManager } from "../ui/ToastManager";
 import { Tooltip } from "../ui/Tooltip";
+import { Slider } from "../ui/Slider";
 
 export interface SettingsSceneConfig extends SceneConfig {
 	onBack?: () => void;
@@ -34,17 +35,16 @@ export interface SettingsSceneConfig extends SceneConfig {
 
 class SettingSlider {
 	readonly container: Container;
-	private track: Graphics;
-	private fill: Graphics;
-	private handle: Graphics;
+	/** Canonical shared slider (ui/Slider) - replaces a bespoke track/handle/drag copy. */
+	private uiSlider: Slider;
 	private valueText: Text;
 	private _value: number;
 	private _min: number;
 	private _max: number;
-	private dragging = false;
-	private readonly trackX = 148;
-	private readonly trackWidth = 175;
 	private onChange: (value: number) => void;
+	/** Guard so a programmatic setValue() does NOT fire onChange (matches prior behavior:
+	 *  loading a saved setting should not re-trigger the save/apply callback). */
+	private suppressChange = false;
 
 	constructor(
 		labelText: string,
@@ -56,13 +56,14 @@ class SettingSlider {
 		onChange: (value: number) => void,
 	) {
 		this.container = new Container();
-		this._value = Math.max(min, Math.min(max, value));
 		this._min = min;
 		this._max = max;
+		this._value = Math.max(min, Math.min(max, value));
 		this.onChange = onChange;
 
+		// Label + hover tooltip (unchanged behavior).
 		const label = new Text({
-			text: `${labelText}  ⓘ`,
+			text: `${labelText}  \u2139`,
 			style: new TextStyle({
 				fill: "#d4e2f4",
 				fontSize: 14,
@@ -79,20 +80,33 @@ class SettingSlider {
 		label.on("pointerout", () => tooltip.hide());
 		this.container.addChild(label);
 
-		this.track = new Graphics();
-		this.track.roundRect(this.trackX, 4, this.trackWidth, 10, 5);
-		this.track.fill({ color: 0x1b2842 });
-		this.track.stroke({ color: 0x3d5a80, width: 1.5 });
-		this.container.addChild(this.track);
+		// Canonical slider (ui/Slider) owns the track/handle/drag interaction.
+		// showValue:false because we render a friendlier percentage to the right instead.
+		this.uiSlider = new Slider(this._value, {
+			width: 175,
+			height: 20,
+			min,
+			max,
+			step: (max - min) / 100,
+			showValue: false,
+			trackColor: 0x1b2842,
+			trackColorFilled: 0x4499ff,
+			thumbColor: 0xffffff,
+			thumbRadius: 7,
+			borderColor: 0x3d5a80,
+			borderWidth: 1.5,
+		});
+		this.uiSlider.container.position.set(148, 2);
+		this.uiSlider.on("change", (v: number) => {
+			this._value = v;
+			this.updateValueText();
+			if (!this.suppressChange) this.onChange(v);
+		});
+		this.container.addChild(this.uiSlider.container);
 
-		this.fill = new Graphics();
-		this.container.addChild(this.fill);
-
-		this.handle = new Graphics();
-		this.container.addChild(this.handle);
-
+		// Percentage readout to the right of the track (e.g. "50%").
 		this.valueText = new Text({
-			text: `${Math.round(this._value * 100)}%`,
+			text: `${Math.round(((this._value - min) / (max - min)) * 100)}%`,
 			style: new TextStyle({
 				fill: "#88ccff",
 				fontSize: 12,
@@ -100,68 +114,22 @@ class SettingSlider {
 				fontWeight: "bold",
 			}),
 		});
-		this.valueText.position.set(this.trackX + this.trackWidth + 12, 2);
+		this.valueText.position.set(148 + 175 + 12, 2);
 		this.container.addChild(this.valueText);
-
-		this.updateVisuals();
-
-		this.track.eventMode = "static";
-		this.track.cursor = "pointer";
-		this.track.on("pointerover", (e) => tooltip.show(e.global.x, e.global.y, tooltipText));
-		this.track.on("pointerout", () => tooltip.hide());
-		this.track.on("pointerdown", (e) => {
-			const local = this.track.toLocal(e.global);
-			this.setValueFromX(local.x - this.trackX);
-			this.dragging = true;
-		});
-
-		this.handle.eventMode = "static";
-		this.handle.cursor = "grab";
-		this.handle.on("pointerdown", () => {
-			this.dragging = true;
-		});
-
-		this.container.eventMode = "static";
-		this.container.on("globalpointermove", (e) => {
-			if (!this.dragging) return;
-			const local = this.track.toLocal(e.global);
-			this.setValueFromX(local.x - this.trackX);
-		});
-		const stopDrag = () => {
-			this.dragging = false;
-		};
-		this.container.on("pointerup", stopDrag);
-		this.container.on("pointerupoutside", stopDrag);
 	}
 
-	private setValueFromX(relX: number): void {
-		const pct = Math.max(0, Math.min(1, relX / this.trackWidth));
-		this._value = this._min + pct * (this._max - this._min);
-		this.updateVisuals();
-		this.onChange(this._value);
-	}
-
-	private updateVisuals(): void {
+	private updateValueText(): void {
 		const pct = (this._value - this._min) / (this._max - this._min);
-		const fillW = Math.max(0, pct * this.trackWidth);
-
-		this.fill.clear();
-		if (fillW > 0) {
-			this.fill.roundRect(this.trackX, 4, fillW, 10, 5);
-			this.fill.fill({ color: 0x4499ff });
-		}
-
-		this.handle.clear();
-		this.handle.circle(this.trackX + fillW, 9, 7);
-		this.handle.fill({ color: 0xffffff });
-		this.handle.stroke({ color: 0x4499ff, width: 2 });
-
 		this.valueText.text = `${Math.round(pct * 100)}%`;
 	}
 
 	setValue(v: number): void {
 		this._value = Math.max(this._min, Math.min(this._max, v));
-		this.updateVisuals();
+		// Programmatic set must not fire onChange (e.g. loading saved settings).
+		this.suppressChange = true;
+		this.uiSlider.value = this._value;
+		this.suppressChange = false;
+		this.updateValueText();
 	}
 }
 
