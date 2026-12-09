@@ -55,7 +55,16 @@
 - [x] **SharedArrayBufferRing (`v3.0.95`)**: Zero-copy worker ring for 100-player rooms.
 - [x] **PuzzleScene integration (`v3.0.96`)**: Ghost race Sprint mode + shared grid ring multiplayer.
 
+## Completed (`v3.1.50` – `v3.1.52`) — UI Parity & Variation Framework
+- [x] **UI Parity framework (`v3.1.50`)**: `src/shared/UIParity.ts` display-mode store (`parity`|`innovation`, persisted) + `MainMenuScene` card `tier` gating + "Display Mode – Parity ⇄ Innovation" switch. 14 parity cards (competitor-matching: Play/Multiplayer/Leaderboard/Settings/Help), 29 advanced hidden by default. `UI_PARITY.md` = element-by-element parity spec + competing-product reference map + variation/UX-lab framework.
+- [x] **A/B Variation harness (`v3.1.51`)**: `src/shared/UIVariants.ts` per-surface named layout variants (persisted, switchable) + dashboard grid⇄list layout (gridCols 3→1) + "Dashboard Layout – Grid / List" toggle. Independent of UIParity (Parity = WHAT shows; UIVariants = HOW it lays out).
+- [x] **LanceDB deploy-leak fix (`v3.1.51`–`v3.1.52`)**: `data/lancedb` (2.2 GB server-side AI vector DB) was shipping to the public webroot via `publicDir: 'data'` copy → 772 MB deploy tars (upload timeouts) + public exposure of embeddings. New `stripServerData()` vite plugin strips it from the client bundle (dist 2.5 GB→273 MB, deploy tars 39 MB). Removed stray webroot `lancedb/` (server reads its own at `/opt/bobsgameweb/data/lancedb`).
+
 ## Remaining Tasks
+- [ ] **Extend UI variation harness** — more layout variants per element (sidebar vs tabs, compact vs detailed), A/B across more surfaces to learn the clearest layouts.
+- [ ] **Parity on mobile + whitelabel** — apply `UIParity`/`UIVariants` gates to the wrapped/native app + branded pages (theme tokens swap per brand; element set identical).
+- [ ] **Relocate `data/lancedb` out of `publicDir`** — proper long-term fix (move to `server-data/lancedb`, repoint `server/index.js`) so it can never be copied into a client build (currently belt-and-braces via `stripServerData()` + deploy-tar exclude).
+- [ ] **Refine per-surface parity baselines** — tighten which competitors each surface matches (game → platform → editor).
 - [ ] **IDEAS.md #7: BQt Native Bridge** — C++ side effort (TS WebSocket layer ready).
 - [ ] **WebGPULighting runtime integration** — Wire into LightingSystem with WebGPU/WebGL2 toggle.
 - [ ] **SharedArrayBufferRing opponent rendering** — Feed GridRingReader into PuzzleScene multi-opponent renderer.

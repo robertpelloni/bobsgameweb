@@ -1,3 +1,41 @@
+## Session: 2026-07-09 - UI Parity & Variation Framework + LanceDB deploy-leak fix (-> v3.1.52)
+
+**Theme this cycle: the customer-facing UI parity & innovation vision.** Robert's directive: every
+customer-facing surface (web UI, web client, mobile, whitelabel) must be visually & functionally
+equivalent element-by-element to comparable competing products BY DEFAULT, while every feature that
+surpasses / is unique to competitors is preserved but hidden behind a switch. Plus: implement the
+SAME element in multiple ways to A/B layouts and learn which is most intuitive.
+
+- **UI Parity framework (`src/shared/UIParity.ts` + `MainMenuScene` + `UI_PARITY.md`)**: display-mode
+  store (`parity`|`innovation`, persisted, toggle/visible(tier)/onChange). Each dashboard card carries
+  `tier` (parity|advanced); untagged defaults to parity (never accidentally hide a competitor feature).
+  14 parity cards (Play/Multiplayer/Leaderboard/Settings/Help matching Tetris-class + platform menus),
+  29 advanced (RPG, combat, editors, demos) hidden by default. A "Display Mode - Parity / Innovation"
+  switch flips modes. `UI_PARITY.md` = the element-by-element parity spec + competing-product reference
+  map (Tetris/Roblox/GameMaker/Construct/Defold/Phaser/Love/RPG Maker) + the variation/UX-lab framework.
+- **A/B Variation harness (`src/shared/UIVariants.ts` + `MainMenuScene`)**: per-surface named layout
+  variants (persisted, switchable) so the SAME element renders multiple ways. Demonstrated: dashboard
+  cards render as responsive grid OR single-column list (gridCols 3->1), flipped by a "Dashboard
+  Layout - Grid / List" toggle. Independent of UIParity (Parity = WHAT shows; UIVariants = HOW it lays
+  out). Removed dead `_isHovered` write-only state.
+- **CRITICAL FIX - LanceDB was shipping to the public webroot**: `vite.config.ts` `publicDir: 'data'`
+  is double-duty (client assets AND the server's `data/lancedb` storage read by `server/index.js`
+  `lancedb.connect(...)`). The 2.2 GB server-side AI vector DB was copied into `dist/renderer/lancedb`
+  and deployed to `/srv/www/bobsgame.com` -> 772 MB deploy tars (upload timeouts) + public exposure of
+  embeddings. Fixes: (1) new `stripServerData()` vite plugin (`closeBundle`) deletes
+  `dist/renderer/lancedb` after the publicDir copy so it can NEVER leak; (2) deploy tars exclude
+  lancedb (39 MB now); (3) moved the stray webroot `lancedb/` to a /root backup (server reads its own
+  at `/opt/bobsgameweb/data/lancedb`, so the webroot copy was pure waste). dist/renderer 2.5 GB -> 273
+  MB. **Successors: never let `data/lancedb` reach the webroot; the proper long-term fix is to move it
+  out of `publicDir` entirely and repoint the server path.**
+- **Version governance**: repo's real version is `bobsgameweb/VERSION.md` (v3.1.52); the umbrella `bg/*`
+  docs carry retired `2.1.x` / `3.0.96` refs. Don't regress VERSION.md below the CHANGELOG top entry.
+
+Verified: vite build clean (only a chunk-size warning), CDP audit 7/7 routes PASS (0 errors), webroot
+757 MB (was 2.5 GB), deploys 39 MB. Committed + pushed (main/master) + deployed to /srv/www/bobsgame.com.
+
+---
+
 ## Session: 2026-12-08 - Cycle 4: widget consolidation + scene-layering closed (v3.1.48)
 
 - **Scene-layering question CLOSED (no code bug)**: the `Game.ts` #puzzle comment confirms the developers route deep-links through `SceneTransition.pushWithFade` as the "proven render path" (raw `StateManager.push` "left the world scene visible on top"). So scene layering is CORRECT in real browsers; what headless captures show is a headless WebGL CRT-filter compositing artifact, not a code defect. No fix warranted - documented so successors stop chasing it.
