@@ -57,7 +57,7 @@ export class Game extends EventEmitter<GameEvents> {
 
 		// Initialize Post-processing
 		this.crtFilter = PostProcessing.createCRTFilter();
-		this.worldContainer.filters = [this.crtFilter];
+		this.app.stage.filters = [this.crtFilter];
 
 		this._camera = new Camera(this.worldContainer, {
 			viewportWidth: app.screen.width,
