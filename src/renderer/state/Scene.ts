@@ -29,6 +29,8 @@ export abstract class Scene<T extends SceneConfig = SceneConfig> implements Stat
 
   async onEnter(): Promise<void> {
     this.app.stage.addChild(this.container);
+    // Render scene layers above the world (see Game.ts worldContainer zIndex=0).
+    this.container.zIndex = 10;
     await this.create();
   }
 
