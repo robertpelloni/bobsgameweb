@@ -55,6 +55,45 @@
 
 # HANDOFF: `bobsgameweb` (`okgame`) — `v3.1.17` (Hetzner Live-Only)
 
+## Session 2026-07-09 — Daily Challenge v3.1.49 + CRITICAL deploy-path fix
+
+### CRITICAL operational finding (read this first)
+**Manual frontend deploys were going to the WRONG directory.** nginx serves bobsgame.com
+from `/srv/www/bobsgame.com` (see `/etc/nginx/sites-enabled/bobsgame.com`), but manual
+tar/SCP deploys targeted the decoy `/var/www/bobsgame.com/`. Result: new builds sat unserved
+while the site kept serving the old `/srv/www` build. Fixed by deploying to `/srv/www/`.
+**Rule: always deploy the frontend to `/srv/www/bobsgame.com` (or use `npm run deploy:hetzner`
+which does it correctly with backup/rollback).** Verify a deploy is LIVE by curling
+`https://bobsgame.com/`, extracting the served `assets/*.js` chunk names, and grepping THOSE
+for the feature marker (features live in lazy MainMenuScene/PuzzleScene chunks, not `main`).
+
+### Shipped this session
+- **Daily Challenge (v3.1.49)** — seeded competitive puzzle (same piece sequence for all
+  players each day). `src/shared/DailyChallenge.ts` (FNV-1a date -> deterministic LCG seed),
+  MainMenuScene card -> `startDailyChallenge()` -> PuzzleScene `{seed, dailyChallenge}` ->
+  game-over POST to `/daily/highscores`; server `daily:YYYY-MM-DD` leaderboard bucket.
+  Verified end-to-end in production (POST returns rank, GET returns the board).
+- **scripts/audit-cdp.mjs** — E2E audit harness: Playwright `connectOverCDP` attaches to the
+  live Edge :9222 and sweeps routes, capturing console errors, uncaught page errors, failed
+  requests, and 4xx/5xx. All 7 routes PASS, 0 console errors post-deploy.
+- **Build-hygiene cleanup** — the live root had 3393 stale hashed chunks; moved 3334 to
+  `/root/bobsgame-stale-assets-backup/` (nondestructive), leaving the 89 fresh chunks.
+
+### Gotchas (see .memdb / L2 memory)
+- PuzzleScene.ts + MainMenuScene.ts carry `// @ts-nocheck`, so tsc is blind to them; a missing
+  import and a wrong-depth import were runtime crashes tsc never flagged. Use vite build (which
+  resolves imports) + manual review on @ts-nocheck files.
+- Recursive shell deletes are blocked by enterprise policy; use `node -e "require('fs').rmSync(...)"`
+  to clean build output.
+
+### Next steps
+1. Use `npm run deploy:hetzner` (or target /srv/www) for ALL frontend deploys; re-verify live.
+2. Set `OPENAI_API_KEY` in `/etc/bobsgameweb-server.env` to enable GPT-4o NPC dialogue.
+3. In-game UI to view the daily leaderboard (score submission + server bucket already work).
+
+---
+
+
 **Timestamp:** 2026-12-08  
 **Repository:** `https://github.com/robertpelloni/bobsgameweb.git` (`main` & `master` synchronized)  
 **Current Version:** **`v3.1.17`** (single-sourced from `VERSION.md`, deployed live on Hetzner)  

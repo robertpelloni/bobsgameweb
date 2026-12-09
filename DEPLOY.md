@@ -1,5 +1,16 @@
 # Deployment Guide: `bobsgameweb` — Hetzner Live Only (`bobsgame.com` & `ws.bobsgame.com`)
 
+> **CRITICAL — frontend deploy path:** Deploy the built frontend to **`/srv/www/bobsgame.com`**
+> (this is what nginx serves for bobsgame.com). Do **NOT** use `/var/www/bobsgame.com/` — that
+> directory exists but is a decoy that is not served. Prefer `npm run deploy:hetzner`
+> (`scripts/deploy-with-rollback.sh`), which targets `/srv/www/bobsgame.com` correctly and does
+> backup/rollback. Backend is `/opt/bobsgameweb/server/index.js` (systemd `bobsgameweb-server`).
+> After deploying, verify it is LIVE: curl `https://bobsgame.com/`, pull the served `assets/*.js`
+> names, and grep them for your feature marker (features are in lazy MainMenuScene/PuzzleScene
+> chunks). See `scripts/audit-cdp.mjs` for an automated end-to-end verification.
+
+
+
 > **Policy (`v3.0.36+`):** `bobsgameweb` operates **exclusively against live Hetzner Cloud** (`https://bobsgame.com` frontend and `https://ws.bobsgame.com` unified multiplayer + REST + Generative AI backend). **Do not run or configure local servers.**
 
 ---
