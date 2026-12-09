@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## v3.1.53 — 2026-07-09
+**Relocate LanceDB out of the client publicDir (root-cause fix).**
+
+- Moved `data/lancedb` -> `server-data/lancedb` (14679 files, recorded as clean git renames — size
+  neutral, blobs already tracked, no data loss). `publicDir: 'data'` no longer contains the 2.2 GB
+  server-side AI vector DB, so a clean `vite build` can NEVER copy it into the client bundle.
+- `server/index.js`: LanceDB connect now prefers `server-data/lancedb` and falls back to legacy
+  `data/lancedb` (explicit `fs.existsSync`, since `connect()` would silently create an empty dir
+  and lose memories). Keeps the Hetzner server (lancedb at `data/lancedb`) working unchanged.
+- Triple protection now: (1) out of publicDir, (2) vite stripServerData() plugin, (3) deploy-tar
+  `--exclude`. Verified: data/ + dist/renderer both have zero lancedb, dist 273 MB, build clean.
+- NOTE for maintainer: the 2.2 GB LanceDB is 77% of the git repo (14679/19074 tracked files) and is
+  the cause of slow pushes. It is runtime vector data, not source. Consider untracking it (keep a
+  disk backup) for repo health — left tracked per the databases-tracked policy, decision deferred.
+
 ## v3.1.52 — 2026-07-09
 **Permanent LanceDB leak fix: strip server-only data from the client bundle at build time.**
 

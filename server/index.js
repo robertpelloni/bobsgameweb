@@ -70,7 +70,15 @@ let memoriesTable = null;
 	try {
 		const mod = await import("@lancedb/lancedb");
 		lancedb = mod.default || mod;
-		const db = await lancedb.connect(path.resolve(__dirname, "..", "data", "lancedb"));
+		// Prefer `server-data/lancedb` — moved OUT of the client `publicDir: 'data'` so a clean
+		// `vite build` can never copy the ~2.2 GB vector memory into the shipped web bundle.
+		// Fall back to legacy `data/lancedb` for deployments that still keep it there (e.g. the
+		// Hetzner server at `/opt/bobsgameweb/data/lancedb`). `connect()` will CREATE a missing dir
+		// (silently losing memories), so we check existence explicitly rather than try/catch.
+		const serverDataLance = path.resolve(__dirname, "..", "server-data", "lancedb");
+		const legacyDataLance = path.resolve(__dirname, "..", "data", "lancedb");
+		const lancedbPath = fs.existsSync(serverDataLance) ? serverDataLance : legacyDataLance;
+		const db = await lancedb.connect(lancedbPath);
 		const tables = await db.tableNames();
 		// Prefer memories_v2 (clean table); fall back to memories (may have corrupted fragments)
 		const tableName = tables.includes("memories_v2") ? "memories_v2" : tables.includes("memories") ? "memories" : null;
