@@ -21,6 +21,7 @@ mkdirSync(OUT, { recursive: true });
 const shots = [
   { name: "05-puzzle-game", url: "/#puzzle" },
   { name: "07-editor", url: "/#editor" },
+  { name: "08-widget-gallery", url: "/#widgets" },
   { name: "01-boot-rpg", url: "/" },
   { name: "02-menu", url: "/#menu" },
 ];

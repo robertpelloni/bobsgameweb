@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.1.39 - 2026-12-08 - Revert render-layering experiment
+
+### Fixed
+
+- Reverted the v3.1.37/38 render-layering experiments (stage `sortableChildren`/zIndex and moving the CRT filter to `app.stage`) after the whole-stage filter rendered black. The prior behavior is restored: the game renders correctly in a real browser (scene layering in headless captures is a capture artifact tied to the CRT filter render pass, documented for a focused future pass).
+
+
 ## v3.1.36 - 2026-12-08 - Feature: Widget Gallery scene (#widgets deep-link)
 
 ### Added

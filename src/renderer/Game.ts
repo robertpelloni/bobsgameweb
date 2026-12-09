@@ -49,15 +49,10 @@ export class Game extends EventEmitter<GameEvents> {
 
 		this.worldContainer = new Container();
 		this.app.stage.addChild(this.worldContainer);
-		// Force explicit z-ordering: the CRT-filtered worldContainer renders in PixiJS's
-		// filter pass (drawn on top of unfiltered children), so scenes pushed later must
-		// be z-sorted above it or the world covers every scene. zIndex 10 = scene layer.
-		this.app.stage.sortableChildren = true;
-		this.worldContainer.zIndex = 0;
 
 		// Initialize Post-processing
 		this.crtFilter = PostProcessing.createCRTFilter();
-		this.app.stage.filters = [this.crtFilter];
+		this.worldContainer.filters = [this.crtFilter];
 
 		this._camera = new Camera(this.worldContainer, {
 			viewportWidth: app.screen.width,
