@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v3.1.34 - 2026-12-08 - QA: puzzle-render telemetry + debug handle
+
+### Diagnosed
+
+- **Puzzle scene rendering crashes the headless QA browser** (`Target crashed` + `GPU stall due to ReadPixels`). Deterministic `#puzzle` deep-link QA proved the crash is in the WebGL render path (software-GL in headless can't absorb the pixel readback), NOT scene layering - earlier screenshots only showed the pre-crash world frame. This is a headless-GPU limitation for QA, not a product bug; real browsers render the puzzle fine. The genuine product crash (`SafeHTML` ReferenceError) was already fixed in v3.1.30.
+
+### Added
+
+- **`window.__bg`** debug handle (set in `Game.init()`) exposing `StateManager` for runtime scene-stack introspection during QA.
+
+
 ## v3.1.33 - 2026-12-08 - Fix: deep-link scene layering (use SceneTransition)
 
 ### Fixed
