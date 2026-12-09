@@ -23,6 +23,7 @@
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { APP_VERSION, SERVER_URL } from "../../shared/Config";
 import { UIParity } from "../../shared/UIParity";
+import { UIVariants } from "../../shared/UIVariants";
 import { AudioManager } from "../audio/AudioManager";
 import type { GameMode } from "../data/HighScoreManager";
 import { InputManager, Key } from "../input/InputManager";
@@ -764,6 +765,19 @@ export class MainMenuScene extends Scene {
 				},
 			},
 			{
+				label: "Dashboard Layout \u2014 Grid \u21c4 List",
+				description: "A/B layout variant: the same cards as a grid or a single-column list.",
+				tooltip:
+					"The UIVariants A/B harness: renders the SAME dashboard cards two ways \u2014 a responsive multi-column grid or a single-column list \u2014 so we can compare clarity and promote the better layout. Persisted per user.",
+				section: "system",
+				tier: "parity",
+				action: () => {
+					const next = UIVariants.cycle("dashboard.layout", ["grid", "list"], "grid");
+					ToastManager.showInfo(`Dashboard layout: ${next.toUpperCase()}`);
+					this.buildLayout();
+				},
+			},
+			{
 				label: "Settings & Options",
 				description: "Unified Audio, WebGPU, HQ2X, Haptics & Profile",
 				tooltip:
@@ -1009,7 +1023,19 @@ export class MainMenuScene extends Scene {
 		const padX = 22;
 		const scrollbarGutter = 18;
 		const usableW = w - padX * 2 - scrollbarGutter;
-		this.gridCols = w >= 980 ? 3 : w >= 620 ? 2 : 1;
+		// A/B layout variant (UIVariants): the SAME dashboard cards rendered as a responsive grid
+		// (grid) or a single-column list (list) — two layouts of one element so we can compare clarity
+		// and promote the better one. gridCols is what distinguishes them.
+		const layout = UIVariants.get("dashboard.layout", "grid");
+		if (layout === "list") {
+			this.gridCols = 1;
+		} else if (w >= 980) {
+			this.gridCols = 3;
+		} else if (w >= 620) {
+			this.gridCols = 2;
+		} else {
+			this.gridCols = 1;
+		}
 		const gapX = 12;
 		const gapY = 10;
 		const cardW = Math.floor(
@@ -1461,12 +1487,10 @@ export class MainMenuScene extends Scene {
 		container.addChild(label);
 
 		let isActive = false;
-		let _isHovered = false;
 		let currentAccent = accentColor;
 
 		const redraw = (active: boolean, hovered: boolean, accentOverride?: number) => {
 			isActive = active;
-			_isHovered = hovered;
 			if (accentOverride !== undefined) currentAccent = accentOverride;
 			bg.clear();
 			bg.roundRect(0, 0, w, h, h / 2);

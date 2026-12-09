@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## v3.1.51 — 2026-07-09
+**A/B UI Variation Harness + critical LanceDB deploy-size fix.**
+
+- `src/shared/UIVariants.ts` (NEW): the A/B layout-variation harness — per-surface named layout
+  variants (persisted, switchable) so the SAME element can render multiple ways and we compare.
+  Independent of UIParity (which decides WHAT shows; UIVariants decides HOW it lays out).
+- MainMenuScene: dashboard cards render in a switchable **grid  list** layout (gridCols 3->1),
+  driven by `UIVariants.get('dashboard.layout')`. New 'Dashboard Layout - Grid / List' toggle card
+  next to the Display Mode switch. Removed dead `_isHovered` write-only state.
+- **FIX (critical):** `data/lancedb` (2.2 GB server-side AI vector DB) was being copied into the
+  client build (`publicDir: 'data'`) and shipped to the PUBLIC webroot — 772 MB deploys that timed
+  out + exposed embeddings. Deploys now exclude `lancedb` (38 MB tar). Moved the stray webroot
+  `lancedb/` out of `/srv/www/bobsgame.com` (server AI uses its own copy). Root cause: vite
+  `copyPublicDir` hydrates all of `data/` on first build; lancedb is server-only and must never
+  ship to clients.
+- UI_PARITY.md: documents the variation/UX-lab framework.
+
+Verified: vite build clean, CDP audit 7/7 PASS (0 errors), webroot 757 MB (was 2.5 GB), deploys 38 MB.
+
 ## v3.1.50 — 2026-07-09
 ### Added
 - **Daily Challenge leaderboard (real)** — LeaderboardScene gains a live "Daily Challenge" tab
