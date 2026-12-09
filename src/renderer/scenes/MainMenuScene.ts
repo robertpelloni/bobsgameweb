@@ -778,6 +778,19 @@ export class MainMenuScene extends Scene {
 				},
 			},
 			{
+				label: "Leaderboard Layout \u2014 Podium \u21c4 List",
+				description: "A/B layout variant: the ranking as an emphasized top-3 podium or dense rows.",
+				tooltip:
+					"The UIVariants A/B harness on a second surface: renders the SAME leaderboard two ways \u2014 a podium with the top 3 emphasized, or a dense scannable list \u2014 so we can compare which reads clearer. Persisted per user.",
+				section: "system",
+				tier: "parity",
+				action: () => {
+					const next = UIVariants.cycle("leaderboard.layout", ["podium", "list"], "podium");
+					ToastManager.showInfo(`Leaderboard layout: ${next.toUpperCase()}`);
+					this.buildLayout();
+				},
+			},
+			{
 				label: "Settings & Options",
 				description: "Unified Audio, WebGPU, HQ2X, Haptics & Profile",
 				tooltip:

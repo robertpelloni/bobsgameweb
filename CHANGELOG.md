@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## v3.1.54 — 2026-07-09
+**UIVariants A/B harness extended to a second surface: leaderboard podium/list.**
+
+- LeaderboardScene: the SAME ranking renders two ways — "podium" (top 3 emphasized as tall badges,
+  larger rank medals, vertically-centered) vs "list" (dense scannable rows). Driven by
+  `UIVariants.get("leaderboard.layout")`. Variable row heights (rowHeight/rowY helpers) so the
+  top-3 can be taller without disturbing the compact rows below.
+- MainMenuScene: new "Leaderboard Layout — Podium  List" toggle card (mirrors the Dashboard Layout
+  card), so both surface variants are switchable via UI and persisted per user.
+- Proves the UIVariants harness generalizes beyond the dashboard (the "implement the same element in
+  multiple ways" learning loop). tsc + build clean, deployed, CDP audit 7/7 PASS.
+
 ## v3.1.53 — 2026-07-09
 **Relocate LanceDB out of the client publicDir (root-cause fix).**
 

@@ -13,6 +13,7 @@
  */
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { fetchDailyLeaderboard, dateStrForDaysBack, getDailyStreak, getDailyPersonalBest } from "../../shared/DailyChallenge";
+import { UIVariants } from "../../shared/UIVariants";
 import { Scene, type SceneConfig } from "../state/Scene";
 import { StateManager } from "../state/StateManager";
 import { InputManager } from "../input/InputManager";
@@ -138,13 +139,31 @@ export class LeaderboardScene extends Scene {
 		this.container.addChild(this.categoryContainer);
 	}
 
-	private createEntryList(): void {
-		const startY = 52;
-		const rowH = 18;
+	/**
+	 * True when the leaderboard uses the podium-style layout (top-3 emphasized as tall badges).
+	 * The UIVariants A/B harness renders the SAME leaderboard data two ways so we can compare which
+	 * ranking reads clearer — "podium" (visual hierarchy) vs "list" (dense, scannable rows).
+	 */
+	private podiumMode(): boolean {
+		return UIVariants.get("leaderboard.layout", "podium") === "podium";
+	}
 
+	/** Per-row height: podium makes the top-3 rows taller for emphasis; the rest stay compact. */
+	private rowHeight(i: number): number {
+		return this.podiumMode() && i < 3 ? 30 : 18;
+	}
+
+	/** Cumulative Y for row i, accounting for the variable row heights. */
+	private rowY(i: number): number {
+		let y = 52;
+		for (let k = 0; k < i; k++) y += this.rowHeight(k) + 2;
+		return y;
+	}
+
+	private createEntryList(): void {
 		for (let i = 0; i < 10; i++) {
 			const container = new Container();
-			container.position.set(8, startY + i * (rowH + 2));
+			container.position.set(8, this.rowY(i));
 			this.entryContainers.push(container);
 			this.container.addChild(container);
 		}
@@ -225,7 +244,7 @@ export class LeaderboardScene extends Scene {
 		const entries = this.entries[this.selectedCategory] ?? [];
 		const cfg = CATEGORY_CONFIG[this.selectedCategory];
 		const rowW = this.width - 16;
-		const rowH = 18;
+		const podium = this.podiumMode();
 
 		const RANK_COLORS: Record<number, number> = { 1: 0xffcc44, 2: 0xcccccc, 3: 0xcc8844 };
 		const RANK_ICONS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
@@ -233,6 +252,9 @@ export class LeaderboardScene extends Scene {
 		for (let i = 0; i < 10; i++) {
 			const container = this.entryContainers[i]!;
 			container.removeChildren();
+			const rowH = this.rowHeight(i);
+			const big = podium && i < 3;
+			const textY = big ? Math.round((rowH - 11) / 2) : 2;
 
 			const entry = entries[i];
 			if (!entry) {
@@ -246,7 +268,7 @@ export class LeaderboardScene extends Scene {
 					style: new TextStyle({ fill: 0x334455, fontSize: 9 },
 					),
 				});
-				emptyText.position.set(6, 3);
+				emptyText.position.set(6, textY);
 				container.addChild(emptyText);
 				continue;
 			}
@@ -265,29 +287,29 @@ export class LeaderboardScene extends Scene {
 			const rankIcon = RANK_ICONS[entry.rank] ?? `${entry.rank}.`;
 			const rankText = new Text({
 				text: rankIcon,
-				style: new TextStyle({ fill: rankColor, fontSize: 10, fontWeight: "bold" },
+				style: new TextStyle({ fill: rankColor, fontSize: big ? 20 : 10, fontWeight: "bold" },
 				),
 			});
-			rankText.position.set(4, 2);
+			rankText.position.set(4, big ? Math.round((rowH - 22) / 2) : textY);
 			container.addChild(rankText);
 
 			// Name
 			const nameText = new Text({
 				text: entry.name,
-				style: new TextStyle({ fill: isTop3 ? 0xffffff : 0xaabbcc, fontSize: 10, fontWeight: isTop3 ? "bold" : "normal" },
+				style: new TextStyle({ fill: isTop3 ? 0xffffff : 0xaabbcc, fontSize: big ? 13 : 10, fontWeight: isTop3 ? "bold" : "normal" },
 				),
 			});
-			nameText.position.set(40, 2);
+			nameText.position.set(big ? 36 : 40, textY);
 			container.addChild(nameText);
 
 			// Score
 			const scoreText = new Text({
 				text: cfg.format(entry.score),
-				style: new TextStyle({ fill: cfg.color, fontSize: 10, fontWeight: "bold" },
+				style: new TextStyle({ fill: cfg.color, fontSize: big ? 13 : 10, fontWeight: "bold" },
 				),
 			});
 			scoreText.anchor.set(1, 0);
-			scoreText.position.set(rowW - 6, 2);
+			scoreText.position.set(rowW - 6, textY);
 			container.addChild(scoreText);
 		}
 	}
