@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.1.47 - 2026-12-08 - Implement ECS World.loadState() (was a stub)
+
+### Changed
+- **`World.loadState()`** parsed the snapshot then only `console.log`'d "Rolling back" - it restored nothing, which is why the ECS rollback history stayed disabled. Implemented a real restore: it merges the serializable component DATA back onto live component instances while PRESERVING non-serializable PixiJS refs (which `saveState`'s `safeStringify` degrades to "[ClassName]"/"[Circular]" placeholder strings - blindly assigning those back would clobber live renderer refs with junk). Unknown snapshot entities/components are counted + logged (full re-instantiation needs a component registry), and corrupt snapshot JSON is rejected gracefully.
+- **`src/__tests__/ecs-rollback.test.ts`** (new): round-trip test proving (1) scalar data actually rolls back, (2) PixiJS refs are not clobbered to placeholder strings, (3) unknown entities are tolerated, (4) corrupt JSON is rejected without throwing. 8 assertions, gated.
+
+
 ## v3.1.46 - 2026-12-08 - Help manual: document minimap fast-travel
 
 ### Docs

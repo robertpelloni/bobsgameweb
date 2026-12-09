@@ -75,13 +75,69 @@ export class World {
         };
     }
 
+    /**
+     * Restore a snapshot produced by `saveState()`.
+     *
+     * WHY this is a data-merge (not a full re-instantiation): `saveState()` serializes
+     * each component with `safeStringify`, which degrades non-serializable PixiJS refs
+     * (Container/Sprite/Texture/...) to `"[ClassName]"` placeholder strings and circular
+     * refs to `"[Circular]"`. Those cannot round-trip through JSON, so a faithful rollback
+     * must NOT blindly `Object.assign` the parsed data back (that would overwrite live
+     * PixiJS refs with junk strings). Instead we merge only the genuinely-serializable
+     * scalar/array fields back onto the EXISTING component instances, preserving class
+     * identity + renderer refs, which is exactly what deterministic logic rollback needs.
+     *
+     * Limitation (honest): entities/components that exist in the snapshot but not in the
+     * live world are not re-created here (that needs a component registry/factory to map a
+     * `typeName` back to a class + its PixiJS wiring). They are counted and logged rather
+     * than silently dropped. Re-enabling per-frame rollback history is still gated on the
+     * serialization cost noted in `update()`, independent of this now-working restore.
+     */
     public loadState(state: WorldState): void {
         this.currentTick = state.tick;
-        const entitiesObj = JSON.parse(state.entities);
-        
-        // This is a complex step: we need to re-instantiate components if necessary
-        // For now we'll just log
-        console.log(`[World] Rolling back to tick ${state.tick}`);
+        let entitiesObj: Record<string, Record<string, unknown>>;
+        try {
+            entitiesObj = JSON.parse(state.entities);
+        } catch (e) {
+            console.error('[World] loadState: snapshot is not valid JSON, aborting restore:', e);
+            return;
+        }
+
+        // `safeStringify` emits these markers for values we must NOT copy back over live refs.
+        const isPlaceholder = (v: unknown): boolean =>
+            typeof v === 'string' && v.startsWith('[') && v.endsWith(']');
+
+        let restoredFields = 0;
+        let skippedRefs = 0;
+        let missingEntities = 0;
+        let missingComponents = 0;
+
+        for (const [idStr, compsObj] of Object.entries(entitiesObj)) {
+            // JSON object keys are strings; the live entity Map keys may be numbers, so
+            // match on the stringified key rather than assuming a key type.
+            let live: Map<string, unknown> | undefined;
+            for (const [eid, comps] of this.entities) {
+                if (String(eid) === idStr) { live = comps as Map<string, unknown>; break; }
+            }
+            if (!live) { missingEntities++; continue; }
+
+            for (const [type, data] of Object.entries(compsObj)) {
+                const comp = live.get(type) as Record<string, unknown> | undefined;
+                if (!comp || data === null || typeof data !== 'object') { missingComponents++; continue; }
+                // Merge serializable fields back; leave placeholder refs (PixiJS/circular) intact.
+                for (const [field, value] of Object.entries(data as Record<string, unknown>)) {
+                    if (isPlaceholder(value)) { skippedRefs++; continue; }
+                    (comp as Record<string, unknown>)[field] = value;
+                    restoredFields++;
+                }
+            }
+        }
+
+        console.log(
+            `[World] Rolled back to tick ${state.tick}: restored ${restoredFields} fields, ` +
+            `preserved ${skippedRefs} non-serializable refs, ` +
+            `${missingEntities} unknown entities / ${missingComponents} unknown components skipped.`,
+        );
     }
 
     public update(dt: number): void {
