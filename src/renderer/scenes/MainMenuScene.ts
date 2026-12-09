@@ -22,6 +22,7 @@
  */
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { APP_VERSION, SERVER_URL } from "../../shared/Config";
+import { UIParity } from "../../shared/UIParity";
 import { AudioManager } from "../audio/AudioManager";
 import type { GameMode } from "../data/HighScoreManager";
 import { InputManager, Key } from "../input/InputManager";
@@ -71,6 +72,8 @@ interface MenuItem {
 	section: DashboardSectionKey;
 	action: () => void | Promise<void>;
 	prefetch?: () => void;
+	/** parity = shows a competing product's equivalent; advanced = beyond/unique to us (hidden in parity mode). */
+	tier?: 'parity' | 'advanced';
 }
 
 interface CardEntry {
@@ -400,6 +403,7 @@ export class MainMenuScene extends Scene {
 			// --- SECTION 1: CORE WORLDS, PUZZLE & REPLAYS ---
 			{
 				label: "MMO World (TOWNYUU)",
+				tier: 'advanced',
 				description: "Persistent multiplayer RPG world & towns",
 				tooltip:
 					"Explore Yuu's hometown and 240+ interconnected legacy maps with NPC dialogue, dynamic lighting, weather, and live Socket.io players.",
@@ -409,6 +413,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Play RPG Story Engine",
+				tier: 'advanced',
 				description: "Standalone 2D action-RPG campaign loop",
 				tooltip:
 					"Step into Yuu's single-player quest inside the core 2D RPG engine with scripted events, collisions, and cutscenes.",
@@ -442,6 +447,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Play Custom Rule Puzzle",
+				tier: 'advanced',
 				description: "Run your saved Custom Game Editor preset",
 				tooltip:
 					"Launch a puzzle session powered by your custom block catalog, gravity curve, and rotation rules saved in the Custom Game Editor.",
@@ -467,6 +473,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Share Replay Link",
+				tier: 'advanced',
 				description: "Copy GZip+Base64 `#replay=` URL to clipboard",
 				tooltip:
 					"Compresses your latest puzzle replay via BobNet GZip+Base64 encoding into a self-contained shareable browser URL.",
@@ -477,6 +484,7 @@ export class MainMenuScene extends Scene {
 			// --- SECTION 2: COMBAT, MINI-GAMES & CHARACTER LOADOUT ---
 			{
 				label: "Arena Battle",
+				tier: 'advanced',
 				description: "Real-time action combat & wave survival",
 				tooltip:
 					"Fight waves of monsters and challengers in the real-time ECS combat arena.",
@@ -486,6 +494,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Demo Turn-Based Battle",
+				tier: 'advanced',
 				description: "Tactical turn-based duel against Lv.5 foe",
 				tooltip:
 					"Test Attack, Magic, Defend, and Item tactics against a tuned training adversary (full encounters also trigger in MMO World).",
@@ -495,6 +504,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Boss Rush Gauntlet",
+				tier: 'advanced',
 				description: "Back-to-back timed boss encounters",
 				tooltip:
 					"Challenge sequential high-difficulty engine bosses under strict survival and timer pressure.",
@@ -504,6 +514,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Fishing Mini-Game",
+				tier: 'advanced',
 				description: "Cast lines, time bites & reel rare catches",
 				tooltip:
 					"Relaxing waterfront fishing mini-game with tension timing, rarity tiers, and gold/item rewards.",
@@ -513,6 +524,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Inventory & Equipment",
+				tier: 'advanced',
 				description: "Manage bag items, weapons, armor & potions",
 				tooltip:
 					"Inspect your backpack, equip stat-boosting gear, and use consumables (also accessible inside MMO World).",
@@ -522,6 +534,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Merchant Shop & Trading",
+				tier: 'advanced',
 				description: "Buy & sell weapons, armor and supplies",
 				tooltip:
 					"Browse merchant stock, compare gear stats, spend gold, or sell surplus loot.",
@@ -531,6 +544,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Skill Tree",
+				tier: 'advanced',
 				description: "Unlock Combat, Magic & Utility abilities",
 				tooltip:
 					"Invest skill points across three branching progression paths with prerequisite links.",
@@ -540,6 +554,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Crafting & Synthesis",
+				tier: 'advanced',
 				description: "Combine materials into upgraded gear",
 				tooltip:
 					"Synthesize potions, weapons, and rare equipment from gathered world ingredients and blueprints.",
@@ -549,6 +564,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Save / Load Slots",
+				tier: 'advanced',
 				description: "Multi-slot local & cloud state manager",
 				tooltip:
 					"Create backups, inspect timestamps, and load saved RPG progression slots.",
@@ -560,6 +576,7 @@ export class MainMenuScene extends Scene {
 			// --- SECTION 3: CREATION, MODDING & AI STUDIO ---
 			{
 				label: "Custom Game Rule Editor",
+				tier: 'advanced',
 				description: "Design custom puzzle pieces, gravity & kicks",
 				tooltip:
 					"Full parameter studio for authoring falling-block rulesets, piece matrices, garbage formulas, and color palettes.",
@@ -569,6 +586,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "World Database Editor",
+				tier: 'advanced',
 				description: "Edit RPG maps, layers, NPCs & warp doors",
 				tooltip:
 					"Inspect and edit tilemap layers, collision bounds, door graphs, NPC placements, and AI-assisted tilesets.",
@@ -578,6 +596,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Pixel Sprite Editor",
+				tier: 'advanced',
 				description: "Draw frames, slice sheets & preview walk cycles",
 				tooltip:
 					"Create character and prop pixel art, test 8-directional animation loops, and generate sprites via the AI Proxy.",
@@ -587,6 +606,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Event Sheet Editor",
+				tier: 'advanced',
 				description: "Visual trigger-condition-action scripting",
 				tooltip:
 					"Build branching dialogue, cutscene camera pans, quest flags, and warp triggers without writing raw code.",
@@ -596,6 +616,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Game Sequence Editor",
+				tier: 'advanced',
 				description: "Chain custom puzzle stages into gauntlets",
 				tooltip:
 					"Curate ordered playlists of puzzle variants with custom transition timers and win conditions.",
@@ -634,6 +655,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Co-op Party Manager",
+				tier: 'advanced',
 				description: "Assemble party roster & team roles",
 				tooltip:
 					"Organize multiplayer party members, inspect readiness, and coordinate shared world sessions.",
@@ -643,6 +665,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Tournament Brackets",
+				tier: 'advanced',
 				description: "Single-elimination ELO bracket competition",
 				tooltip:
 					"Compete in seeded elimination brackets with automated round progression and ELO rating updates.",
@@ -688,6 +711,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Active Quest Log",
+				tier: 'advanced',
 				description: "Main, side, daily & challenge objectives",
 				tooltip:
 					"Track active quest steps, completion percentages, and claimable XP/gold rewards.",
@@ -697,6 +721,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Story & Lore Journal",
+				tier: 'advanced',
 				description: "Narrative diary, characters & chapter notes",
 				tooltip:
 					"Read storyline entries, NPC background lore, and discovered world history.",
@@ -706,6 +731,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "World Map Overview",
+				tier: 'advanced',
 				description: "Regional geography & discovered warp nodes",
 				tooltip:
 					"Inspect interconnected town districts, interior landmarks, and fast-travel waypoints.",
@@ -715,6 +741,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Creature Bestiary",
+				tier: 'advanced',
 				description: "Monster stats, elemental weaknesses & drops",
 				tooltip:
 					"Catalog of encountered enemies and bosses with HP/ATK/DEF stats and loot drop tables.",
@@ -724,6 +751,18 @@ export class MainMenuScene extends Scene {
 			},
 
 			// --- SECTION 5: SYSTEM, UNIFIED SETTINGS, HETZNER CLOUD & TECH DEMOS ---
+			{
+				label: "Display Mode \u2014 Parity \u21c4 Innovation",
+				description: "Flip the switch: competitor-matching view \u21c4 our full super-power set.",
+				tooltip:
+					"PARITY shows only what comparable competing products show \u2014 proving we do everything they do. INNOVATION reveals every feature we\u2019ve built beyond them (nothing is removed; it is just hidden until you flip this switch).",
+				section: "system",
+				tier: "parity",
+				action: () => {
+					UIParity.toggle();
+					this.buildLayout();
+				},
+			},
 			{
 				label: "Settings & Options",
 				description: "Unified Audio, WebGPU, HQ2X, Haptics & Profile",
@@ -744,6 +783,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Hetzner Cloud Status",
+				tier: 'advanced',
 				description: "Live ws.bobsgame.com health, players & AI telemetry",
 				tooltip:
 					"Probes live https://ws.bobsgame.com/healthz to display deployed server version, active players, multiplayer rooms, and AI readiness.",
@@ -752,6 +792,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "WebGPU Compute Demo",
+				tier: 'advanced',
 				description: "WGSL GPU compute-shader particle simulation",
 				tooltip:
 					"Runs thousands of hardware-accelerated particles directly inside WebGPU WGSL compute shaders.",
@@ -761,6 +802,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Audio FFT Visualizer",
+				tier: 'advanced',
 				description: "Full-screen Butterchurn & spectrum canvas",
 				tooltip:
 					"Interactive real-time audio frequency analyzer and MilkDrop/Butterchurn preset showcase (press V on dashboard to cycle mini-bar).",
@@ -770,6 +812,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "Engine Stress Benchmark",
+				tier: 'advanced',
 				description: "ECS, Wasm physics & dynamic lighting testbed",
 				tooltip:
 					"Benchmarks large entity counts, tilemap batching, Wasm collision checks, and point-light shadows.",
@@ -779,6 +822,7 @@ export class MainMenuScene extends Scene {
 			},
 			{
 				label: "nD Handheld & Spatial Demo",
+				tier: 'advanced',
 				description: "Virtual nD console & higher-dimensional projection",
 				tooltip:
 					"Preview the embedded nD handheld console shell and experimental multi-dimensional projection shaders.",
@@ -1015,7 +1059,7 @@ export class MainMenuScene extends Scene {
 			cursorY += 46;
 
 			const secItems = this.allMenuItems.filter(
-				(item) => item.section === sec.key,
+				(item) => item.section === sec.key && UIParity.visible(item.tier ?? "parity"),
 			);
 			for (const [idx, item] of secItems.entries()) {
 				const col = idx % this.gridCols;
