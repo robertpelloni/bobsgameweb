@@ -70,3 +70,6 @@ server/profiles.json
 # pi-lens generated caches
 .pi-lens/cache/
 **/.pi-lens/cache/
+
+# Regenerable test/visual-QA artifacts (rebuilt every run; not documentation)
+test-results/
