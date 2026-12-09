@@ -29,6 +29,7 @@ import type { PuzzleSceneConfig } from "../puzzle";
 import { GameType, GameTypes } from "../puzzle";
 import { BobNet } from "../puzzle/BobNet";
 import { PuzzleScene } from "../puzzle/PuzzleScene";
+import { dailySeed, dailyLabel } from "../../shared/DailyChallenge";
 import { Scene, type SceneConfig } from "../state/Scene";
 import { SceneTransition } from "../state/SceneTransition";
 import { FFTVisualizer } from "../ui/FFTVisualizer";
@@ -430,6 +431,14 @@ export class MainMenuScene extends Scene {
 					"Fast-paced competitive puzzle mechanics with Super Rotation System (SRS) kicks, lock delay, and ghost preview.",
 				section: "core",
 				action: () => this.startGame(GameTypes.MODERN),
+			},
+			{
+				label: dailyLabel(),
+				description: "Today's seeded puzzle \u2014 same board for everyone",
+				tooltip:
+					"A daily competitive puzzle: every player gets the SAME seeded piece sequence today. Clear lines to climb today's daily leaderboard. Resets each day (UTC).",
+				section: "core",
+				action: () => this.startDailyChallenge(),
 			},
 			{
 				label: "Play Custom Rule Puzzle",
@@ -1792,6 +1801,25 @@ export class MainMenuScene extends Scene {
 	// ============================================================
 	// Scene Launchers
 	// ============================================================
+
+	/**
+	 * Launch today's Daily Challenge \u2014 a deterministic seeded puzzle (identical piece
+	 * sequence for every player that day) whose score is posted to the date-keyed daily
+	 * leaderboard. The seed is derived from the UTC date, so all regions share one board.
+	 */
+	private startDailyChallenge(): void {
+		const puzzleConfig: PuzzleSceneConfig = {
+			name: "puzzle",
+			app: this.app,
+			camera: this.camera ?? undefined,
+			gameType: GameTypes.CLASSIC,
+			gameMode: "marathon",
+			startLevel: 1,
+			seed: dailySeed(),
+			dailyChallenge: true,
+		};
+		SceneTransition.pushWithFade(this.app, new PuzzleScene(puzzleConfig));
+	}
 
 	private startGame(gameType: GameType): void {
 		const gameMode = this.gameModes[this.selectedCategoryIndex];

@@ -843,6 +843,50 @@ const httpServer = createServer((req, res) => {
 		}
 	}
 
+	// ---- Daily Challenge Leaderboards ----
+	// WHY: A date-keyed competitive puzzle board — everyone plays the SAME seeded
+	// puzzle each day (seed is derived from the date client-side), and scores land in a
+	// `daily:YYYY-MM-DD` bucket so players compete on an even, rotating field.
+	if (url === "/daily/highscores" || url.startsWith("/daily/highscores?")) {
+		const dateStr =
+			new URL(url, `http://${req.headers.host}`).searchParams.get("date") ??
+			new Date().toISOString().slice(0, 10);
+		const key = `daily:${dateStr}`;
+		if (req.method === "GET") {
+			const scores = leaderboards[key] ?? [];
+			res.writeHead(200, { "Content-Type": "application/json" });
+			res.end(JSON.stringify({ ok: true, date: dateStr, entries: scores.slice(0, 50) }));
+			return;
+		}
+		if (req.method === "POST") {
+			let body = "";
+			req.on("data", (chunk) => { body += chunk; });
+			req.on("end", () => {
+				try {
+					const data = JSON.parse(body);
+					const d = data.date ?? dateStr;
+					const k = `daily:${d}`;
+					if (!leaderboards[k]) leaderboards[k] = [];
+					leaderboards[k].push({
+						name: data.name ?? "Anonymous",
+						score: data.score ?? 0,
+						lines: data.lines ?? 0,
+						timestamp: Date.now(),
+					});
+					leaderboards[k].sort((a, b) => b.score - a.score);
+					leaderboards[k] = leaderboards[k].slice(0, 100);
+					saveLeaderboards(leaderboards);
+					res.writeHead(200, { "Content-Type": "application/json" });
+					res.end(JSON.stringify({ ok: true, rank: leaderboards[k].findIndex((e) => e.name === (data.name ?? "Anonymous") && e.score === (data.score ?? 0)) + 1 }));
+				} catch {
+					res.writeHead(400, { "Content-Type": "application/json" });
+					res.end(JSON.stringify({ ok: false, error: "Invalid JSON" }));
+				}
+			});
+			return;
+		}
+	}
+
 	// ---- Stats / Monitoring ----
 	if (url === "/stats" || url.startsWith("/stats?")) {
 		// Calculate map population

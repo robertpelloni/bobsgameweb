@@ -17,6 +17,7 @@ import { GameMode } from '../data/HighScoreManager';
 import { AchievementManager } from '../data/AchievementManager';
 import { getAchievementIdentity, getPlayerDisplayName } from '../data/AchievementIdentity';
 import { SERVER_URL } from '../../shared/Config';
+import { todayDateStr } from '../../shared/DailyChallenge';
 import { OverdriveBattle, OverdriveBattleConfig } from '../engine/puzzle/OverdriveBattle';
 import { Text, TextStyle, Container, Graphics } from 'pixi.js';
 
@@ -38,6 +39,8 @@ export interface PuzzleSceneConfig extends SceneConfig {
   overdriveBattle?: Partial<OverdriveBattleConfig>;
   /** Ghost replay data (IDEAS.md #9) — JSON string for Sprint ghost racing. */
   ghostReplayData?: string;
+  /** Daily Challenge — submit the final score to the date-keyed daily leaderboard. */
+  dailyChallenge?: boolean;
 }
 
 export interface PuzzleKeyBindings {
@@ -101,6 +104,8 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
   private replayRecorder: ReplayRecorder = new ReplayRecorder();
   /** Arcade cabinet context (IDEAS.md #2) — enables Gold wagers and high-score plaques. */
   private arcadeCabinet: PuzzleSceneConfig['arcadeCabinet'] = null;
+  /** Daily Challenge — flag to submit the score to the date-keyed daily leaderboard. */
+  private dailyChallenge = false;
   /** Overdrive battle bridge (IDEAS.md #3) — converts puzzle clears to boss damage. */
   private overdriveBattle: OverdriveBattle | null = null;
   /** Ghost race player (IDEAS.md #9) — race against a replay ghost in Sprint mode. */
@@ -125,6 +130,7 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     this.seed = config.seed;
     this.bindings = { ...DEFAULT_BINDINGS, ...bindings };
     this.arcadeCabinet = config.arcadeCabinet ?? null;
+    this.dailyChallenge = config.dailyChallenge ?? false;
     if (config.overdriveBattle) {
       this.overdriveBattle = new OverdriveBattle(config.overdriveBattle);
     }
@@ -651,6 +657,11 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
       this.submitArcadeHighScore(playerName);
     }
 
+    // ── Daily Challenge leaderboard submission (date-keyed bucket) ──
+    if (this.dailyChallenge) {
+      this.submitDailyChallengeScore(playerName);
+    }
+
     // ── Achievement tracking on game end ──
     AchievementManager.setStatMax('highestScore', this.game.score);
     if (this.gameMode === 'sprint' && this.game.linesClearedTotal >= 40) {
@@ -749,6 +760,32 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
       })
       .catch((err) => {
         console.warn('[Arcade] High score submission failed:', err);
+      });
+  }
+
+  /**
+   * Submit the final score to the Hetzner Daily Challenge leaderboard (date-keyed).
+   * Fire-and-forget: failures are logged but never block the game-over flow.
+   */
+  private submitDailyChallengeScore(playerName: string): void {
+    const dateStr = todayDateStr();
+    const payload = {
+      name: playerName,
+      score: this.game.score,
+      lines: this.game.linesClearedTotal,
+      date: dateStr,
+    };
+    fetch(`${SERVER_URL}/daily/highscores`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        console.log(`[Daily] Challenge score submitted for ${dateStr} — rank #${data.rank}`);
+      })
+      .catch((err) => {
+        console.warn('[Daily] Challenge score submission failed:', err);
       });
   }
 
