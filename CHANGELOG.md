@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## v3.1.50 — 2026-07-09
+### Added
+- **Daily Challenge leaderboard (real)** — LeaderboardScene gains a live "Daily Challenge" tab
+  wired to the date-keyed `/daily/highscores` board (was placeholder sample data before).
+- **Daily Challenge cross-day history** — on the daily tab, Up/Down browse past days' boards;
+  the title shows the browsed date. `dateStrForDaysBack()` in `src/shared/DailyChallenge.ts`.
+- `scripts/audit-cdp.mjs` (E2E Edge-CDP audit) + `scripts/functional-daily.mjs` (live-origin
+  cloud-interface functional check).
+
+### Fixed
+- **CRITICAL deploy-path**: frontend deploys must target `/srv/www/bobsgame.com` (nginx root),
+  not the decoy `/var/www/bobsgame.com/`. Documented in DEPLOY.md/HANDOFF.md.
+- Build-hygiene: stale hashed asset chunks cleaned nondestructively on the live root.
+
+### Verified
+- tsc clean, vite build clean, CDP audit 7/7 routes PASS (0 console errors),
+  daily cloud-interface functional check PASS (GET/POST/re-GET from live page origin).
+
+
+
 ## v3.1.48 - 2026-12-08 - Consolidate duplicate slider onto ui/Slider (widget wired to production)
 
 ### Changed
