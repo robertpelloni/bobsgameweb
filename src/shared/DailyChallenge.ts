@@ -29,6 +29,16 @@ export function dailySeed(dateStr: string = todayDateStr()): number {
 	return h >>> 0; // force unsigned 32-bit
 }
 
+/**
+ * YYYY-MM-DD for `daysBack` days before today (0 = today, 1 = yesterday, ...). Powers the
+ * daily-history browser so players can review past days' boards. Uses UTC to match todayDateStr.
+ */
+export function dateStrForDaysBack(daysBack: number): string {
+	const d = new Date();
+	d.setUTCDate(d.getUTCDate() - daysBack);
+	return d.toISOString().slice(0, 10);
+}
+
 /** Human-readable label for the challenge card, e.g. "Daily Challenge — Dec 8". */
 export function dailyLabel(dateStr: string = todayDateStr()): string {
 	const [, m, d] = dateStr.split("-");

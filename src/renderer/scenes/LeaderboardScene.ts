@@ -12,7 +12,7 @@
  *   const scene = new LeaderboardScene({ name: "leaderboard", app });
  */
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
-import { fetchDailyLeaderboard, todayDateStr } from "../../shared/DailyChallenge";
+import { fetchDailyLeaderboard, dateStrForDaysBack } from "../../shared/DailyChallenge";
 import { Scene, type SceneConfig } from "../state/Scene";
 import { StateManager } from "../state/StateManager";
 import { InputManager } from "../input/InputManager";
@@ -77,6 +77,10 @@ const SAMPLE_ENTRIES: Record<LeaderboardCategory, LeaderboardEntry[]> = {
 
 export class LeaderboardScene extends Scene {
 	private selectedCategory: LeaderboardCategory = "score";
+	/** Days back from today for the daily-history browser (0 = today, 1 = yesterday, ...). */
+	private dailyDateOffset = 0;
+	/** Kept so the title can show the browsed date when the daily tab is active. */
+	private titleText!: Text;
 	private entries: Record<LeaderboardCategory, LeaderboardEntry[]>;
 	private entryContainers: Container[] = [];
 	private categoryContainer!: Container;
@@ -125,6 +129,7 @@ export class LeaderboardScene extends Scene {
 		title.anchor.set(0.5, 0);
 		title.position.set(this.width / 2, 4);
 		this.container.addChild(title);
+		this.titleText = title;
 	}
 
 	private createCategories(): void {
@@ -162,7 +167,7 @@ export class LeaderboardScene extends Scene {
 	 * so this never blocks or breaks the scene.
 	 */
 	private async loadDailyBoard(): Promise<void> {
-		const daily = await fetchDailyLeaderboard(todayDateStr());
+		const daily = await fetchDailyLeaderboard(dateStrForDaysBack(this.dailyDateOffset));
 		this.entries.daily = daily.map((e, i) => ({
 			rank: i + 1,
 			name: e.name,
@@ -175,6 +180,12 @@ export class LeaderboardScene extends Scene {
 	}
 
 	private refreshUI(): void {
+		// Show the browsed date while the daily tab is active (history navigation).
+		if (this.titleText) {
+			this.titleText.text = this.selectedCategory === "daily"
+				? `\u{1f4c5} DAILY \u2014 ${dateStrForDaysBack(this.dailyDateOffset)}`
+				: "\u{1f3c6} LEADERBOARD";
+		}
 		this.renderCategories();
 		this.renderEntries();
 	}
@@ -293,6 +304,15 @@ export class LeaderboardScene extends Scene {
 		if (InputManager.isCancelPressed()) {
 			StateManager.pop();
 		}
+
+		// Daily-history browsing: \u2191 steps back one day, \u2193 steps forward (clamped at today).
+		// WHY: the board is date-keyed, so this lets players review past days' scores.
+		let dayChanged = false;
+		if (this.selectedCategory === "daily") {
+			if (InputManager.isUpPressed()) { this.dailyDateOffset += 1; dayChanged = true; }
+			if (InputManager.isDownPressed() && this.dailyDateOffset > 0) { this.dailyDateOffset -= 1; dayChanged = true; }
+		}
+		if (dayChanged) { this.loadDailyBoard(); }
 
 		if (prevCat !== this.selectedCategory) {
 			this.refreshUI();
