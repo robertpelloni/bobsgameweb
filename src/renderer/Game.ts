@@ -110,6 +110,7 @@ export class Game extends EventEmitter<GameEvents> {
 
 		await this.loadAudioAssets();
 
+		(window as unknown as { __bg?: unknown }).__bg = { StateManager };
 		if (!this.config.skipMenu) {
 			await this.createMainMenuScene();
 
