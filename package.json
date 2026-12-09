@@ -17,7 +17,9 @@
     "test:e2e": "playwright test",
     "deploy:hetzner": "./scripts/deploy-with-rollback.sh",
     "deploy:backend": "./scripts/deploy-backend-vps.sh",
-    "verify:live": "./scripts/verify-production-stack.sh"
+    "verify:live": "./scripts/verify-production-stack.sh",
+    "test": "node scripts/run-tests.mjs",
+    "test:unit": "node scripts/run-tests.mjs"
   },
   "keywords": [
     "game",

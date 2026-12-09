@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.42 - 2026-12-08 - Parallel test runner (2.5x faster, honest tallies)
+
+### Changed
+- **`scripts/run-tests.mjs`** (new, replaces sequential `run-tests.sh` for the default gate): runs all 41 unit suites concurrently (default 4, `CONCURRENCY=N`, `--filter`), uses child exit codes as the pass/fail source of truth, and parses `N passed`/`N failed` format-agnostically (the old runner grepped only `Results:`, tallying any test that printed bare `N passed` as "0 passed, 0 failed" - the root cause of the old false-confidence note). Full gate: **1865 passed, 41/41 suites green, ~3m22s** (was >500s sequential). `nice` throttles on POSIX per the below-normal-priority ops requirement; Windows runs at normal priority. npm `test` / `test:unit` now invoke it.
+
+
 ## v3.1.41 - 2026-12-08 - Test integrity + roadmap accuracy
 
 ### Fixed
