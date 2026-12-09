@@ -51,6 +51,7 @@ export class HelpScene extends Scene {
 				"C — Open Generative AI NPC Chat when standing near an NPC",
 				"F — Cast fishing line near water",
 				"Tab — Toggle World Minimap   |   Tilde (~) — Toggle Engine Debug Console",
+				"Click the Minimap — Fast-travel to the clicked spot (snaps to nearest walkable tile)",
 				"F1 — Toggle Coordinate & Layer Debug HUD   |   F2 — Toggle Collision & Door Trigger Overlays",
 				"F5 — Quick Save   |   F9 — Quick Load",
 			],

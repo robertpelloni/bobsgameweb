@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.46 - 2026-12-08 - Help manual: document minimap fast-travel
+
+### Docs
+- HelpScene World & RPG Keyboard Controls: added the minimap click-to-teleport control (fast-travel to the clicked spot, snaps to the nearest walkable tile), mirroring the v3.1.45 feature per the manual-sync requirement.
+
+
 ## v3.1.45 - 2026-12-08 - Minimap click-to-teleport (in-map fast-travel)
 
 ### Added
