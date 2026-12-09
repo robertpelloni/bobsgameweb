@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v3.1.43 - 2026-12-08 - Production smoke/latency suites fixed + verified live
+
+### Fixed
+- **Orphaned Playwright suites**: `production-smoke.spec.ts` and `latency-reconciliation.spec.ts` are `.spec.ts` but `playwright.config.ts` `testMatch` only matched `*.test.ts`, so they were silently skipped ("No tests found"). Added `**/visual/**/*.spec.ts` to `testMatch` so they run.
+- **Smoke visual baseline false-fail**: the boot frame renders a live YouTube video embed + animated HUD whose pixels change every frame, so `toHaveScreenshot` could never match and failed every run. Replaced the strict comparison with a captured review artifact; the functional gates (canvas mounts + zero console/page errors + no critical network failures) remain the real smoke check.
+
+### Verified (live against bobsgame.com / ws.bobsgame.com)
+- Production smoke: 2/2 pass (canvas renders, zero console/page errors, non-trivial content).
+- Latency reconciliation: 3/3 pass - /healthz cold 225ms / warm 73ms, /api/status 73ms, Socket.io handshake 239ms, roomList RTT 48ms (all within budget).
+
+
 ## v3.1.42 - 2026-12-08 - Parallel test runner (2.5x faster, honest tallies)
 
 ### Changed

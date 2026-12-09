@@ -12,7 +12,7 @@ export default defineConfig({
   // files are node unit tests (vitest) and must NOT be picked up by the Playwright runner;
   // `visual/` holds screenshot regression tests, `e2e/` holds live-site engine smoke tests.
   testDir: './src/__tests__',
-  testMatch: ['**/visual/**/*.test.ts', '**/e2e/**/*.test.ts'],
+  testMatch: ['**/visual/**/*.test.ts', '**/visual/**/*.spec.ts', '**/e2e/**/*.test.ts'],
   snapshotDir: './src/__tests__/__screenshots__',
   timeout: 30_000,
   retries: 1,
