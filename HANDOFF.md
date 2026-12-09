@@ -1,3 +1,14 @@
+## Session: 2026-12-08 - Cycle 3: ECS rollback stub + dashboard audit (v3.1.47)
+
+- **v3.1.47 - `World.loadState()` implemented (was a stub)**: it parsed the snapshot then only logged "Rolling back" - restored nothing, keeping ECS rollback history disabled. Implemented a real restore that merges serializable component DATA back onto live instances while PRESERVING non-serializable PixiJS refs (which `saveState`'s `safeStringify` degrades to "[ClassName]"/"[Circular]" strings - assigning those back would clobber live renderer refs). Unknown entities/components counted + logged (full re-instantiation needs a component registry); corrupt JSON rejected gracefully. New `ecs-rollback.test.ts` (8 assertions) proves scalar rollback + ref preservation + tolerance of unknown entities + graceful corrupt-JSON handling. Full suite **1880 passed / 43 suites green** (no regressions).
+- **Dashboard audit (Section 1)**: verified all dashboard cards carry label + description + tooltip (the label/description count skew was a type-declaration `label: Text;`, not a missing card description). No gaps to fill.
+
+**Session total (v3.1.40 -> v3.1.47, 8 versions, all deployed + green)**: git hygiene; physics-stress real assertions; parallel test runner (2.5x, honest tallies); production smoke/latency suites fixed + verified live; MapIndexer stub -> world-graph validator; minimap click-to-teleport (player-facing); help-manual sync; ECS loadState stub -> real rollback.
+
+**Still open**: scene-layering/CRT capture artifact (documented, real browser fine, needs focused pass); `OPENAI_API_KEY` unset on Hetzner (needs user/secure flow); 11 moderate dev-only npm vulns (deferred).
+
+---
+
 ## Session: 2026-12-08 - Cycle 2: stub-elimination + player-facing feature (v3.1.44 - v3.1.46)
 
 **Continued the autonomous-execution directive. This cycle (after the Cycle 1 hardening pass v3.1.40-43):**
