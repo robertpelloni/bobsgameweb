@@ -6,6 +6,8 @@
   wired to the date-keyed `/daily/highscores` board (was placeholder sample data before).
 - **Daily Challenge cross-day history** — on the daily tab, Up/Down browse past days' boards;
   the title shows the browsed date. `dateStrForDaysBack()` in `src/shared/DailyChallenge.ts`.
+- **Daily Challenge achievements** — 6 streak/participation badges (Daily Debut, Warming Up,
+  On a Roll, Iron Will, Unbreakable, Habit Formed) that auto-unlock from the daily stats.
 - **Daily streaks & personal stats** — localStorage-backed consecutive-day streak + personal
   best, recorded on every daily game-over and shown on the daily tab title.
 - `scripts/audit-cdp.mjs` (E2E Edge-CDP audit) + `scripts/functional-daily.mjs` (live-origin
