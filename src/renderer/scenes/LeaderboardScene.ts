@@ -12,6 +12,7 @@
  *   const scene = new LeaderboardScene({ name: "leaderboard", app });
  */
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
+import { fetchDailyLeaderboard, todayDateStr } from "../../shared/DailyChallenge";
 import { Scene, type SceneConfig } from "../state/Scene";
 import { StateManager } from "../state/StateManager";
 import { InputManager } from "../input/InputManager";
@@ -25,7 +26,7 @@ interface LeaderboardEntry {
 	date: number;
 }
 
-type LeaderboardCategory = "score" | "level" | "wins" | "gold" | "fish";
+type LeaderboardCategory = "score" | "level" | "wins" | "gold" | "fish" | "daily";
 
 const CATEGORY_CONFIG: Record<LeaderboardCategory, { label: string; icon: string; color: number; format: (n: number) => string }> = {
 	score:  { label: "High Score", icon: "🏆", color: 0xffcc44, format: (n) => n.toLocaleString() },
@@ -33,6 +34,8 @@ const CATEGORY_CONFIG: Record<LeaderboardCategory, { label: string; icon: string
 	wins:   { label: "Battle Wins", icon: "⚔", color: 0xff4444, format: (n) => `${n} wins` },
 	gold:   { label: "Gold Earned", icon: "💰", color: 0xffdd44, format: (n) => `${n.toLocaleString()}g` },
 	fish:   { label: "Biggest Fish", icon: "🎣", color: 0x44aaff, format: (n) => `${(n / 10).toFixed(1)}kg` },
+	// WHY: the only board backed by LIVE server data (date-keyed), not SAMPLE_ENTRIES.
+	daily:  { label: "Daily Challenge", icon: "📅", color: 0x44ffcc, format: (n) => n.toLocaleString() },
 };
 
 const SAMPLE_ENTRIES: Record<LeaderboardCategory, LeaderboardEntry[]> = {
@@ -68,6 +71,8 @@ const SAMPLE_ENTRIES: Record<LeaderboardCategory, LeaderboardEntry[]> = {
 		{ rank: 2, name: "DragonSlayer99", score: 2000, level: 50, category: "fish", date: Date.now() - 1000000 },
 		{ rank: 3, name: "RelaxingBob", score: 800, level: 10, category: "fish", date: Date.now() - 3000000 },
 	],
+	// Placeholder until loadDailyBoard() replaces it with the real server board.
+	daily: [],
 };
 
 export class LeaderboardScene extends Scene {
@@ -88,6 +93,8 @@ export class LeaderboardScene extends Scene {
 		this.createEntryList();
 		this.createFooter();
 		this.refreshUI();
+		// Fire-and-forget: populates the daily tab from the server once it arrives.
+		this.loadDailyBoard();
 	}
 
 	private createBackground(): void {
@@ -149,6 +156,24 @@ export class LeaderboardScene extends Scene {
 		this.container.addChild(footer);
 	}
 
+	/**
+	 * Fetch the real Daily Challenge board (today's date-keyed `daily:YYYY-MM-DD` bucket)
+	 * and populate the `daily` category. Network failure leaves the empty placeholder intact,
+	 * so this never blocks or breaks the scene.
+	 */
+	private async loadDailyBoard(): Promise<void> {
+		const daily = await fetchDailyLeaderboard(todayDateStr());
+		this.entries.daily = daily.map((e, i) => ({
+			rank: i + 1,
+			name: e.name,
+			score: e.score,
+			level: e.lines,
+			category: "daily",
+			date: e.timestamp,
+		}));
+		this.refreshUI();
+	}
+
 	private refreshUI(): void {
 		this.renderCategories();
 		this.renderEntries();
@@ -156,7 +181,7 @@ export class LeaderboardScene extends Scene {
 
 	private renderCategories(): void {
 		this.categoryContainer.removeChildren();
-		const categories: LeaderboardCategory[] = ["score", "level", "wins", "gold", "fish"];
+		const categories: LeaderboardCategory[] = ["score", "level", "wins", "gold", "fish", "daily"];
 		const tabW = (this.width - 10) / categories.length;
 
 		for (const [i, cat] of categories.entries()) {
@@ -253,7 +278,7 @@ export class LeaderboardScene extends Scene {
 	}
 
 	protected onUpdate(_dt: number): void {
-		const categories: LeaderboardCategory[] = ["score", "level", "wins", "gold", "fish"];
+		const categories: LeaderboardCategory[] = ["score", "level", "wins", "gold", "fish", "daily"];
 		const prevCat = this.selectedCategory;
 
 		if (InputManager.isLeftPressed()) {

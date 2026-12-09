@@ -44,3 +44,42 @@ export interface DailyEntry {
 	lines: number;
 	timestamp: number;
 }
+
+// ── Server API helpers (the daily board is persisted server-side in `daily:YYYY-MM-DD`) ──
+// WHY: the seed above is computed client-side (no round-trip), but the leaderboard must be
+// shared across players, so it lives on the game server and is fetched/submitted over HTTP.
+import { SERVER_URL } from './Config';
+
+/**
+ * Fetch today's (or a given date's) Daily Challenge leaderboard. Returns [] on any network
+ * failure so the UI degrades to an empty board rather than throwing mid-render.
+ */
+export async function fetchDailyLeaderboard(dateStr: string = todayDateStr()): Promise<DailyEntry[]> {
+	try {
+		const res = await fetch(`${SERVER_URL}/daily/highscores?date=${encodeURIComponent(dateStr)}`);
+		const data = await res.json();
+		return (data.entries ?? []) as DailyEntry[];
+	} catch {
+		return [];
+	}
+}
+
+/**
+ * Submit a Daily Challenge score. Returns the 1-based rank on the board (0 on failure).
+ * Fire-and-forget friendly: callers may ignore the result and just log it.
+ */
+export async function submitDailyScore(
+	name: string, score: number, lines: number, dateStr: string = todayDateStr(),
+): Promise<number> {
+	try {
+		const res = await fetch(`${SERVER_URL}/daily/highscores`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ name, score, lines, date: dateStr }),
+		});
+		const data = await res.json();
+		return data.rank ?? 0;
+	} catch {
+		return 0;
+	}
+}
