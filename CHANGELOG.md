@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.1.45 - 2026-12-08 - Minimap click-to-teleport (in-map fast-travel)
+
+### Added
+- **Minimap click-to-teleport** (`WorldScene.ts`): the minimap was purely decorative; it is now an interactive fast-travel surface. Clicking any walkable spot on the 140x140 minimap snaps the player there. The handler inverts the minimap's px-per-tile scale (`minimapScale`, now captured in `updateMinimap`) to recover the clicked tile, spirals to the nearest walkable tile (so clicking a wall still lands somewhere sane, mirroring the minimap's own floor coloring), and centers the player transform on that tile's world position. Fills the ROADMAP Phase 7 "Real World Exploration" gap where movement within a large map was on-foot only.
+
+
 ## v3.1.44 - 2026-12-08 - Eliminate MapIndexer stub: real world-graph integrity validator
 
 ### Changed

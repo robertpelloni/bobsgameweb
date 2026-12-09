@@ -32,7 +32,16 @@ import { QuestLogScene } from "./QuestLogScene";
 import { InventoryScene } from "./InventoryScene";
 import { ShopScene } from "./ShopScene";
 import { SkillTreeScene } from "./SkillTreeScene";
-import { Sprite, Graphics, Texture, Container, Text, TextStyle } from "pixi.js";
+import {
+	Sprite,
+	Graphics,
+	Texture,
+	Container,
+	Text,
+	TextStyle,
+	Rectangle,
+	type FederatedPointerEvent,
+} from "pixi.js";
 import { GamepadButton, InputManager, Key } from "../input/InputManager";
 import {
 	MapBrowserModel,
@@ -112,6 +121,8 @@ export class WorldScene extends Scene {
 	private touchControls: TouchControls | null = null;
 	private minimapContainer: Container | null = null;
 	private minimapGraphics: Graphics | null = null;
+	/** Minimap px-per-tile scale (set in updateMinimap) so click-to-teleport can invert it. */
+	private minimapScale = 1;
 	private hudContainer: Container | null = null;
 	private vignetteOverlay: Sprite | null = null;
 	private hpText: Text | null = null;
@@ -1418,6 +1429,67 @@ export class WorldScene extends Scene {
 		this.minimapContainer.addChild(bg);
 		this.minimapGraphics = new Graphics();
 		this.minimapContainer.addChild(this.minimapGraphics);
+
+		// --- Click-to-teleport (fast-travel within the current map) ---
+		// WHY: The minimap was purely decorative. Making it interactive turns it into a
+		// fast-travel surface: click any walkable spot and the player is snapped there.
+		// The hit area is the full 140x140 panel; the handler inverts the minimap scale.
+		this.minimapContainer.eventMode = "static";
+		this.minimapContainer.hitArea = new Rectangle(0, 0, 140, 140);
+		this.minimapContainer.cursor = "pointer";
+		this.minimapContainer.on("pointertap", (e: FederatedPointerEvent) =>
+			this.onMinimapClick(e),
+		);
+	}
+
+	/**
+	 * Minimap click -> teleport. Inverts `minimapScale` (px-per-tile) to recover the
+	 * clicked tile, snaps to the nearest walkable tile (so a click on a wall still
+	 * lands somewhere sane), and moves the player's transform to that tile's world pos.
+	 */
+	private onMinimapClick(e: FederatedPointerEvent): void {
+		if (!this.minimapContainer || !this.playerTransform || !this.map) return;
+		const local = e.getLocalPosition(this.minimapContainer);
+		// Invert the minimap projection: pixel -> tile coordinate.
+		const rawTx = Math.floor(local.x / this.minimapScale);
+		const rawTy = Math.floor(local.y / this.minimapScale);
+		const target = this.findNearestWalkableTile(rawTx, rawTy);
+		if (!target) return; // clicked outside any walkable area — ignore
+		// Center the player on the target tile (tile coord -> world pixels).
+		this.playerTransform.x = (target.x + 0.5) * WorldScene.TILE_PX;
+		this.playerTransform.y = (target.y + 0.5) * WorldScene.TILE_PX;
+	}
+
+	/** Is a map tile walkable? Mirrors the minimap's floor coloring so teleport targets
+	 *  match what the player sees as "floor" on the minimap (in-bounds, has ground, not a wall). */
+	private isMinimapTileWalkable(tx: number, ty: number): boolean {
+		if (!this.map) return false;
+		const d = this.map.data;
+		if (tx < 0 || ty < 0 || tx >= d.widthTiles1X || ty >= d.heightTiles1X)
+			return false;
+		const ground = d.getTileIndex(MapData.MAP_GROUND_LAYER, tx, ty);
+		const extra = d.getTileIndex(MapData.MAP_CAMERA_BOUNDS_LAYER, tx, ty);
+		const obj = d.getTileIndex(MapData.MAP_OBJECT_LAYER, tx, ty);
+		return extra !== 0 && ground !== 0 && ground !== 839 && obj !== 839;
+	}
+
+	/** Spiral outward from (tx,ty) to the nearest walkable tile (within a small radius). */
+	private findNearestWalkableTile(
+		tx: number,
+		ty: number,
+	): { x: number; y: number } | null {
+		if (this.isMinimapTileWalkable(tx, ty)) return { x: tx, y: ty };
+		for (let r = 1; r <= 8; r++) {
+			for (let dy = -r; dy <= r; dy++) {
+				for (let dx = -r; dx <= r; dx++) {
+					// Only the ring at radius r (skip the interior already checked).
+					if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+					if (this.isMinimapTileWalkable(tx + dx, ty + dy))
+						return { x: tx + dx, y: ty + dy };
+				}
+			}
+		}
+		return null;
 	}
 	private createHudUI(): void {
 		this.hudContainer = new Container();
@@ -1922,6 +1994,7 @@ export class WorldScene extends Scene {
 			140 / (this.map.data.widthTiles1X * 2 * skip),
 			140 / (this.map.data.heightTiles1X * 2 * skip),
 		);
+		this.minimapScale = scale; // remember for click-to-teleport inversion
 		for (let y = 0; y < this.map.data.heightTiles1X; y += skip) {
 			for (let x = 0; x < this.map.data.widthTiles1X; x += skip) {
 				const ground = this.map.data.getTileIndex(
