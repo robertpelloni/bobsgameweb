@@ -93,3 +93,55 @@ export async function submitDailyScore(
 		return 0;
 	}
 }
+
+// ── Personal daily stats (streak + personal best), persisted client-side ──
+// WHY: streaks/PB are per-player motivation, not shared state, so localStorage is the right
+// home (no server round-trip, works offline). Guarded for non-browser contexts so the pure
+// seed helpers above stay usable in tests/tools. Key holds { "YYYY-MM-DD": bestScore }.
+
+const DAILY_PLAYS_KEY = 'bobsgame_daily_plays';
+
+function loadDailyPlays(): Record<string, number> {
+	if (typeof localStorage === 'undefined') return {};
+	try {
+		return JSON.parse(localStorage.getItem(DAILY_PLAYS_KEY) ?? '{}') as Record<string, number>;
+	} catch {
+		return {}; // corrupted store should never break the game
+	}
+}
+
+/** Record a Daily Challenge play for `dateStr`, keeping the player's best score for that day. */
+export function recordDailyPlay(dateStr: string, score: number): void {
+	if (typeof localStorage === 'undefined') return;
+	try {
+		const plays = loadDailyPlays();
+		plays[dateStr] = Math.max(plays[dateStr] ?? 0, score);
+		localStorage.setItem(DAILY_PLAYS_KEY, JSON.stringify(plays));
+	} catch {
+		/* storage full/unavailable — stats are best-effort */
+	}
+}
+
+/**
+ * Consecutive-day streak ending today (or yesterday, if today isn't played yet — the streak
+ * is still "alive" until midnight). Returns 0 if neither today nor yesterday was played.
+ */
+export function getDailyStreak(): number {
+	const plays = loadDailyPlays();
+	const playedToday = !!plays[todayDateStr()];
+	const playedYesterday = !!plays[dateStrForDaysBack(1)];
+	if (!playedToday && !playedYesterday) return 0;
+	let offset = playedToday ? 0 : 1; // anchor at the most recent played day
+	let streak = 0;
+	while (plays[dateStrForDaysBack(offset)]) {
+		streak += 1;
+		offset += 1;
+	}
+	return streak;
+}
+
+/** Personal best across all Daily Challenge days played (0 if none). */
+export function getDailyPersonalBest(): number {
+	const plays = loadDailyPlays();
+	return Object.values(plays).reduce((max, s) => (s > max ? s : max), 0);
+}

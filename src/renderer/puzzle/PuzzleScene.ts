@@ -17,7 +17,7 @@ import { GameMode } from '../data/HighScoreManager';
 import { AchievementManager } from '../data/AchievementManager';
 import { getAchievementIdentity, getPlayerDisplayName } from '../data/AchievementIdentity';
 import { SERVER_URL } from '../../shared/Config';
-import { todayDateStr } from '../../shared/DailyChallenge';
+import { todayDateStr, recordDailyPlay } from '../../shared/DailyChallenge';
 import { OverdriveBattle, OverdriveBattleConfig } from '../engine/puzzle/OverdriveBattle';
 import { Text, TextStyle, Container, Graphics } from 'pixi.js';
 
@@ -769,6 +769,8 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
    */
   private submitDailyChallengeScore(playerName: string): void {
     const dateStr = todayDateStr();
+    // Track the personal streak / PB locally (best-effort, client-side).
+    recordDailyPlay(dateStr, this.game.score);
     const payload = {
       name: playerName,
       score: this.game.score,

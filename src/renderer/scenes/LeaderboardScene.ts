@@ -12,7 +12,7 @@
  *   const scene = new LeaderboardScene({ name: "leaderboard", app });
  */
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
-import { fetchDailyLeaderboard, dateStrForDaysBack } from "../../shared/DailyChallenge";
+import { fetchDailyLeaderboard, dateStrForDaysBack, getDailyStreak, getDailyPersonalBest } from "../../shared/DailyChallenge";
 import { Scene, type SceneConfig } from "../state/Scene";
 import { StateManager } from "../state/StateManager";
 import { InputManager } from "../input/InputManager";
@@ -182,9 +182,13 @@ export class LeaderboardScene extends Scene {
 	private refreshUI(): void {
 		// Show the browsed date while the daily tab is active (history navigation).
 		if (this.titleText) {
-			this.titleText.text = this.selectedCategory === "daily"
-				? `\u{1f4c5} DAILY \u2014 ${dateStrForDaysBack(this.dailyDateOffset)}`
-				: "\u{1f3c6} LEADERBOARD";
+			if (this.selectedCategory === "daily") {
+				const streak = getDailyStreak();
+				const pb = getDailyPersonalBest();
+				this.titleText.text = `\u{1f4c5} DAILY \u2014 ${dateStrForDaysBack(this.dailyDateOffset)} \u00b7 \u{1f525}${streak} \u00b7 PB ${pb.toLocaleString()}`;
+			} else {
+				this.titleText.text = "\u{1f3c6} LEADERBOARD";
+			}
 		}
 		this.renderCategories();
 		this.renderEntries();
