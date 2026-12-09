@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v3.1.44 - 2026-12-08 - Eliminate MapIndexer stub: real world-graph integrity validator
+
+### Changed
+- **`MapIndexer.indexLegacyAssets()`** was a no-op stub (`console.log` only). Implemented a real legacy-asset integrity scanner that walks the door graph and reports: broken destinations (corpus-confirmed missing maps = severed links), unverified destinations (outside the loaded door graph when the 280-map corpus isn't fetched), dangling arrivals (`getArrivalPosition` fails), and unreachable maps. Returns a structured summary (testable) instead of only logging.
+- **Honesty guard**: the full map corpus (`LegacyMapLoader.getAllMapNames()`) is populated by an async fetch and is empty in bare Node/tsx, so the validator reports unconfirmable destinations as "unverified" rather than fabricating "broken" links. Broken-destination detection is only authoritative when the corpus is loaded.
+- **`src/__tests__/map-indexer.test.ts`** (new): exercises the validator against real door data (11 maps / 19 doors), asserts the no-false-broken-links invariant when the corpus isn't loaded, and checks the integrity collections are well-formed. 7 assertions, gated.
+
+
 ## v3.1.43 - 2026-12-08 - Production smoke/latency suites fixed + verified live
 
 ### Fixed
