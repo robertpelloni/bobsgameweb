@@ -140,6 +140,11 @@ export function getDailyStreak(): number {
 	return streak;
 }
 
+/** Number of distinct days the player has completed a Daily Challenge. */
+export function getDailyDaysPlayed(): number {
+	return Object.keys(loadDailyPlays()).length;
+}
+
 /** Personal best across all Daily Challenge days played (0 if none). */
 export function getDailyPersonalBest(): number {
 	const plays = loadDailyPlays();

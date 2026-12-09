@@ -108,6 +108,14 @@ const ALL_ACHIEVEMENTS: Achievement[] = [
     { id: 'play_10hr',       name: 'Committed',           description: 'Play for 10 hours total.',                      icon: '⌛', category: 'meta',   rarity: 'uncommon',  hidden: false, condition: { type: 'stat_gte', stat: 'totalPlayTimeSeconds', value: 36000 }, maxProgress: 36000 },
     { id: 'play_100hr',      name: 'Obsessed',            description: 'Play for 100 hours total.',                     icon: '🕰️', category: 'meta',   rarity: 'epic',      hidden: true,  condition: { type: 'stat_gte', stat: 'totalPlayTimeSeconds', value: 360000 }, maxProgress: 360000 },
     { id: 'all_modes',       name: 'Renaissance Gamer',   description: 'Play Marathon, Sprint, Ultra, and Stack mode.', icon: '🎭', category: 'meta',   rarity: 'rare',      hidden: false, condition: { type: 'stat_gte', stat: 'modesPlayed', value: 4 } },
+
+    // ── Daily Challenge (engagement: streaks + participation) ──
+    { id: 'daily_first',     name: 'Daily Debut',         description: 'Play your first Daily Challenge.',               icon: '\u{1f4c5}', category: 'meta', rarity: 'common',    hidden: false, condition: { type: 'stat_gte', stat: 'dailyDaysPlayed', value: 1 } },
+    { id: 'daily_streak_3',  name: 'Warming Up',          description: 'Reach a 3-day Daily Challenge streak.',          icon: '\u{1f525}', category: 'meta', rarity: 'common',    hidden: false, condition: { type: 'stat_gte', stat: 'dailyStreak', value: 3 }, maxProgress: 3 },
+    { id: 'daily_streak_7',  name: 'On a Roll',           description: 'Reach a 7-day Daily Challenge streak.',          icon: '\u{1f525}', category: 'meta', rarity: 'uncommon',  hidden: false, condition: { type: 'stat_gte', stat: 'dailyStreak', value: 7 }, maxProgress: 7 },
+    { id: 'daily_streak_30', name: 'Iron Will',           description: 'Reach a 30-day Daily Challenge streak.',         icon: '\u{1f9f1}', category: 'meta', rarity: 'rare',      hidden: false, condition: { type: 'stat_gte', stat: 'dailyStreak', value: 30 }, maxProgress: 30 },
+    { id: 'daily_streak_100',name: 'Unbreakable',         description: 'Reach a 100-day Daily Challenge streak.',        icon: '\u{1f451}', category: 'meta', rarity: 'legendary', hidden: true,  condition: { type: 'stat_gte', stat: 'dailyStreak', value: 100 }, maxProgress: 100 },
+    { id: 'daily_days_50',   name: 'Habit Formed',        description: 'Play 50 Daily Challenges.',                      icon: '\u{1f3af}', category: 'meta', rarity: 'uncommon',  hidden: false, condition: { type: 'stat_gte', stat: 'dailyDaysPlayed', value: 50 }, maxProgress: 50 },
 ];
 
 // ─── Stats Tracker ─────────────────────────────────────────────────

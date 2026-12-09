@@ -17,7 +17,7 @@ import { GameMode } from '../data/HighScoreManager';
 import { AchievementManager } from '../data/AchievementManager';
 import { getAchievementIdentity, getPlayerDisplayName } from '../data/AchievementIdentity';
 import { SERVER_URL } from '../../shared/Config';
-import { todayDateStr, recordDailyPlay } from '../../shared/DailyChallenge';
+import { todayDateStr, recordDailyPlay, getDailyStreak, getDailyDaysPlayed, getDailyPersonalBest } from '../../shared/DailyChallenge';
 import { OverdriveBattle, OverdriveBattleConfig } from '../engine/puzzle/OverdriveBattle';
 import { Text, TextStyle, Container, Graphics } from 'pixi.js';
 
@@ -771,6 +771,10 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     const dateStr = todayDateStr();
     // Track the personal streak / PB locally (best-effort, client-side).
     recordDailyPlay(dateStr, this.game.score);
+    // Sync the daily stats into the achievement system so streak/participation badges unlock.
+    AchievementManager.setStat('dailyStreak', getDailyStreak());
+    AchievementManager.setStat('dailyDaysPlayed', getDailyDaysPlayed());
+    AchievementManager.setStatMax('dailyBestScore', getDailyPersonalBest());
     const payload = {
       name: playerName,
       score: this.game.score,
