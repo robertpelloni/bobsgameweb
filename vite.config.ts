@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite';
 import electron from 'vite-plugin-electron';
 import renderer from 'vite-plugin-electron-renderer';
-import { existsSync, readFileSync } from 'fs';
+import { existsSync, readFileSync, rmSync } from 'fs';
 import { resolve } from 'path';
 
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(() => {
   const isElectron = process.env.ELECTRON === 'true';
 
   // =========================================================================
@@ -53,6 +53,29 @@ export default defineConfig(({ command, mode }) => {
         ? false
         : !hasHydratedPublicAssets;
 
+  // =========================================================================
+  // Server-Only Data Strip (keep `lancedb/` out of the CLIENT bundle)
+  // =========================================================================
+  // WHAT: After the `publicDir` copy, deletes `dist/renderer/lancedb` from the
+  //       client build output.
+  // WHY:  `publicDir: 'data'` copies ALL of `data/` — including `data/lancedb`
+  //       (the ~2.2 GB SERVER-side LanceDB vector memory backing NPC dialogue).
+  //       That folder is server-only: the Node server reads it directly from
+  //       `data/lancedb` (see server/index.js `lancedb.connect(...)`). Shipping
+  //       it to the public webroot bloated deploys to 772 MB and exposed AI
+  //       embeddings. The browser never fetches lancedb, so strip it from the
+  //       bundle unconditionally — belt-and-braces on top of the deploy-tar
+  //       `--exclude`, so it can never leak regardless of copy timing.
+  const stripServerData = () => ({
+    name: 'strip-server-data-from-client-bundle',
+    closeBundle() {
+      for (const dir of ['lancedb']) {
+        const p = resolve(__dirname, 'dist/renderer', dir);
+        if (existsSync(p)) rmSync(p, { recursive: true, force: true });
+      }
+    },
+  });
+
   return {
     base: isElectron ? './' : '/',
     define: {
@@ -87,6 +110,7 @@ export default defineConfig(({ command, mode }) => {
     },
     plugins: isElectron
       ? [
+          stripServerData(),
           electron([
             {
               entry: 'src/main/index.ts',
@@ -113,7 +137,7 @@ export default defineConfig(({ command, mode }) => {
           ]),
           renderer(),
         ]
-      : [],
+      : [stripServerData()],
     optimizeDeps: {
       // Restrict dependency discovery to root `index.html` so Vite never crawls
       // `.html` files inside `submodules/` (bobui/juce/ultimatepp) or `dist/`.

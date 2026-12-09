@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## v3.1.52 — 2026-07-09
+**Permanent LanceDB leak fix: strip server-only data from the client bundle at build time.**
+
+- vite.config.ts: new `stripServerData()` plugin (`closeBundle`) deletes `dist/renderer/lancedb`
+  after the publicDir copy, so the 2.2 GB server-side AI vector DB can NEVER ship to the webroot
+  regardless of copy timing. Belt-and-braces on top of the deploy-tar `--exclude`.
+- Removed unused `command`/`mode` destructure params (lint).
+- Root cause confirmed: `publicDir: 'data'` is double-duty (client assets AND the server's
+  `data/lancedb` storage read by server/index.js) — the client never fetches lancedb.
+- Verified: build clean, dist/renderer 273 MB (was 2.5 GB), dist/renderer/lancedb = 0 after build,
+  deployed tar 39 MB, webroot lancedb = 0, maps_v2 intact (259).
+
 ## v3.1.51 — 2026-07-09
 **A/B UI Variation Harness + critical LanceDB deploy-size fix.**
 
