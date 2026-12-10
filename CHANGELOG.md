@@ -1,5 +1,20 @@
  CHANGELOG
 
+## v3.1.59 — 2026-12-10
+**Dependabot / runtime security pass.**
+
+- `server/package.json`: `esbuild` ^0.24.0 → ^0.28.2 (matches root; closes medium dev-server CORS alert).
+- New `overrides`: `sharp` ^0.35.5, `protobufjs` ^7.6.3 (alongside existing `ws` / `engine.io`). Nested vulnerable copies collapsed:
+  `sharp@0.32.6` via `@xenova/transformers` gone → single `sharp@0.35.6`;
+  `protobufjs@6.11.6` via `onnx-proto` gone → single `protobufjs@7.6.6`.
+- Archived stale second lockfile `pnpm-lock.yaml` → `archive/locks/pnpm-lock-stale-2026-12-05.yaml`.
+  npm is canonical (`package-lock.json` + deploy scripts). pnpm lock still pinned `tar@7.5.23` + `unzipper@0.12.3`
+  (vulnerable) while root npm lock already had `tar@8.1.3` + `unzipper@0.12.5`. Dependabot was flagging ~15 false-positive highs from dead pins.
+- `server/npm audit` = 0 vulnerabilities. Root `npm audit --omit=dev` = 0 vulnerabilities.
+- Full unit suite green: 1900 passed / 0 failed / 45/45 suites.
+- Deferred (dev-only, would need a considered electron-builder upgrade, not `npm audit fix --force`):
+  11 moderate in root electron-builder tree (`glob` / `minimatch` / `rimraf` / `temp`).
+
 ## v3.1.58 — 2026-12-10
 **UIVariants third surface: inventory.layout grid/list.**
 
