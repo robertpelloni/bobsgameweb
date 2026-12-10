@@ -137,6 +137,10 @@ export class WorldScene extends Scene {
 	private saveTimer: number = 0;
 	private readonly SAVE_INTERVAL = 30000; // 30 seconds
 	private lightingSystem: LightingSystem | null = null;
+	/** Active lighting system (Settings reads `lightingBackend` to show WebGPU vs radial). */
+	public get lighting(): LightingSystem | null {
+		return this.lightingSystem;
+	}
 	private currentMapName: string = "";
 	private mapTransitioning: boolean = false;
 	private fadeOverlay: Graphics | null = null;

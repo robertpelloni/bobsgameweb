@@ -10,6 +10,7 @@
  */
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { APP_VERSION } from "../../shared/Config";
+import { readPreferWebGPU, writePreferWebGPU } from "../../shared/GraphicsPreference";
 import { AudioManager } from "../audio/AudioManager";
 import {
 	getOrCreateAchievementProfileId,
@@ -352,25 +353,36 @@ export class SettingsScene extends Scene<SettingsSceneConfig> {
 		ry += 34;
 
 		const isWebGPUSupported = typeof navigator !== "undefined" && "gpu" in navigator;
-		const preferWebGpuInit =
-			localStorage.getItem("prefer-webgpu") !== "false" && isWebGPUSupported;
+		const preferWebGpuInit = readPreferWebGPU() && isWebGPUSupported;
 		const gpuToggle = this.createToggleRow(
 			"Hardware Renderer",
-			() =>
-				!isWebGPUSupported
-					? "WebGL2 (WebGPU Unavailable)"
-					: localStorage.getItem("prefer-webgpu") !== "false"
-						? "Prefer WebGPU + WGSL"
-						: "Force WebGL2 Fallback",
-			"Selects whether PixiJS v8 and Weather/Particle systems prioritize WebGPU compute shaders or WebGL2.",
+			() => {
+				const worldScene = StateManager.getByName("world") as
+					| { lighting?: { lightingBackend?: string } | null }
+					| undefined;
+				const lighting =
+					worldScene && worldScene.lighting ? worldScene.lighting : null;
+				const backend =
+					lighting && lighting.lightingBackend === "webgpu"
+						? "lighting=WebGPU"
+						: "lighting=radial";
+				if (!isWebGPUSupported) {
+					return "WebGL2 (WebGPU Unavailable) • " + backend;
+				}
+				if (readPreferWebGPU()) {
+					return "Prefer WebGPU + WGSL • " + backend;
+				}
+				return "Force WebGL2 Fallback • " + backend;
+			},
+			"Selects whether PixiJS v8, Weather/Particles, and the deferred lighting shader prioritize WebGPU compute (WGSL) or WebGL2. Lighting falls back to radial alpha masks when WebGPU is off or unavailable. Applies fully on next boot.",
 			preferWebGpuInit,
 			() => {
 				if (!isWebGPUSupported) {
 					ToastManager.showInfo("WebGPU is not exposed by this browser/GPU driver; using WebGL2.");
 					return false;
 				}
-				const next = localStorage.getItem("prefer-webgpu") === "false";
-				localStorage.setItem("prefer-webgpu", String(next));
+				const next = !readPreferWebGPU();
+				writePreferWebGPU(next);
 				ToastManager.showInfo(
 					next
 						? "WebGPU prioritized (applies fully on next boot)."

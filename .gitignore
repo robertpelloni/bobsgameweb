@@ -1,4 +1,4 @@
-*.sdf
+﻿*.sdf
 *.opensdf
 *.tlog
 *.lastbuildstate
@@ -70,6 +70,9 @@ server/profiles.json
 # pi-lens generated caches
 .pi-lens/cache/
 **/.pi-lens/cache/
+.pi-lens/worklog.jsonl
+**/.pi-lens/worklog.jsonl
 
 # Regenerable test/visual-QA artifacts (rebuilt every run; not documentation)
 test-results/
+src/__tests__/__screenshots__/

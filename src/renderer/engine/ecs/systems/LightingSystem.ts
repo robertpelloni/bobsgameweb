@@ -6,6 +6,7 @@ import { TransformComponent } from '../components/TransformComponent';
 import { Application, Container, Graphics, RenderTexture, Sprite, Texture, BLEND_MODES } from 'pixi.js';
 import { AudioManager } from '../../../audio/AudioManager';
 import { WebGPULighting } from '../../graphics/WebGPULighting';
+import { readPreferWebGPU, resolveLightingBackend } from '../../../../shared/GraphicsPreference';
 
 /** Light data from map_lights.json (extracted from _Project.txt) */
 export interface MapLightData {
@@ -57,8 +58,16 @@ export class LightingSystem extends System {
   /** WebGPU deferred lighting path (IDEAS.md #5) — upgrades radial alpha masks to WGSL shader. */
   private webgpuLighting: WebGPULighting | null = null;
   private useWebGPULighting: boolean = false;
-  /** Runtime toggle: enable/disable WebGPU path (falls back to radial alpha masks). */
-  public enableWebGPULighting: boolean = true;
+  /**
+   * Runtime toggle: enable/disable WebGPU path (falls back to radial alpha masks).
+   * Initialized from the Settings "Hardware Renderer" preference (`prefer-webgpu`).
+   */
+  public enableWebGPULighting: boolean = readPreferWebGPU();
+
+  /** Active lighting backend for Settings / debug HUD ("webgpu" | "radial"). */
+  public get lightingBackend(): 'webgpu' | 'radial' {
+    return resolveLightingBackend(this.enableWebGPULighting, true, this.useWebGPULighting);
+  }
 
   constructor(app: Application, parentContainer: Container) {
     super();
