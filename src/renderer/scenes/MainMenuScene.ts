@@ -765,14 +765,14 @@ export class MainMenuScene extends Scene {
 				},
 			},
 			{
-				label: "Dashboard Layout \u2014 Grid \u21c4 List",
-				description: "A/B layout variant: the same cards as a grid or a single-column list.",
+				label: "Dashboard Layout \u2014 Grid \u21c4 List \u21c4 Comfortable",
+				description: "A/B layout variant: the same cards as a grid, a single-column list, or wide comfortable cards.",
 				tooltip:
-					"The UIVariants A/B harness: renders the SAME dashboard cards two ways \u2014 a responsive multi-column grid or a single-column list \u2014 so we can compare clarity and promote the better layout. Persisted per user.",
+					"The UIVariants A/B harness: renders the SAME dashboard cards three ways \u2014 a responsive multi-column grid, a single-column list, or 2 wide comfortable columns (more of each description visible) \u2014 so we can compare clarity and promote the best. Persisted per user.",
 				section: "system",
 				tier: "parity",
 				action: () => {
-					const next = UIVariants.cycle("dashboard.layout", ["grid", "list"], "grid");
+					const next = UIVariants.cycle("dashboard.layout", ["grid", "list", "comfortable"], "grid");
 					ToastManager.showInfo(`Dashboard layout: ${next.toUpperCase()}`);
 					this.buildLayout();
 				},
@@ -1036,12 +1036,14 @@ export class MainMenuScene extends Scene {
 		const padX = 22;
 		const scrollbarGutter = 18;
 		const usableW = w - padX * 2 - scrollbarGutter;
-		// A/B layout variant (UIVariants): the SAME dashboard cards rendered as a responsive grid
-		// (grid) or a single-column list (list) — two layouts of one element so we can compare clarity
-		// and promote the better one. gridCols is what distinguishes them.
+		// A/B layout variant (UIVariants): the SAME dashboard cards rendered three ways so we can compare
+		// clarity and promote the best — "grid" (responsive 3/2/1), "comfortable" (2 wide columns, more of
+		// each description visible), or "list" (single column). gridCols is what distinguishes them.
 		const layout = UIVariants.get("dashboard.layout", "grid");
 		if (layout === "list") {
 			this.gridCols = 1;
+		} else if (layout === "comfortable") {
+			this.gridCols = w >= 980 ? 2 : 1;
 		} else if (w >= 980) {
 			this.gridCols = 3;
 		} else if (w >= 620) {
@@ -1182,6 +1184,22 @@ export class MainMenuScene extends Scene {
 	 * narrows the 37 dashboard cards by keyword. Press `/` to focus,
 	 * `Escape` to clear/dismiss, and type to filter in real time.
 	 */
+	/** Filter-bar display text (placeholder vs typed query). Helper keeps render paths free of nested ternaries. */
+	private filterDisplayText(): string {
+		if (this.filterQuery.length > 0) return this.filterQuery;
+		if (this.filterInputActive) return "";
+		return "Press / to filter cards\u2026";
+	}
+
+	/** Filter result-count text ("3 matches" / "42 cards"), pluralized. */
+	private filterCountText(): string {
+		if (this.filterQuery.length > 0) {
+			const matchCount = this.filteredCards.length;
+			return `${matchCount} match${matchCount === 1 ? "" : "es"}`;
+		}
+		return `${this.cards.length} cards`;
+	}
+
 	private buildFilterBar(w: number, _compact: boolean): void {
 		// Remove previous filter bar if rebuilding
 		if (this.filterBarContainer) {
@@ -1218,12 +1236,7 @@ export class MainMenuScene extends Scene {
 		container.addChild(icon);
 
 		// Placeholder or typed query
-		const displayText =
-			this.filterQuery.length > 0
-				? this.filterQuery
-				: this.filterInputActive
-					? ""
-					: "Press / to filter cards…";
+		const displayText = this.filterDisplayText();
 		const label = new Text({
 			text: displayText,
 			style: new TextStyle({
@@ -1246,9 +1259,8 @@ export class MainMenuScene extends Scene {
 		}
 
 		// Result count badge
-		const matchCount = this.filterQuery.length > 0 ? this.filteredCards.length : this.cards.length;
 		const countText = new Text({
-			text: this.filterQuery.length > 0 ? `${matchCount} match${matchCount !== 1 ? "es" : ""}` : `${this.cards.length} cards`,
+			text: this.filterCountText(),
 			style: new TextStyle({
 				fill: "#5a7a9e",
 				fontSize: 10,
@@ -1342,19 +1354,10 @@ export class MainMenuScene extends Scene {
 
 		// Update filter bar display in-place (avoids full rebuild)
 		if (this.filterBarLabel) {
-			this.filterBarLabel.text =
-				this.filterQuery.length > 0
-					? this.filterQuery
-					: this.filterInputActive
-						? ""
-						: "Press / to filter cards…";
+			this.filterBarLabel.text = this.filterDisplayText();
 		}
 		if (this.filterResultCount) {
-			const matchCount = this.filterQuery.length > 0 ? this.filteredCards.length : this.cards.length;
-			this.filterResultCount.text =
-				this.filterQuery.length > 0
-					? `${matchCount} match${matchCount !== 1 ? "es" : ""}`
-					: `${this.cards.length} cards`;
+			this.filterResultCount.text = this.filterCountText();
 		}
 	}
 
@@ -1458,12 +1461,25 @@ export class MainMenuScene extends Scene {
 		const { bg, w, h, accentColor, hovered } = entry;
 		bg.clear();
 		bg.roundRect(0, 0, w, h, 8);
+		// Resolve hover/selected colors with if/else (not nested ternaries) per biome style.
+		let fillColor = 0x132036;
+		if (hovered) {
+			fillColor = 0x203658;
+		} else if (selected) {
+			fillColor = 0x1a2d4c;
+		}
+		let strokeColor = 0x2a4368;
+		if (selected) {
+			strokeColor = 0x7cc4ff;
+		} else if (hovered) {
+			strokeColor = accentColor;
+		}
 		bg.fill({
-			color: hovered ? 0x203658 : selected ? 0x1a2d4c : 0x132036,
+			color: fillColor,
 			alpha: 0.94,
 		});
 		bg.stroke({
-			color: selected ? 0x7cc4ff : hovered ? accentColor : 0x2a4368,
+			color: strokeColor,
 			width: selected ? 2.2 : 1.4,
 		});
 		// Left category accent stripe
@@ -1507,8 +1523,15 @@ export class MainMenuScene extends Scene {
 			if (accentOverride !== undefined) currentAccent = accentOverride;
 			bg.clear();
 			bg.roundRect(0, 0, w, h, h / 2);
+			// Resolve hover/active pill bg with if/else (not a nested ternary) per biome style.
+			let pillBg = 0x111d33;
+			if (hovered) {
+				pillBg = 0x243e66;
+			} else if (active) {
+				pillBg = 0x1d3557;
+			}
 			bg.fill({
-				color: hovered ? 0x243e66 : active ? 0x1d3557 : 0x111d33,
+				color: pillBg,
 				alpha: 0.95,
 			});
 			bg.stroke({

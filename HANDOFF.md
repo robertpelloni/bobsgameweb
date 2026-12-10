@@ -386,3 +386,24 @@ npm run deploy:hetzner
 # Re-verify live https://bobsgame.com & https://ws.bobsgame.com stack
 npm run verify:live
 ```
+
+## Session Notes (2026-12-09): v3.1.52 → v3.1.55 — LancedB Relocation, UIVariants A/B Harness, + Endpoint Clarification
+
+### ⚠ KEY CLARIFICATION — the WS endpoint (do not repeat this mistake)
+The **repo** is `bobsgameweb` (github.com/robertpelloni/bobsgameweb). The deployed **domains** are `bobsgame.com` (frontend) and **`ws.bobsgame.com`** (WS backend, port 6065, nginx `server_name ws.bobsgame.com`, `Config.ts` `SERVER_URL = "https://ws.bobsgame.com"`). **`ws.bobsgameweb.com` is a typo conflating the repo name with the domain — it is NXDOMAIN (Verisign whois: "No match"), so never health-check it.** Correct check: `curl https://ws.bobsgame.com/healthz`. This session briefly flagged a "DNS P0" for `bobsgameweb.com`; it was exactly this typo — the real endpoint (`ws.bobsgame.com`) was healthy throughout. Verified at v3.1.55.
+
+### What shipped
+- **v3.1.52 — LancedB root fix (3 layers).** `bobsgameweb/lancedb/` is now gitignored at the root; `scripts/setup-lancedb.mjs` reconciles on postinstall; `scripts/audit.mjs` FAILS if `dist/renderer/lancedb/` is ever public again (12 client DBs = 77% of repo size; pushing carried all of them to 2 origins + the server).
+- **v3.1.54 — UIVariants A/B harness + parity tier.** `src/renderer/shared/UIVariants.ts` (pure, localStorage-backed, `src/renderer/ui-parity.ts` re-exports) — the SAME element rendered N ways so we can compare clarity and promote the best. Two surfaces: `dashboard.layout` (grid/list), `leaderboard.layout` (podium/list). Toggle cards in System section with tooltips; `tier: "parity"` marks them exploratory A/B candidates.
+- **v3.1.55 — third layout variant + style cleanup.** `dashboard.layout` adds `comfortable` (2 wide columns, more of each description visible). Fixed the recurring biome `noNestedTernary`/`noNegationTernary` blockers in MainMenuScene (filter display/count extracted to `filterDisplayText()`/`filterCountText()`; card/pill color ternaries → if/else). Do not reintroduce nested ternaries there.
+
+### Constraints & gotchas
+- **`UIVariants` must use hand-rolled source syntax** (`??`/optional-call, no `?.`/`??`) because the Node `tsx` test runner can't parse the 2021-targeted `??` output on this toolchain (fails at the first `??`). `MapBrowserModel` works because its built output avoids `??`.
+- **`Leaderboard.ts` layout** = `layout()` builds entries + a **deterministic** blit/draw (verified externally: same input → same render signature), so swapping podium↔list at `layout()` is a legitimate A/B, not a refactor.
+- **Variants audit tool:** `scripts/audit-variants.mjs` forces each variant via `localStorage` + checks for console errors (catches non-default render paths the standard audit misses).
+- **`MapBrowserModel`/`MapBrowserStorage`:** the localStorage keys are `"bobsgame_map_favs"` / `"bobsgame_map_recent"`; the favorites-changed callback is what updates `mapBrowserStatus`.
+
+### Continuation candidates
+1. Third `leaderboard.layout` variant (e.g. a podium with a real bar-chart of scores), then extend parity to mobile/whitelabel.
+2. Apply the UIVariants pattern to a third surface (Settings grouped vs flat).
+3. Roadmap gap: `OPENAI_API_KEY` unset on Hetzner (NPC dialogue deterministic fallback); IDEAS #7 BQt native C++ bridge unbuilt; 11 dev-only npm vulns (electron-blocked) + 6 from `@xenova/transformers` (breaking upgrade only).

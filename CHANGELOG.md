@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## v3.1.55 — 2026-07-09
+**Dashboard layout variant + MainMenuScene style cleanup + WS endpoint clarification.**
+
+- `dashboard.layout` gains `comfortable` — the same dashboard cards now render **three** ways
+  (grid 3/2/1, single-column list, and 2 wide comfortable columns showing more of each description).
+  Extends the UIVariants A/B harness to N-way comparison; the toggle card cycles all three.
+- Fixed the recurring biome `noNestedTernary`/`noNegationTernary` blockers in `MainMenuScene` —
+  filter display/count text extracted to `filterDisplayText()`/`filterCountText()`; card/pill color
+  ternaries converted to if/else. These surfaced as blockers on every MainMenuScene edit; now resolved.
+- WS endpoint clarification (documented): the WS backend is `ws.bobsgame.com` (Config.ts `SERVER_URL`,
+  nginx `server_name ws.bobsgame.com`). `ws.bobsgameweb.com` is a typo conflating the **repo name**
+  (`bobsgameweb`) with the **domain** (`bobsgame.com`) and is NXDOMAIN — never health-check it.
+  Corrects a spurious "DNS P0" this session flagged against the wrong host.
+
 ## v3.1.54 — 2026-07-09
 **UIVariants A/B harness extended to a second surface: leaderboard podium/list.**
 
