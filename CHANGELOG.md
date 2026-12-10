@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v3.1.56 — 2026-07-09
+**Leaderboard bar-chart layout variant (third leaderboard layout).**
+
+- `leaderboard.layout` gains `bars` — each row carries a horizontal bar whose width reflects its score
+  relative to the leader, so you read score *magnitude* at a glance, not just rank. Third way to view
+  the SAME ranking: podium (ordinal emphasis) / list (dense rows) / bars (magnitude). Drawn behind the
+  row text, normalized to the category's top score.
+
 ## v3.1.55 — 2026-07-09
 **Dashboard layout variant + MainMenuScene style cleanup + WS endpoint clarification.**
 

@@ -148,6 +148,15 @@ export class LeaderboardScene extends Scene {
 		return UIVariants.get("leaderboard.layout", "podium") === "podium";
 	}
 
+	/**
+	 * True for the bar-chart layout: every row carries a horizontal bar whose width reflects its score
+	 * relative to the leader. Third way to read the SAME ranking — magnitude (bars) vs ordinal emphasis
+	 * (podium) vs dense text (list). Helps compare how far apart scores actually are.
+	 */
+	private barsMode(): boolean {
+		return UIVariants.get("leaderboard.layout", "podium") === "bars";
+	}
+
 	/** Per-row height: podium makes the top-3 rows taller for emphasis; the rest stay compact. */
 	private rowHeight(i: number): number {
 		return this.podiumMode() && i < 3 ? 30 : 18;
@@ -245,6 +254,9 @@ export class LeaderboardScene extends Scene {
 		const cfg = CATEGORY_CONFIG[this.selectedCategory];
 		const rowW = this.width - 16;
 		const podium = this.podiumMode();
+		const bars = this.barsMode();
+		// Highest score in this category — normalizes the bar widths (0 when the board is empty).
+		const maxScore = entries.reduce((m, e) => Math.max(m, e.score), 0);
 
 		const RANK_COLORS: Record<number, number> = { 1: 0xffcc44, 2: 0xcccccc, 3: 0xcc8844 };
 		const RANK_ICONS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
@@ -282,6 +294,17 @@ export class LeaderboardScene extends Scene {
 			bg.fill({ color: isTop3 ? 0x141820 : 0x0a0e16, alpha: 0.9 });
 			bg.stroke({ color: isTop3 ? rankColor : 0x1a2030, width: isTop3 ? 1.5 : 0.5 });
 			container.addChild(bg);
+
+			// Bars mode: a magnitude bar behind the name/score (added before the text so it renders under it).
+			if (bars) {
+				const barMaxW = rowW - 130; // leave room for rank + name + score column
+				const barW = maxScore > 0 ? Math.max(6, Math.round((entry.score / maxScore) * barMaxW)) : 6;
+				const barH = Math.max(6, rowH - 8);
+				const bar = new Graphics();
+				bar.roundRect(46, (rowH - barH) / 2, barW, barH, 3);
+				bar.fill({ color: rankColor, alpha: 0.3 });
+				container.addChild(bar);
+			}
 
 			// Rank
 			const rankIcon = RANK_ICONS[entry.rank] ?? `${entry.rank}.`;
