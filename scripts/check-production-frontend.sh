@@ -12,8 +12,9 @@ EXPECTED_BACKEND="${EXPECTED_BACKEND:-}"
 TMP_HTML=$(mktemp)
 TMP_SCAN=$(mktemp)
 TMP_SEEN=$(mktemp)
+TMP_FETCHED=$(mktemp)
 TMP_NEXT=$(mktemp)
-trap 'rm -f "$TMP_HTML" "$TMP_SCAN" "$TMP_SEEN" "$TMP_NEXT"' EXIT
+trap 'rm -f "$TMP_HTML" "$TMP_SCAN" "$TMP_SEEN" "$TMP_FETCHED" "$TMP_NEXT" "$TMP_NEXT.new" "$TMP_NEXT.discovered"' EXIT
 
 echo "=== Checking frontend: $FRONTEND_URL ==="
 curl -Lk --max-time 20 "$FRONTEND_URL" -o "$TMP_HTML"
@@ -23,35 +24,50 @@ head -40 "$TMP_HTML" || true
 
 echo
 echo "[2/4] Asset references present"
-ASSET_PATHS=$(grep -o 'assets/[^"]*\.js' "$TMP_HTML" | head -20 || true)
-if [[ -z "$ASSET_PATHS" ]]; then
+# Seed from every HTML JS reference — MainMenuScene / Config are often past the
+# 20th match and hold the backend origin. head -20 here caused false rollbacks.
+grep -o 'assets/[^"]*\.js' "$TMP_HTML" | sort -u > "$TMP_SEEN" || true
+if [[ ! -s "$TMP_SEEN" ]]; then
   echo "[error] no JS asset references found in HTML"
   exit 1
 fi
-printf '%s\n' "$ASSET_PATHS"
+cat "$TMP_SEEN"
 
 echo
 if [[ -n "$EXPECTED_BACKEND" ]]; then
-  # Scan eager HTML assets AND lazily-referenced chunks (2 hops).
+  # Scan eager HTML assets AND lazily-referenced chunks (3 hops).
   # SERVER_URL lives in lazy Config-*.js / MainMenuScene-*.js, not the initial payload —
   # scanning only the first 20 HTML assets produced false rollbacks.
   echo "[3/4] Scanning eager + lazy chunks for expected backend: $EXPECTED_BACKEND"
   : > "$TMP_SCAN"
-  printf '%s\n' "$ASSET_PATHS" | sort -u > "$TMP_SEEN"
+  : > "$TMP_FETCHED"
   for pass in 1 2 3; do
+    comm -23 "$TMP_SEEN" "$TMP_FETCHED" > "$TMP_NEXT.new" || true
+    if [[ ! -s "$TMP_NEXT.new" ]]; then
+      rm -f "$TMP_NEXT.new"
+      break
+    fi
     while IFS= read -r asset; do
       [[ -z "$asset" ]] && continue
       asset_url="${FRONTEND_URL%/}/${asset}"
       curl -Lk --max-time 20 "$asset_url" >> "$TMP_SCAN" || true
-    done < "$TMP_SEEN"
+      echo "$asset" >> "$TMP_FETCHED"
+    done < "$TMP_NEXT.new"
+    rm -f "$TMP_NEXT.new"
+    sort -u "$TMP_FETCHED" -o "$TMP_FETCHED"
     # Discover nested dynamic-import asset names from what we already fetched.
-    grep -o 'assets/[A-Za-z0-9_.-]*\.js' "$TMP_SCAN" | sort -u > "$TMP_NEXT" || true
-    # Keep only names we have not fetched yet.
-    comm -13 "$TMP_SEEN" "$TMP_NEXT" > "$TMP_NEXT.new" || true
-    if [[ ! -s "$TMP_NEXT.new" ]]; then
+    # Vite emits both `assets/foo.js` (dep maps) and `./foo.js` (sibling imports).
+    {
+      grep -o 'assets/[A-Za-z0-9_.-]*\.js' "$TMP_SCAN" || true
+      grep -o '\./[A-Za-z0-9_.-]*\.js' "$TMP_SCAN" | sed 's|^\./|assets/|' || true
+    } | sort -u > "$TMP_NEXT.discovered" || true
+    before=$(wc -l < "$TMP_SEEN" | tr -d ' ')
+    sort -u "$TMP_SEEN" "$TMP_NEXT.discovered" -o "$TMP_SEEN"
+    after=$(wc -l < "$TMP_SEEN" | tr -d ' ')
+    rm -f "$TMP_NEXT.discovered"
+    if [[ "$((after - before))" -le 0 ]]; then
       break
     fi
-    mv "$TMP_NEXT.new" "$TMP_SEEN"
   done
 
   if grep -Fq "$EXPECTED_BACKEND" "$TMP_SCAN"; then
