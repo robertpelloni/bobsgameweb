@@ -1,3 +1,33 @@
+## Session: 2026-12-10 - Dependabot / runtime security pass (v3.1.59 live)
+
+**Product**: No gameplay/UI change. Pure dependency + lockfile hygiene so Dependabot stops flagging dead pins and nested vulnerable copies. Feature commit `728aa96e`.
+
+**What shipped**:
+- `server/package.json`: `esbuild` ^0.24.0 -> ^0.28.2 (matches root; closes medium dev-server CORS alert).
+- New `overrides`: `sharp` ^0.35.5, `protobufjs` ^7.6.3 (alongside existing `ws` / `engine.io`).
+  Nested vulnerable copies collapsed: `sharp@0.32.6` via `@xenova/transformers` gone -> single `sharp@0.35.6`;
+  `protobufjs@6.11.6` via `onnx-proto` gone -> single `protobufjs@7.6.6`.
+- Archived stale second lockfile `pnpm-lock.yaml` -> `archive/locks/pnpm-lock-stale-2026-12-05.yaml`.
+  npm is canonical (`package-lock.json` + deploy scripts). pnpm lock still pinned `tar@7.5.23` + `unzipper@0.12.3`
+  (vulnerable) while root npm lock already had `tar@8.1.3` + `unzipper@0.12.5`. Dependabot was flagging ~15 false-positive highs from dead pins.
+- `server/npm audit` = 0 vulnerabilities. Root `npm audit --omit=dev` = 0 vulnerabilities.
+- Deferred (dev-only): 11 moderate in root electron-builder tree (`glob` / `minimatch` / `rimraf` / `temp`).
+  `npm audit fix --force` would install electron-builder@25.1.0 (breaking downgrade from ^26.18.0). Leave unless asked.
+- Full unit suite green: **1900 passed / 0 failed / 45/45 suites**. Typecheck clean (`npx tsc --noEmit`).
+
+**Deploy**: BACKEND_FORCE_TAR=1 full stack to Hetzner - **SUCCESS, no rollback, v3.1.59**. Backend ws.bobsgame.com healthy; frontend bobsgame.com live.
+Server install on VPS: `removed 54 packages, and changed 2 packages` (nested vulnerable copies gone as intended).
+
+**Post-deploy verification (2026-12-10)**:
+- `/healthz` reports `version: 3.1.59`, `openaiConfigured:false`, `memoryEnabled:true`.
+- Deploy script: expected/observed backend version match, frontend backend-origin scan OK, editor markers 5/5, runtime-chunk 3-hop discovery 93 chunks, WebGPU particle markers OK.
+- Edge CDP audit (`scripts/audit-cdp.mjs`): **7/7 routes PASS**. Known noise unchanged (WebGPU powerPreference on Windows, lighting fallback, YouTube log_event abort on healthz nav).
+
+**Successor notes**:
+- GitHub may still briefly show old Dependabot counts until it re-scans; local `npm audit` / `server/npm audit` are the source of truth after this pass.
+- Two lockfiles for one package is a Dependabot trap. npm is canonical. Do not reintroduce `pnpm-lock.yaml` at repo root.
+- `@xenova/transformers` is used only for text sentence-transformers embeddings (`server/index.js`); `sharp` is image-side, `protobufjs` is ONNX. Overrides are low-risk here.
+- Next queue: mobile/whitelabel UIParity gates, fourth UIVariants surface (e.g. Help accordion vs two-pane), Tier 3 IDEAS #7 BQt Native Bridge, optional electron-builder moderate cluster.
 ﻿## Session: 2026-12-10 - UIVariants third surface inventory.layout (v3.1.58 live)
 
 **Product**: InventoryScene honors UIVariants.get("inventory.layout", "grid") — classic 48px icon grid (spatial scan) vs dense 28px text rows (icon + name + qty + equipped badge). Feature commit `3a06baa6`.
