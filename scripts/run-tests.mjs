@@ -24,12 +24,17 @@
  */
 import { readdirSync, rmSync, mkdtempSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
-import { tmpdir } from "node:os";
+import { tmpdir, cpus } from "node:os";
 import { join, basename } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const TEST_DIR = join(ROOT, "src", "__tests__");
-const CONCURRENCY = Math.max(1, parseInt(process.env.CONCURRENCY ?? "4", 10) || 4);
+// CPU-adaptive default concurrency: half the cores (min 2, max 8). Parallel enough to collapse the
+// wall-clock across 40+ tsx cold-starts without starving the workstation; CONCURRENCY env overrides.
+const DEFAULT_CONCURRENCY = Math.min(8, Math.max(2, Math.ceil(cpus().length / 2)));
+const CONCURRENCY = Math.max(1, parseInt(process.env.CONCURRENCY ?? String(DEFAULT_CONCURRENCY), 10) || DEFAULT_CONCURRENCY);
+// Per-suite timeout: a hung suite is killed (and marked failed) so one stuck test can't block the pool.
+const SUITE_TIMEOUT_MS = Math.max(30, parseInt(process.env.SUITE_TIMEOUT_S ?? "180", 10) || 180) * 1000;
 
 // --- CLI: --filter <pattern> --------------------------------------------------
 const filterIdx = process.argv.indexOf("--filter");
@@ -68,13 +73,26 @@ function runSuite(file) {
 		const cmdLine = useNice ? `nice -n 10 npx tsx ${quoted}` : `npx tsx ${quoted}`;
 		const child = spawn(cmdLine, { cwd: ROOT, shell: true });
 		let out = "";
+		let timedOut = false;
+		// Kill a hung suite after SUITE_TIMEOUT_MS so a single stuck test can't block the whole pool.
+		const timer = setTimeout(() => {
+			timedOut = true;
+			try {
+				child.kill("SIGTERM");
+			} catch {
+				/* child already exited */
+			}
+		}, SUITE_TIMEOUT_MS);
 		child.stdout.on("data", (d) => (out += d));
 		child.stderr.on("data", (d) => (out += d));
 		child.on("close", (code) => {
+			clearTimeout(timer);
+			if (timedOut) out += `\n[run-tests] suite timed out after ${SUITE_TIMEOUT_MS / 1000}s and was killed\n`;
 			writeFileSync(outPath, out, "utf8");
-			resolve({ file, code: code ?? 1, out });
+			resolve({ file, code: timedOut ? 1 : (code ?? 1), out });
 		});
 		child.on("error", (e) => {
+			clearTimeout(timer);
 			writeFileSync(outPath, String(e), "utf8");
 			resolve({ file, code: 1, out: String(e) });
 		});
