@@ -1,5 +1,16 @@
  CHANGELOG
 
+## v3.1.60 — 2026-12-10
+**UIVariants fourth surface: help.layout scroll / accordion / twopane.**
+
+- `HelpScene` renders the SAME sections three ways via `UIVariants.get("help.layout")`:
+  classic full scroll (default, unchanged), compact accordion (one section open at a time),
+  or two-pane manual (section TOC + detail reader). Press **L** in Help to cycle.
+- MainMenuScene toggle card "Help Layout — Scroll ⇄ Accordion ⇄ Two-Pane" after Inventory Layout (`tier: parity`).
+- Unit test `src/__tests__/help-layout.test.ts` (default scroll, persist all three, full cycle, missing key).
+- Full unit suite green: **1909 passed / 0 failed / 46/46 suites**. Typecheck clean.
+- Fourth surface is Help (not Settings grouped-vs-flat — that remains a user taste call).
+
 ## v3.1.59 — 2026-12-10
 **Dependabot / runtime security pass.**
 

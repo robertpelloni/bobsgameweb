@@ -804,6 +804,19 @@ export class MainMenuScene extends Scene {
 				},
 			},
 			{
+				label: "Help Layout — Scroll ⇄ Accordion ⇄ Two-Pane",
+				description: "A/B layout variant: the same manual as a full scroll, folded accordion, or TOC + detail.",
+				tooltip:
+					"The UIVariants A/B harness on a fourth surface: renders the SAME help sections three ways — a classic full scroll, a compact accordion (one section open at a time), or a two-pane reader (section list + detail) — so we can compare which reads clearer. Persisted per user. You can also press L inside the Help screen.",
+				section: "system",
+				tier: "parity",
+				action: () => {
+					const next = UIVariants.cycle("help.layout", ["scroll", "accordion", "twopane"], "scroll");
+					ToastManager.showInfo(`Help layout: ${next.toUpperCase()}`);
+					this.buildLayout();
+				},
+			},
+			{
 				label: "Settings & Options",
 				description: "Unified Audio, WebGPU, HQ2X, Haptics & Profile",
 				tooltip:
