@@ -1,4 +1,4 @@
-﻿# TODO: `okgame` (`bobsgameweb`) Granular Tasks
+ TODO: `okgame` (`bobsgameweb`) Granular Tasks
 
 ## Completed (`v3.0.34` â€“ `v3.0.36`)
 - [x] Synchronize `submodules/bobui` (`bqt`) to `v1.2.60` (`92bb40654b`) and verify nested `juce` (`9.0.5`) and `ultimatepp` (`master`) cleanliness.

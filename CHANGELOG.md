@@ -1,4 +1,4 @@
-﻿# CHANGELOG
+ CHANGELOG
 
 ## v3.1.57 — 2026-12-10
 **Hardware Renderer preference now drives deferred lighting.**

@@ -11,7 +11,9 @@ EXPECTED_BACKEND="${EXPECTED_BACKEND:-}"
 
 TMP_HTML=$(mktemp)
 TMP_SCAN=$(mktemp)
-trap 'rm -f "$TMP_HTML" "$TMP_SCAN"' EXIT
+TMP_SEEN=$(mktemp)
+TMP_NEXT=$(mktemp)
+trap 'rm -f "$TMP_HTML" "$TMP_SCAN" "$TMP_SEEN" "$TMP_NEXT"' EXIT
 
 echo "=== Checking frontend: $FRONTEND_URL ==="
 curl -Lk --max-time 20 "$FRONTEND_URL" -o "$TMP_HTML"
@@ -30,12 +32,27 @@ printf '%s\n' "$ASSET_PATHS"
 
 echo
 if [[ -n "$EXPECTED_BACKEND" ]]; then
-  echo "[3/4] Scanning referenced assets for expected backend: $EXPECTED_BACKEND"
-  while IFS= read -r asset; do
-    [[ -z "$asset" ]] && continue
-    asset_url="${FRONTEND_URL%/}/${asset}"
-    curl -Lk --max-time 20 "$asset_url" >> "$TMP_SCAN"
-  done <<< "$ASSET_PATHS"
+  # Scan eager HTML assets AND lazily-referenced chunks (2 hops).
+  # SERVER_URL lives in lazy Config-*.js / MainMenuScene-*.js, not the initial payload —
+  # scanning only the first 20 HTML assets produced false rollbacks.
+  echo "[3/4] Scanning eager + lazy chunks for expected backend: $EXPECTED_BACKEND"
+  : > "$TMP_SCAN"
+  printf '%s\n' "$ASSET_PATHS" | sort -u > "$TMP_SEEN"
+  for pass in 1 2 3; do
+    while IFS= read -r asset; do
+      [[ -z "$asset" ]] && continue
+      asset_url="${FRONTEND_URL%/}/${asset}"
+      curl -Lk --max-time 20 "$asset_url" >> "$TMP_SCAN" || true
+    done < "$TMP_SEEN"
+    # Discover nested dynamic-import asset names from what we already fetched.
+    grep -o 'assets/[A-Za-z0-9_.-]*\.js' "$TMP_SCAN" | sort -u > "$TMP_NEXT" || true
+    # Keep only names we have not fetched yet.
+    comm -13 "$TMP_SEEN" "$TMP_NEXT" > "$TMP_NEXT.new" || true
+    if [[ ! -s "$TMP_NEXT.new" ]]; then
+      break
+    fi
+    mv "$TMP_NEXT.new" "$TMP_SEEN"
+  done
 
   if grep -Fq "$EXPECTED_BACKEND" "$TMP_SCAN"; then
     echo "[ok] Expected backend origin found in deployed assets"

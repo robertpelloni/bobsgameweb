@@ -21,7 +21,7 @@ if [[ -n "$DEPLOY_PASSWORD_VALUE" ]] && command -v sshpass >/dev/null 2>&1; then
   SSH_BASE=(sshpass -p "$DEPLOY_PASSWORD_VALUE" ssh "${SSH_OPTS[@]}")
 fi
 
-EXPECTED_VERSION=$(tr -d '[:space:]' < VERSION.md | sed 's/^v//')
+EXPECTED_VERSION=$(tr -d '[:space:]' < VERSION.md | sed 's/^\xEF\xBB\xBF//' | sed 's/^v//')
 TIMESTAMP=$(date +%Y%m%d%H%M%S)
 BACKUP_PATH="/tmp/bobsgame_frontend_backup_${TIMESTAMP}"
 
