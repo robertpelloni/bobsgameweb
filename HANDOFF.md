@@ -1,3 +1,26 @@
+## Session: 2026-12-10 - UIVariants fourth surface help.layout (v3.1.60 live)
+
+**Product**: HelpScene honors UIVariants.get("help.layout", "scroll") — classic full scroll (default, unchanged), compact accordion (one section open at a time), or two-pane manual (section TOC + detail). Feature commit `da3a934d`.
+
+**Implementation**:
+- Three render paths in HelpScene.ts: createContent (scroll), createAccordion, createTwoPane. getLayout() maps store values safely (unknown falls back to scroll).
+- Accordion: click a header to expand; only one section open. Two-pane: click TOC items (or Up/Down when detail has no scroll) to switch topics.
+- **L** key cycles scroll -> accordion -> twopane and rebuilds. Footer shows the active layout.
+- MainMenuScene System card "Help Layout - Scroll / Accordion / Two-Pane" (tier: parity), after Inventory Layout.
+- New unit test src/__tests__/help-layout.test.ts (default scroll, persist all three, full cycle wrap, missing key). Full suite **1909 passed / 46 suites green**. Typecheck clean.
+- Fourth surface is Help (NOT Settings grouped-vs-flat, which remains a user taste call).
+
+**Clean rebuild**: feature is renderer-only (HelpScene + MainMenuScene + test).
+
+**Deploy**: BACKEND_FORCE_TAR=1 full stack to Hetzner - **SUCCESS, no rollback, v3.1.60**. Backend ws.bobsgame.com healthy; frontend bobsgame.com live.
+
+**Post-deploy verification (2026-12-10)**:
+- /healthz reports version: 3.1.60, openaiConfigured:false, memoryEnabled:true.
+- Edge CDP audit (scripts/audit-cdp.mjs): 7/7 routes PASS. One run showed a flaky root +err:1 (WebGPU lighting fallback); re-run clean +err:0. Known noise unchanged (WebGPU powerPreference on Windows, YouTube log_event abort on healthz nav).
+
+**Successor notes**:
+- UIVariants surfaces now: dashboard.layout, leaderboard.layout, inventory.layout, help.layout. Settings grouped-vs-flat remains deferred (taste call).
+- Next queue: mobile/whitelabel UIParity gates, refine per-surface parity baselines, Tier 3 IDEAS #7 BQt Native Bridge, optional electron-builder moderate cluster (3 remaining Dependabot moderates are that tree).
 ## Session: 2026-12-10 - Dependabot / runtime security pass (v3.1.59 live)
 
 **Product**: No gameplay/UI change. Pure dependency + lockfile hygiene so Dependabot stops flagging dead pins and nested vulnerable copies. Feature commit `728aa96e`.
