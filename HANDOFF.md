@@ -1,3 +1,34 @@
+## Session: 2026-12-10 - Tier-1 feature + deploy close-out (v3.1.57 live)
+
+**Product**: Hardware Renderer preference now drives deferred lighting (`prefer-webgpu` -> `LightingSystem.enableWebGPULighting`). Feature commit `699154e8`.
+
+**Deploy blocker root cause (false negative, not a missing chunk)**: `AchievementsScene` and other lazy scene chunks exist in `dist/renderer/assets/`, but `check-production-runtime-chunks.sh` only seeded from the first 20 HTML script tags + 1 hop, so it never saw chunks behind lazy parents (`MainMenuScene`, `PuzzleScene`). A hop-accumulation bug (seen set was replaced, not unioned) also dropped earlier discoveries.
+
+**Fixes (`e994c24d`, `8b7a6065`)**:
+- Multi-hop (3) runtime-chunk discovery: seed from ALL HTML JS refs, follow both `assets/foo.js` and sibling `./foo.js` imports, union discovered refs into a cumulative seen set.
+- Same pattern applied to `check-production-frontend.sh`.
+- BOM-safe VERSION.md parse (PowerShell 5.1 utf8 BOM) in deploy-with-rollback.
+
+**Clean rebuild** (keep `audio/`, `bin/`, `maps/`, `maps_opt/`, `maps_v2/`, `map_entities/`, `sprites/`; delete only `dist/renderer/assets` + `index.html` because `emptyOutDir: false`):
+- Before: 273.9 MB / 1343 stale hashed files (duplicate scene chunks shipped).
+- After: 92 files / 2.5 MB. All 5 required families present (`CustomGameEditorScene`, `AchievementsScene`, `WorldScene`, `WorldEditorScene`, `LobbyScene`).
+
+**Deploy**: `BACKEND_FORCE_TAR=1` full stack to Hetzner — **SUCCESS, no rollback, v3.1.57**. Backend `ws.bobsgame.com` healthy; frontend `bobsgame.com` live with `GraphicsPreference-BNHt5ItY.js`.
+
+**Post-deploy verification (2026-12-10)**:
+- Live markers: Config chunk has `ws.bobsgame.com`; GraphicsPreference has `prefer-webgpu`; `/healthz` reports `version: 3.1.57`, `openaiConfigured:false`, `memoryEnabled:true`.
+- Edge CDP audit (`scripts/audit-cdp.mjs`): 7/7 routes PASS. Root boot: 1886 body chars, 1 canvas. No uncaught page errors. Known noise: WebGPU `powerPreference` ignored on Windows + fallback warning (expected on this host); `bobsgame.png`/YouTube aborted requests on the healthz navigation (in-flight SPA teardown) — `bobsgame.png` itself is 200 OK.
+- Variant audit (`scripts/audit-variants.mjs`): 4/4 PASS (default grid/podium/parity, list layouts, innovation, innovation+list). ALL VARIANTS CLEAN.
+
+**Successor notes**:
+- Product version lives ONLY in `bobsgameweb/VERSION.md`. Root `bg/VERSION.md` `2.1.100` is retired.
+- Clean rebuild rule: wipe only `dist/renderer/assets` + `dist/renderer/index.html`; never wipe maps/audio/sprites public dirs.
+- PowerShell `curl` is `Invoke-WebRequest` — use `curl.exe` or Git Bash curl.
+- `OPENAI_API_KEY` still unset on Hetzner (needs Robert).
+- UIVariants default-layout choice is a user taste call — do not silently pick winners.
+- Next queue: Dependabot 56-vuln pass (own work item), mobile/whitelabel UIParity gates, third UIVariants surface (not Settings grouped-vs-flat), Tier 3 IDEAS #7 BQt Native Bridge.
+
+
 ## Session: 2026-07-09 - UI Parity & Variation Framework + LanceDB deploy-leak fix (-> v3.1.52)
 
 **Theme this cycle: the customer-facing UI parity & innovation vision.** Robert's directive: every
