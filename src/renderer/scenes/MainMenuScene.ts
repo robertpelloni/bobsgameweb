@@ -791,6 +791,19 @@ export class MainMenuScene extends Scene {
 				},
 			},
 			{
+				label: "Inventory Layout \u2014 Grid \u21c4 List",
+				description: "A/B layout variant: the same items as an icon grid or dense text rows.",
+				tooltip:
+					"The UIVariants A/B harness on a third surface: renders the SAME inventory two ways \u2014 a classic icon grid (fast spatial scan) or a dense text list (name/qty/rarity scannable) \u2014 so we can compare which reads clearer for gear. Persisted per user. You can also press L inside the Inventory screen.",
+				section: "system",
+				tier: "parity",
+				action: () => {
+					const next = UIVariants.cycle("inventory.layout", ["grid", "list"], "grid");
+					ToastManager.showInfo(`Inventory layout: ${next.toUpperCase()}`);
+					this.buildLayout();
+				},
+			},
+			{
 				label: "Settings & Options",
 				description: "Unified Audio, WebGPU, HQ2X, Haptics & Profile",
 				tooltip:

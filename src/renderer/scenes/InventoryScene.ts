@@ -13,6 +13,7 @@ import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { Scene, type SceneConfig } from "../state/Scene";
 import { StateManager } from "../state/StateManager";
 import { InputManager, Key } from "../input/InputManager";
+import { UIVariants } from "../../shared/UIVariants";
 
 export interface InventoryItem {
 	id: string;
@@ -219,7 +220,7 @@ export class InventoryScene extends Scene {
 
 	private createFooter(): void {
 		const controls = new Text({
-			text: "←→ Tab  |  ↑↓ Select  |  Enter: Action  |  ESC: Close",
+			text: "←→ Tab  |  ↑↓ Select  |  Enter: Action  |  L: Layout  |  ESC: Close",
 			style: new TextStyle({ fill: 0x445566, fontSize: 11 },
 			),
 		});
@@ -232,6 +233,11 @@ export class InventoryScene extends Scene {
 		if (this.selectedTab === 0) return this.items;
 		const cat = ["weapon", "armor", "item", "key"][this.selectedTab - 1];
 		return this.items.filter(i => i.category === cat);
+	}
+
+	/** UIVariants third surface: the SAME items as an icon grid or dense text rows. */
+	private isListLayout(): boolean {
+		return UIVariants.get("inventory.layout", "grid") === "list";
 	}
 
 	private refreshUI(): void {
@@ -251,57 +257,102 @@ export class InventoryScene extends Scene {
 			this.tabBar.addChild(tab);
 		}
 
-		// Item grid
+		// Item grid — UIVariants inventory.layout: "grid" icon cells or "list" dense rows
 		this.itemGrid.removeChildren();
 		const filtered = this.getFilteredItems();
 		const cellSize = 48;
 		const cols = Math.min(this.gridCols, Math.floor((this.width / 2 - 40) / cellSize));
+		const listMode = this.isListLayout();
 
 		for (let i = 0; i < filtered.length; i++) {
 			const item = filtered[i];
-			const col = i % cols;
-			const row = Math.floor(i / cols);
 			const isSelected = i === this.selectedItem;
-
 			const cell = new Container();
-			cell.position.set(col * (cellSize + 4), row * (cellSize + 4));
 
-			// Cell background
-			const bg = new Graphics();
-			bg.roundRect(0, 0, cellSize, cellSize, 4);
-			bg.fill(isSelected ? 0x1a2a3a : 0x111122);
-			bg.stroke({
-				color: isSelected ? 0xffff00 : RARITY_COLORS[item.rarity],
-				width: isSelected ? 2 : 1,
-			});
-			cell.addChild(bg);
+			if (listMode) {
+				const rowW = this.width / 2 - 40;
+				const rowH = 28;
+				cell.position.set(0, i * (rowH + 2));
 
-			// Item icon
-			const icon = new Graphics();
-			icon.roundRect(8, 8, cellSize - 16, cellSize - 20, 3);
-			icon.fill(item.icon);
-			cell.addChild(icon);
-
-			// Quantity badge
-			if (item.quantity > 1) {
-				const qtyText = new Text({
-					text: String(item.quantity),
-					style: new TextStyle({ fill: 0xffffff, fontSize: 9, fontWeight: "bold" },
-					),
+				const bg = new Graphics();
+				bg.roundRect(0, 0, rowW, rowH, 3);
+				bg.fill(isSelected ? 0x1a2a3a : 0x111122);
+				bg.stroke({
+					color: isSelected ? 0xffff00 : RARITY_COLORS[item.rarity],
+					width: isSelected ? 2 : 1,
 				});
-				qtyText.position.set(cellSize - 14, cellSize - 14);
-				cell.addChild(qtyText);
-			}
+				cell.addChild(bg);
 
-			// Equipped indicator
-			if (item.equipped) {
-				const eq = new Text({
-					text: "E",
-					style: new TextStyle({ fill: 0x44ff88, fontSize: 8, fontWeight: "bold" },
-					),
+				const icon = new Graphics();
+				icon.roundRect(4, 4, rowH - 8, rowH - 8, 2);
+				icon.fill(item.icon);
+				cell.addChild(icon);
+
+				const nameText = new Text({
+					text: item.name,
+					style: new TextStyle({
+						fill: RARITY_COLORS[item.rarity],
+						fontSize: 12,
+						fontWeight: isSelected ? "bold" : "normal",
+					}),
 				});
-				eq.position.set(2, 1);
-				cell.addChild(eq);
+				nameText.position.set(rowH + 2, 6);
+				cell.addChild(nameText);
+
+				if (item.quantity > 1) {
+					const qtyText = new Text({
+						text: "x" + item.quantity,
+						style: new TextStyle({ fill: 0xffffff, fontSize: 10, fontWeight: "bold" }),
+					});
+					qtyText.anchor.set(1, 0);
+					qtyText.position.set(rowW - 8, 8);
+					cell.addChild(qtyText);
+				}
+
+				if (item.equipped) {
+					const eq = new Text({
+						text: "E",
+						style: new TextStyle({ fill: 0x44ff88, fontSize: 10, fontWeight: "bold" }),
+					});
+					eq.position.set(rowW - 28, 8);
+					cell.addChild(eq);
+				}
+			} else {
+				const col = i % cols;
+				const row = Math.floor(i / cols);
+				cell.position.set(col * (cellSize + 4), row * (cellSize + 4));
+
+				const bg = new Graphics();
+				bg.roundRect(0, 0, cellSize, cellSize, 4);
+				bg.fill(isSelected ? 0x1a2a3a : 0x111122);
+				bg.stroke({
+					color: isSelected ? 0xffff00 : RARITY_COLORS[item.rarity],
+					width: isSelected ? 2 : 1,
+				});
+				cell.addChild(bg);
+
+				const icon = new Graphics();
+				icon.roundRect(8, 8, cellSize - 16, cellSize - 20, 3);
+				icon.fill(item.icon);
+				cell.addChild(icon);
+
+				if (item.quantity > 1) {
+					const qtyText = new Text({
+						text: String(item.quantity),
+						style: new TextStyle({ fill: 0xffffff, fontSize: 9, fontWeight: "bold" }),
+					});
+					qtyText.position.set(cellSize - 14, cellSize - 14);
+					cell.addChild(qtyText);
+				}
+
+				if (item.equipped) {
+					const eq = new Text({
+						text: "E",
+						style: new TextStyle({ fill: 0x44ff88, fontSize: 8, fontWeight: "bold" }),
+					});
+					eq.position.set(2, 1);
+					cell.addChild(eq);
+				}
 			}
 
 			this.itemGrid.addChild(cell);
@@ -436,14 +487,15 @@ export class InventoryScene extends Scene {
 			this.refreshUI();
 		}
 
-		// Grid navigation
+		// Item navigation — grid strides by columns, list steps one row
+		const step = this.isListLayout() ? 1 : this.gridCols;
 		if (InputManager.isUpPressed()) {
-			this.selectedItem = Math.max(0, this.selectedItem - this.gridCols);
+			this.selectedItem = Math.max(0, this.selectedItem - step);
 			this.selectedAction = 0;
 			this.refreshUI();
 		}
 		if (InputManager.isDownPressed()) {
-			this.selectedItem = Math.min(filtered.length - 1, this.selectedItem + this.gridCols);
+			this.selectedItem = Math.min(filtered.length - 1, this.selectedItem + step);
 			this.selectedAction = 0;
 			this.refreshUI();
 		}
@@ -457,6 +509,11 @@ export class InventoryScene extends Scene {
 
 		if (InputManager.isActionPressed() || InputManager.isKeyPressed(Key.Enter)) {
 			this.executeAction(filtered[this.selectedItem]);
+		}
+
+		if (InputManager.isKeyPressed(Key.L)) {
+			UIVariants.cycle("inventory.layout", ["grid", "list"], "grid");
+			this.refreshUI();
 		}
 
 		if (InputManager.isCancelPressed()) {

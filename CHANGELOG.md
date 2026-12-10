@@ -1,5 +1,16 @@
  CHANGELOG
 
+## v3.1.58 — 2026-12-10
+**UIVariants third surface: inventory.layout grid/list.**
+
+- `InventoryScene` renders the SAME items two ways via `UIVariants.get("inventory.layout")`:
+  classic icon grid (spatial scan) or dense text rows (name / qty / equipped badge).
+  Up/down stride follows the layout (grid columns vs one row). Press **L** in Inventory
+  to cycle; System card "Inventory Layout — Grid ⇄ List" cycles the same key.
+- MainMenuScene toggle card next to Dashboard/Leaderboard layout variants (`tier: parity`).
+- Unit test `src/__tests__/inventory-layout.test.ts` (default grid, persist, cycle, missing key).
+- Third surface is inventory (not Settings grouped-vs-flat — that remains a user taste call).
+
 ## v3.1.57 — 2026-12-10
 **Hardware Renderer preference now drives deferred lighting.**
 
