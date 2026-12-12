@@ -3,6 +3,7 @@
  * TouchControls — mobile touch overlay with virtual joystick and action buttons.
  */
 import { Container, Graphics, Text, TextStyle, FederatedPointerEvent } from "pixi.js";
+import { UISurface } from "../../shared/UISurface";
 
 export class TouchControls extends Container {
 	private joystick: Container;
@@ -30,7 +31,9 @@ export class TouchControls extends Container {
 		this.createJoystick();
 		this.createActionButtons();
 
-		this.visible = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+		// Single source of truth: hardware touch, mobile surface, or the Settings
+		// "Mobile Touch HUD Override" all route through UISurface.supports('touch').
+		this.visible = UISurface.supports("touch");
 		this.layout();
 	}
 

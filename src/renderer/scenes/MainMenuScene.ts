@@ -24,6 +24,7 @@ import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { APP_VERSION, SERVER_URL } from "../../shared/Config";
 import { UIParity } from "../../shared/UIParity";
 import { UIVariants } from "../../shared/UIVariants";
+import { UISurface, type SurfaceCapability } from "../../shared/UISurface";
 import { AudioManager } from "../audio/AudioManager";
 import type { GameMode } from "../data/HighScoreManager";
 import { InputManager, Key } from "../input/InputManager";
@@ -75,6 +76,8 @@ interface MenuItem {
 	prefetch?: () => void;
 	/** parity = shows a competing product's equivalent; advanced = beyond/unique to us (hidden in parity mode). */
 	tier?: 'parity' | 'advanced';
+	/** Surface capabilities this card needs (touch HUD, full-bleed, …). Empty/omitted = any surface. */
+	requires?: readonly SurfaceCapability[];
 }
 
 interface CardEntry {
@@ -817,6 +820,19 @@ export class MainMenuScene extends Scene {
 				},
 			},
 			{
+				label: "Surface Profile \u2014 Auto \u21c4 Web \u21c4 Mobile \u21c4 Whitelabel",
+				description: "Mobile / whitelabel capability gates: which surface we render for.",
+				tooltip:
+					"The UISurface gate harness: resolves the active customer-facing surface (web, wrapped mobile app, Electron shell, or whitelabeled branded page) and its capabilities \u2014 touch HUD, compact density, haptics, branding tokens, full-bleed canvas. Auto-detects from the platform; this card cycles an explicit override for testing. Also drives the Settings Touch HUD Override.",
+				section: "system",
+				tier: "parity",
+				action: () => {
+					const next = UISurface.cycleOverride();
+					ToastManager.showInfo(`Surface profile: ${next.toUpperCase()}`);
+					this.buildLayout();
+				},
+			},
+			{
 				label: "Settings & Options",
 				description: "Unified Audio, WebGPU, HQ2X, Haptics & Profile",
 				tooltip:
@@ -915,14 +931,20 @@ export class MainMenuScene extends Scene {
 		headerBg.stroke({ color: 0x264066, width: 1.5 });
 		this.headerContainer.addChild(headerBg);
 
-		// Brand Title (Top-Left)
+		// Brand Title (Top-Left) — whitelabel swaps logoText + accent from UISurface BrandTokens.
+		const brand = UISurface.brand();
+		const brandAccent = parseInt(brand.accent.replace("#", ""), 16);
+		const titleFill =
+			UISurface.isWhitelabeled() && !Number.isNaN(brandAccent)
+				? brandAccent
+				: 0xffffff;
 		this.titleText = new Text({
-			text: "bob's game",
+			text: brand.logoText,
 			style: new TextStyle({
 				fontFamily: "Arial Black, Arial, sans-serif",
 				fontSize: compactHeader ? 28 : 34,
 				fontWeight: "bold",
-				fill: 0xffffff,
+				fill: titleFill,
 				stroke: { color: 0x003366, width: 4 },
 				letterSpacing: 2,
 			}),
@@ -1077,6 +1099,10 @@ export class MainMenuScene extends Scene {
 		} else {
 			this.gridCols = 1;
 		}
+		// Compact surfaces (mobile / whitelabel) cap density: never more than 2 columns.
+		if (UISurface.density() === "compact" && this.gridCols > 2) {
+			this.gridCols = 2;
+		}
 		const gapX = 12;
 		const gapY = 10;
 		const cardW = Math.floor(
@@ -1126,7 +1152,12 @@ export class MainMenuScene extends Scene {
 			cursorY += 46;
 
 			const secItems = this.allMenuItems.filter(
-				(item) => item.section === sec.key && UIParity.visible(item.tier ?? "parity"),
+				(item) =>
+					item.section === sec.key &&
+					UISurface.allows(
+						UIParity.visible(item.tier ?? "parity"),
+						item.requires ?? [],
+					),
 			);
 			for (const [idx, item] of secItems.entries()) {
 				const col = idx % this.gridCols;

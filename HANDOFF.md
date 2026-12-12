@@ -1,3 +1,28 @@
+## Session: 2026-12-10 - mobile/whitelabel UIParity gates wired (v3.1.61 local, NOT deployed)
+
+**Product**: Dashboard cards now flow through the composite surface gate
+`UISurface.allows(UIParity.visible(tier), requires)` so a card can declare capabilities
+(`touch`, `full-bleed`, …) and hide on surfaces that cannot support it. Whitelabel
+BrandTokens drive the header logoText/accent; compact surfaces cap density at 2 columns.
+
+**Implementation**:
+- `MenuItem.requires?: readonly SurfaceCapability[]` in MainMenuScene.ts.
+- Card filter at the section build uses `UISurface.allows(...)` (search filter already
+  cascades from this gated card list).
+- Header title reads `UISurface.brand().logoText`; custom accent tints title when whitelabeled.
+- `UISurface.density() === 'compact'` caps `gridCols` at 2.
+- `src/__tests__/surface-gates.test.ts` + dashboard filter contract (66 passed / 0 failed).
+- Typecheck clean (`npx tsc --noEmit`).
+
+**Deploy**: **BLOCKED-ON-ROBERT** — fleet standing hold this cycle (never deploy / never push).
+Code + tests + docs are ready; live is still v3.1.60.
+
+**Successor notes**:
+- Next queue: refine per-surface parity baselines, Tier 3 IDEAS #7 BQt Native Bridge, optional
+  electron-builder moderate cluster (leave unless asked — force-fix is a breaking downgrade).
+- UIVariants default-layout choice is still a **user taste call** — do not silently promote.
+- Settings grouped-vs-flat UIVariants remains deferred (hard-coded layout offsets; fragile).
+
 ## Session: 2026-12-10 - UIVariants fourth surface help.layout (v3.1.60 live)
 
 **Product**: HelpScene honors UIVariants.get("help.layout", "scroll") — classic full scroll (default, unchanged), compact accordion (one section open at a time), or two-pane manual (section TOC + detail). Feature commit `da3a934d`.

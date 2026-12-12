@@ -11,6 +11,7 @@
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { APP_VERSION } from "../../shared/Config";
 import { readPreferWebGPU, writePreferWebGPU } from "../../shared/GraphicsPreference";
+import { UISurface } from "../../shared/UISurface";
 import { AudioManager } from "../audio/AudioManager";
 import {
 	getOrCreateAchievementProfileId,
@@ -459,14 +460,14 @@ export class SettingsScene extends Scene<SettingsSceneConfig> {
 		const mobileToggle = this.createToggleRow(
 			"Mobile Touch HUD Override",
 			() =>
-				localStorage.getItem("mobile-mode-override") === "true"
+				UISurface.isMobileOverride()
 					? "ON (Show Virtual Pad)"
 					: "OFF (Auto-Detect)",
 			"Forces the on-screen virtual D-Pad and action buttons on desktop screens for touch/tablet testing.",
-			localStorage.getItem("mobile-mode-override") === "true",
+			UISurface.isMobileOverride(),
 			() => {
-				const next = localStorage.getItem("mobile-mode-override") !== "true";
-				localStorage.setItem("mobile-mode-override", String(next));
+				const next = !UISurface.isMobileOverride();
+				UISurface.setMobileOverride(next);
 				return next;
 			},
 		);
@@ -499,7 +500,7 @@ export class SettingsScene extends Scene<SettingsSceneConfig> {
 				AudioManager.masterVolume = this.globalSettings.getMasterVolume();
 				AudioManager.musicVolume = this.globalSettings.getMusicVolume();
 				AudioManager.sfxVolume = this.globalSettings.getSFXVolume();
-				localStorage.removeItem("mobile-mode-override");
+				UISurface.reset();
 				localStorage.removeItem("hd-sprites-hq2x");
 				ToastManager.showInfo("Restored default settings.");
 				void this.create();

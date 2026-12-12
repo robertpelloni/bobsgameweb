@@ -1,5 +1,21 @@
  CHANGELOG
 
+## v3.1.61 — 2026-12-10
+**Mobile / whitelabel UIParity gates wired into the dashboard.**
+
+- `MainMenuScene` card filter now uses the composite gate
+  `UISurface.allows(UIParity.visible(tier ?? 'parity'), requires ?? [])` instead of
+  `UIParity.visible()` alone. `MenuItem` gains `requires?: readonly SurfaceCapability[]`
+  so a card can declare surface capabilities it needs (touch HUD, full-bleed, …).
+  Empty/omitted `requires` keeps the current identical element set across surfaces.
+- Whitelabel BrandTokens now drive the dashboard header: `logoText` replaces the hard-coded
+  title, and a custom `accent` tints the title when `isWhitelabeled()`.
+- Compact surfaces (mobile / whitelabel) cap dashboard density at 2 columns
+  (`UISurface.density() === 'compact'`).
+- `src/__tests__/surface-gates.test.ts` extended with the dashboard filter contract
+  (parity/innovation tiers × surface `requires`). **66 passed / 0 failed**. Typecheck clean.
+- Deploy: BLOCKED-ON-ROBERT this cycle (fleet standing hold — no deploy / no push).
+
 ## v3.1.60 — 2026-12-10
 **UIVariants fourth surface: help.layout scroll / accordion / twopane.**
 

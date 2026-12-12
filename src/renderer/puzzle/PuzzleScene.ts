@@ -9,6 +9,7 @@ import { GameType } from './index';
 import { GameOverScene, GameStats } from '../scenes/GameOverScene';
 import { PauseOverlay } from '../scenes/PauseOverlay';
 import { TouchControls } from '../ui/TouchControls';
+import { UISurface } from '../../shared/UISurface';
 import { SafeHTML } from '../ui/SafeHTML';
 import { ReplayRecorder, ReplayPlayer, GhostRacePlayer } from '../../shared/puzzle/Replay';
 import { SharedGridRing, GridRingReader } from '../engine/network/SharedArrayBufferRing';
@@ -207,8 +208,9 @@ export class PuzzleScene extends Scene<PuzzleSceneConfig> {
     this.centerRenderer();
     this.createPauseOverlay();
     
-    // Auto-enable touch controls on mobile/touch devices
-    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    // Auto-enable touch controls via UISurface (hardware touch, mobile surface,
+    // or the Settings "Mobile Touch HUD Override" — one source of truth).
+    if (UISurface.supports('touch')) {
         this.touchControls = new TouchControls(this.width, this.height);
         this.container.addChild(this.touchControls);
     }

@@ -93,8 +93,17 @@ The dashboard's 43 cards, classified. **Parity** cards are the competitor-matchi
 
 - **`src/shared/UIParity.ts`** — the mode store (`parity`/`innovation`), persistence, `toggle()`,
   `visible(tier)`, and a change subscription. Dependency-free so any surface can gate from it.
-- **`MainMenuScene`** — each `MenuItem` carries `tier`; the card build filters through
-  `UIParity.visible(tier ?? 'parity')`. Toggling rebuilds the layout (`buildLayout()`).
+- **`MainMenuScene`** — each `MenuItem` carries `tier` and optional `requires` (surface
+  capabilities). The card build filters through the composite gate
+  `UISurface.allows(UIParity.visible(tier ?? 'parity'), requires ?? [])`. Toggling rebuilds
+  the layout (`buildLayout()`). Compact surfaces cap density at 2 columns; whitelabel
+  BrandTokens swap the header `logoText` / accent.
+- **`src/shared/UISurface.ts`** — the surface/capability gate: resolves WHICH customer-facing
+  surface we are on (web | wrapped mobile app | Electron shell | whitelabeled branded page) and
+  WHAT it can do (`touch` HUD, `compact` density, `haptics`, `branding` tokens, `full-bleed`
+  canvas). One source of truth for the Settings "Mobile Touch HUD Override" (`mobile-mode-override`),
+  the explicit Surface Profile cycle (`bobsgame_surface_override`), and whitelabel BrandTokens
+  (`bobsgame_brand`). Composite gate: `UISurface.allows(UIParity.visible(tier), requiredCaps)`.
 - Extending to **mobile / whitelabel**: the same `UIParity.visible()` gate applies to any surface.
   Whitelabel branded pages additionally swap **theme tokens** (color/typography/logo) only — the
   parity/innovation element set is identical across brands.
