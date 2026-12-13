@@ -1,5 +1,19 @@
  CHANGELOG
 
+## v3.1.67 - 2026-12-13
+**BQt Native Bridge: native-binary two-client room smoke (PASS).**
+
+- New `OmniUI/omnicore/tests/smoke_omni_bobgame_room.cpp` (bobui v1.2.64) is a
+  standalone native C++ room smoke: SChannel TLS + hand-rolled RFC 6455 framing
+  drives the Qt-free `BobGameSession` against the live `wss://ws.bobsgame.com`
+  endpoint. Two clients: setName -> createRoom -> joinRoom -> frame + garbage ->
+  opponentFrame + garbage, then Engine.IO close. One-shot send guards, no
+  `reportScore`. 3/3 consecutive PASS; C++ codec 34/0 and session 55/0.
+- Proves the native session/codec layers speak the real wire protocol from a real
+  native binary (the remaining slice-4 follow-up). Transport note: WinHTTP cannot
+  complete a WebSocket upgrade on this host (12152/12019); SChannel + raw 6455 is
+  the working path.
+
 ## v3.1.66 - 2026-12-12
 **BQt Native Bridge slice 4: live two-client room smoke (PASS).**
 
@@ -1771,4 +1785,3 @@ Ported from `okgame/src/Engine/text/` + Java BitmapFont
 - **Submodule Integration**: Initiated integration of 30+ external game dev tools (sprite editors, tile editors, voxel editors) as git submodules into `/submodules/` directory for reference and eventual merging into `bgeditor`.
 
 - **Omni-Engine Roadmap**: Outlined plan to achieve 100% feature parity with top 2D engines (Defold, Love2D, Phaser, Construct, GameMaker, RPGMaker) across Web, C++, and Java.
-
