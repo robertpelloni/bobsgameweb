@@ -10,6 +10,15 @@
 
 import { UISurface, DEFAULT_BRAND, SURFACE_OVERRIDES } from '../shared/UISurface';
 import { UIParity } from '../shared/UIParity';
+import {
+	SURFACE_BASELINES,
+	GAME_BASELINE,
+	PLATFORM_BASELINE,
+	EDITOR_BASELINE,
+	DASHBOARD_PARITY_LABELS,
+	DASHBOARD_ADVANCED_LABELS,
+	expectedDashboardTier,
+} from '../shared/UIParityBaseline';
 
 let passed = 0;
 let failed = 0;
@@ -197,5 +206,67 @@ assertTrue(dashboardShows('parity', ['branding']), 'branding-requiring card show
 UIParity.set('parity');
 UISurface.reset();
 
+
+// --- Per-surface parity baseline contract (UI_PARITY.md SS2 / UIParityBaseline) ---
+// Tightened competitor baselines: game (tetris.com) -> platform (Roblox) -> editor (GameMaker).
+// Dashboard cards classify against the PLATFORM baseline; the authoring toolchain is the
+// canonical surface-relative example (advanced on platform, parity on editor).
+assertEqual(SURFACE_BASELINES.length, 3, 'three surfaces: game -> platform -> editor');
+assertEqual(SURFACE_BASELINES[0], GAME_BASELINE, 'first baseline is game');
+assertEqual(SURFACE_BASELINES[1], PLATFORM_BASELINE, 'second baseline is platform');
+assertEqual(SURFACE_BASELINES[2], EDITOR_BASELINE, 'third baseline is editor');
+
+assertTrue(GAME_BASELINE.primary.length > 0, 'game baseline names a primary competitor');
+assertTrue(PLATFORM_BASELINE.primary.includes('Roblox'), 'platform primary is Roblox player home');
+assertTrue(EDITOR_BASELINE.primary.includes('GameMaker'), 'editor primary is GameMaker');
+assertTrue(PLATFORM_BASELINE.secondary.length > 0, 'platform baseline has secondary references');
+assertTrue(GAME_BASELINE.parityElements.length > 0, 'game baseline has parity elements');
+assertTrue(EDITOR_BASELINE.parityElements.length > 0, 'editor baseline has parity elements');
+
+// Every dashboard parity label must be justified by the platform baseline's parity set.
+for (const label of DASHBOARD_PARITY_LABELS) {
+	assertTrue(
+		PLATFORM_BASELINE.parityElements.includes(label),
+		`platform baseline justifies parity card: ${label}`
+	);
+	assertEqual(expectedDashboardTier(label), 'parity', `expected parity tier: ${label}`);
+}
+
+// Every dashboard advanced label must be listed as beyond the platform baseline.
+for (const label of DASHBOARD_ADVANCED_LABELS) {
+	assertTrue(
+		PLATFORM_BASELINE.advancedElements.includes(label),
+		`platform baseline justifies advanced card: ${label}`
+	);
+	assertEqual(expectedDashboardTier(label), 'advanced', `expected advanced tier: ${label}`);
+}
+
+// No label is both parity and advanced.
+for (const label of DASHBOARD_PARITY_LABELS) {
+	assertFalse(DASHBOARD_ADVANCED_LABELS.includes(label), `label not in both lists: ${label}`);
+}
+
+// Surface-relative rule: authoring toolchain is advanced on the platform surface,
+// but its tools are the parity baseline on the editor surface.
+assertTrue(
+	PLATFORM_BASELINE.advancedElements.includes('Pixel Sprite Editor'),
+	'sprite editor is advanced on platform (beyond Roblox separate Studio)'
+);
+assertTrue(
+	EDITOR_BASELINE.parityElements.includes('Pixel / sprite editor'),
+	'sprite editor is parity on editor surface (GameMaker counterpart)'
+);
+assertTrue(
+	PLATFORM_BASELINE.advancedElements.includes('Event Sheet Editor'),
+	'event sheet editor is advanced on platform'
+);
+assertTrue(
+	EDITOR_BASELINE.parityElements.includes('Event sheet editor'),
+	'event sheet editor is parity on editor surface (Construct counterpart)'
+);
+
+// Untagged dashboard cards stay parity (safe default).
+assertEqual(expectedDashboardTier('Daily Challenge'), 'parity', 'untagged Daily Challenge is parity');
+assertEqual(expectedDashboardTier('Something New'), 'parity', 'unknown untagged label defaults to parity');
 console.log(`\nsurface-gates: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

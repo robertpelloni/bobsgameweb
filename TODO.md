@@ -64,7 +64,7 @@
 - [ ] **Extend UI variation harness** â€” more layout variants per element (sidebar vs tabs, compact vs detailed), A/B across more surfaces to learn the clearest layouts.
 - [ ] **Parity on mobile + whitelabel** â€” apply `UIParity`/`UIVariants` gates to the wrapped/native app + branded pages (theme tokens swap per brand; element set identical).
 - [x] **Relocate `data/lancedb` out of `publicDir`** â€” done v3.1.52-53 (`server-data/lancedb` + `stripServerData()` + deploy-tar exclude + `scripts/setup-lancedb.mjs` reconcile + `scripts/audit.mjs` gate).
-- [ ] **Refine per-surface parity baselines** â€” tighten which competitors each surface matches (game â†’ platform â†’ editor).
+- [x] **Refine per-surface parity baselines** â€” tighten which competitors each surface matches (game â†’ platform â†’ editor).
 - [ ] **IDEAS.md #7: BQt Native Bridge** â€” C++ side effort (TS WebSocket layer ready).
 - [x] **WebGPULighting runtime integration** â€” WGSL path wired into `LightingSystem` with radial-alpha fallback (v3.0.94 + v3.1.57 preference wiring via `src/shared/GraphicsPreference.ts`). Settings "Hardware Renderer" now drives `enableWebGPULighting` and shows the live backend.
 - [x] **SharedArrayBufferRing opponent rendering** â€” done v3.1.09 (`PuzzleScene.renderGridRingBoards()` + `GridRingReader`).

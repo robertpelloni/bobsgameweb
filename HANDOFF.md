@@ -1,3 +1,28 @@
+## Session: 2026-12-12 - per-surface parity baselines tightened (v3.1.62 local, NOT deployed)
+
+**Product**: UI_PARITY.md now names ONE primary competitor per surface (game -> platform -> editor)
+plus a closed parity element checklist, so "we do everything they do" is measurable per surface.
+
+**Baselines**:
+- 2A game (play HUD) = **tetris.com** (secondaries: Tetris Effect, Puyo Puyo Tetris, Tetr.io)
+- 2B platform (dashboard shell) = **Roblox player home** (secondaries: Core, itch.io)
+- 2C editor (authoring IDE) = **GameMaker** (secondaries: Construct, RPG Maker, Defold, Phaser, LOVE)
+
+**Decision (UI_PARITY.md SS2D)**: tier is surface-relative. The in-game authoring toolchain is
+`advanced` on the platform surface (beyond Roblox's separate Studio app) but `parity` on the
+editor surface. Dashboard cards classify against 2B. Existing tier tags are unchanged -- the
+tightened baseline confirms them.
+
+**Implementation**:
+- `src/shared/UIParityBaseline.ts` -- machine-readable baselines + dashboard parity/advanced label lists.
+- `src/__tests__/surface-gates.test.ts` -- baseline contract (197 passed / 0 failed). Typecheck clean.
+- `UI_PARITY.md` SS2 rewritten (2A/2B/2C + SS2D decision rule); SS3 re-justified against 2B.
+
+**Next**: Tier 3 IDEAS #7 BQt Native Bridge, or ship v3.1.61+v3.1.62 via the T1 council gate
+(requires full test suite re-run + packet). OPENAI_API_KEY and UIVariants default promotion
+remain Robert taste/credential calls.
+
+---
 ## Session: 2026-12-10 - mobile/whitelabel UIParity gates wired (v3.1.61 local, NOT deployed)
 
 **Product**: Dashboard cards now flow through the composite surface gate

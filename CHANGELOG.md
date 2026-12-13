@@ -1,6 +1,23 @@
  CHANGELOG
 
-## v3.1.61 — 2026-12-10
+## v3.1.62 — 2026-12-12
+**Per-surface parity baselines tightened (game -> platform -> editor).**
+
+- `UI_PARITY.md` §2 rewritten: each customer-facing surface now names ONE primary
+  competitor plus secondaries, and a closed parity element checklist.
+  - **2A game** (play HUD): primary **tetris.com**; secondaries Tetris Effect, Puyo Puyo Tetris, Tetr.io.
+  - **2B platform** (dashboard shell): primary **Roblox player home**; secondaries Core, itch.io.
+  - **2C editor** (authoring IDE): primary **GameMaker**; secondaries Construct, RPG Maker, Defold, Phaser, LOVE.
+- Decision rule (§2D): tier is **surface-relative**. The in-game authoring toolchain is
+  `advanced` on the platform surface (beyond Roblox's separate Studio app) but `parity`
+  on the editor surface (GameMaker/Construct counterpart). Dashboard cards use 2B.
+- New `src/shared/UIParityBaseline.ts` encodes the three baselines + dashboard
+  parity/advanced label lists so the element map cannot silently drift from the spec.
+- `surface-gates.test.ts` locks the baseline contract (surface order, primary competitors,
+  every dashboard label justified by 2B, no overlap, surface-relative editor rule).
+  **197 passed / 0 failed**. Typecheck clean.
+
+## v3.1.61 — 2026-12-10 — 2026-12-10
 **Mobile / whitelabel UIParity gates wired into the dashboard.**
 
 - `MainMenuScene` card filter now uses the composite gate
