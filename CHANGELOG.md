@@ -1,5 +1,23 @@
  CHANGELOG
 
+## v3.1.64 - 2026-12-12
+**BQt Native Bridge slice 2: engine.io handshake + lobby session layer.**
+
+- New C++ `OmniUI/omnicore/include/OmniBobGameSession.h` (bobui v1.2.62) is a pure,
+  Qt-free session state machine: feed WebSocket text frames in, receive send-frames
+  and decoded events out. Implements the full handshake:
+  `TransportUp` -> parse `0{"sid",...}` OPEN -> send `40` CONNECT -> `Ready`.
+- Keepalive: server `2` ping is answered with `3` pong. `1` close / `44` connect_error
+  / transport drop all land in `Closed`.
+- Lobby commands (NativeBridgeProtocol catalog) exposed on the session:
+  `setName` / `listRooms` / `createRoom` / `joinRoom` / `sendFrame` / `sendGarbage` /
+  `reportScore` / `sendChat`. Commands are rejected outside `Ready`.
+- Unit tests `OmniUI/omnicore/tests/test_omni_bobgame_session.cpp` compile with g++
+  and pass **55 passed / 0 failed** (handshake, ping/pong, event dispatch, lobby
+  command frames, close/error paths).
+- Remaining for the bridge: thin Qt adapter over `OmniWebSocket` + this session,
+  then a live smoke against `wss://ws.bobsgame.com` (join a real room).
+
 ## v3.1.63 - 2026-12-12
 **BQt Native Bridge slice 1: wire protocol contract + Engine.IO/Socket.IO codec.**
 

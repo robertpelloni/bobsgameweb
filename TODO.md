@@ -65,7 +65,7 @@
 - [ ] **Parity on mobile + whitelabel** â€” apply `UIParity`/`UIVariants` gates to the wrapped/native app + branded pages (theme tokens swap per brand; element set identical).
 - [x] **Relocate `data/lancedb` out of `publicDir`** â€” done v3.1.52-53 (`server-data/lancedb` + `stripServerData()` + deploy-tar exclude + `scripts/setup-lancedb.mjs` reconcile + `scripts/audit.mjs` gate).
 - [x] **Refine per-surface parity baselines** â€” tighten which competitors each surface matches (game â†’ platform â†’ editor).
-- [ ] **IDEAS.md #7: BQt Native Bridge** (slice 1 done v3.1.63: `NativeBridgeProtocol.ts` contract + `OmniBobGameProtocol.h` Engine.IO/Socket.IO codec, 89/0 TS + 34/0 C++ tests) â€” C++ side effort (TS WebSocket layer ready).
+- [ ] **IDEAS.md #7: BQt Native Bridge** (slices 1-2 done v3.1.63-64: protocol contract + codec + `OmniBobGameSession.h` engine.io handshake/lobby layer, 89/0 TS + 34/0 + 55/0 C++ tests) â€” C++ side effort (TS WebSocket layer ready).
 - [x] **WebGPULighting runtime integration** â€” WGSL path wired into `LightingSystem` with radial-alpha fallback (v3.0.94 + v3.1.57 preference wiring via `src/shared/GraphicsPreference.ts`). Settings "Hardware Renderer" now drives `enableWebGPULighting` and shows the live backend.
 - [x] **SharedArrayBufferRing opponent rendering** â€” done v3.1.09 (`PuzzleScene.renderGridRingBoards()` + `GridRingReader`).
 - [ ] Set `OPENAI_API_KEY` on Hetzner for live GPT-4o-mini NPC dialogue.
