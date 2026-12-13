@@ -1,5 +1,25 @@
  CHANGELOG
 
+## v3.1.63 - 2026-12-12
+**BQt Native Bridge slice 1: wire protocol contract + Engine.IO/Socket.IO codec.**
+
+- New `src/shared/NativeBridgeProtocol.ts` is the single source of truth for the
+  multiplayer wire contract between `wss://ws.bobsgame.com` (Socket.IO v5 / Engine.IO v4)
+  and native BQt / C++ / Go desktop clients. Catalogs 23 client events + 22 server events,
+  payload types for the lobby/identity slice, and the `encodeEventFrame` / `decodeEventFrame`
+  codec.
+- New `src/__tests__/native-bridge-protocol.test.ts` locks the catalog (no duplicates,
+  required lobby path events present) and the frame codec (`42["setName","Ada"]` roundtrip,
+  reject ping/pong/malformed). **89 passed / 0 failed.**
+- New C++ header-only codec `OmniUI/omnicore/include/OmniBobGameProtocol.h` (bobui v1.2.61)
+  implements the same Engine.IO / Socket.IO framing with zero Qt/third-party deps, so the
+  native client can talk to the live MMO lobbies without a Socket.IO library.
+  Unit tests `OmniUI/omnicore/tests/test_omni_bobgame_protocol.cpp` compile with g++ and
+  pass **34/0**.
+- Remaining for the bridge: wire `OmniWebSocket` to the codec, implement the
+  engine.io handshake/ping-pong loop, then the lobby session layer
+  (`setName` -> `listRooms` -> `joinRoom` -> `frame`).
+
 ## v3.1.62 — 2026-12-12
 **Per-surface parity baselines tightened (game -> platform -> editor).**
 
