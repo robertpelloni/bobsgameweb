@@ -1,5 +1,26 @@
  CHANGELOG
 
+## v3.1.65 - 2026-12-12
+**BQt Native Bridge slice 3: Qt adapter + live protocol smoke (PASS).**
+
+- New `OmniUI/omnicore/include/OmniBobGameClient.h` (bobui v1.2.63) is the thin Qt
+  glue: wires `OmniWebSocket` (QWebSocket text transport) to `BobGameSession`
+  (engine.io handshake + lobby commands). Exposes `setName` / `listRooms` /
+  `createRoom` / `joinRoom` / `sendFrame` / `sendGarbage` / `reportScore` /
+  `sendChat` / `ping` plus `serverEvent(event, dataJson)` and `isReady` / `sid`
+  properties. Session + protocol layers stay Qt-free and unit-tested.
+- New `scripts/native-bridge-smoke.ts` speaks **raw** Engine.IO v4 / Socket.IO v5
+  frames (the exact `42["event",data]` format the C++ codec emits) against the
+  live server — not via `socket.io-client`.
+- **Live smoke PASS** against `wss://ws.bobsgame.com`:
+  `websocket open -> engine.io OPEN (sid captured) -> socket.io CONNECT 40 ->
+  setName -> profile echo -> listRooms -> roomList -> chatMessage -> close`.
+  This is the first end-to-end proof the native bridge wire contract matches
+  the production Socket.IO endpoint.
+- Regression: protocol tests 89/0, codec 34/0, session 55/0.
+- Remaining: embed `OmniBobGameClient` in the BQt desktop UI (room list screen),
+  then a native-binary join-room smoke.
+
 ## v3.1.64 - 2026-12-12
 **BQt Native Bridge slice 2: engine.io handshake + lobby session layer.**
 
