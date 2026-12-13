@@ -46,7 +46,9 @@ echo "tar_cz=$TAR_CZ"
 
 if [[ "$FRONTEND_BUILD" == "1" ]]; then
   echo "=== Building frontend for Hetzner live backend: $BACKEND_URL ==="
-  VITE_SERVER_URL="$BACKEND_URL" VITE_COPY_PUBLIC_DIR=false npm run build
+  # npx vite build, NOT npm run build: the npm script chains tsc + the
+  # Electron main-process build and its git-paging step errors on Windows.
+  VITE_SERVER_URL="$BACKEND_URL" VITE_COPY_PUBLIC_DIR=false npx vite build
 fi
 
 if [[ ! -f "dist/renderer/index.html" ]]; then

@@ -32,7 +32,7 @@ FRONTEND_HOST=5.161.250.43 ./scripts/deploy-with-rollback.sh
 
 What `scripts/deploy-with-rollback.sh` executes sequentially:
 1. Snapshots `/srv/www/bobsgame.com/index.html` and `/srv/www/bobsgame.com/assets/` on Hetzner into `/tmp/bobsgame_frontend_backup_<timestamp>`.
-2. Builds the local production bundle (`VITE_SERVER_URL=https://ws.bobsgame.com VITE_COPY_PUBLIC_DIR=false npm run build`).
+2. Builds the local production bundle (`VITE_SERVER_URL=https://ws.bobsgame.com VITE_COPY_PUBLIC_DIR=false npx vite build`).
 3. Deploys the unified backend (`scripts/deploy-backend-vps.sh`) to `/opt/bobsgameweb/server` while **strictly preserving** live `profiles.json`, `leaderboards.json`, `achievement_profiles/`, `characters/`, `emulator_states/`, and `maps/`, then restarts `bobsgameweb-server`.
 4. Uploads `dist/renderer/index.html` + `dist/renderer/assets/` (`scripts/deploy-frontend-hetzner.sh`) to `/srv/www/bobsgame.com` without touching hydrated map/audio directories.
 5. Verifies live `https://ws.bobsgame.com/healthz` (`EXPECTED_BACKEND_VERSION`), `https://bobsgame.com`, custom editor markers, lazy runtime chunks, and WebGPU WGSL particle chunks (`scripts/verify-production-stack.sh`), rolling back automatically on any failure.

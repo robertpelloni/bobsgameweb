@@ -30,7 +30,9 @@ echo "=== 1. Creating Fast Remote Code Backup ($BACKUP_PATH) ==="
 
 if [[ "${FORCE_BUILD:-0}" == "1" ]] || [[ ! -f "dist/renderer/index.html" ]]; then
   echo "=== 2. Building Frontend for Hetzner Live ($BACKEND_URL, v$EXPECTED_VERSION) ==="
-  VITE_SERVER_URL="$BACKEND_URL" VITE_COPY_PUBLIC_DIR=false npm run build
+  # npx vite build, NOT npm run build: the npm script chains tsc + the
+  # Electron main-process build and its git-paging step errors on Windows.
+  VITE_SERVER_URL="$BACKEND_URL" VITE_COPY_PUBLIC_DIR=false npx vite build
 else
   echo "=== 2. Using Pre-Built Local Bundle (v$EXPECTED_VERSION) ==="
 fi
