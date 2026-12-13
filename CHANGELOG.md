@@ -1,5 +1,22 @@
  CHANGELOG
 
+## v3.1.66 - 2026-12-12
+**BQt Native Bridge slice 4: live two-client room smoke (PASS).**
+
+- New `scripts/native-bridge-room-smoke.ts` drives TWO raw Engine.IO/Socket.IO
+  clients (not `socket.io-client`) through the real multiplayer path:
+  `setName` -> `createRoom` / `joinRoom` -> `roomCreated` / `joinedRoom` ->
+  `gameStart` -> `frame` / `garbage` -> `opponentFrame` + `garbage` delivery.
+- **LIVE ROOM SMOKE PASS** against `wss://ws.bobsgame.com`: host `BqtHost`
+  created `BqtBridgeSmoke` (ephemeral room), guest `BqtGuest` joined, both got
+  `gameStart`, guest received `opponentFrame {x:1,y:2,level:3}` and `garbage 3`.
+  This is the first end-to-end proof the native bridge can join live MMO lobbies
+  and exchange game state — the exact capability IDEAS.md #7 requires.
+- Regression: protocol tests 89/0. Room is created and torn down with the smoke
+  (clients disconnect; server cleans up empty rooms).
+- Remaining for full native bridge: embed `OmniBobGameClient` in the BQt desktop
+  UI (Qt build required), then a native-binary join-room smoke.
+
 ## v3.1.65 - 2026-12-12
 **BQt Native Bridge slice 3: Qt adapter + live protocol smoke (PASS).**
 
