@@ -28,6 +28,22 @@ if [[ -n "$DEPLOY_PASSWORD_VALUE" ]] && command -v sshpass >/dev/null 2>&1; then
   SSH_BASE=(sshpass -p "$DEPLOY_PASSWORD_VALUE" ssh "${SSH_OPTS[@]}")
 fi
 
+# Local tar must be able to gzip. MSYS/Git-Bash tar execs gzip as a child and
+# that child fails to start under some Windows launch contexts
+# ("tar (child): gzip: Cannot exec"), which breaks the pipe and can leave the
+# remote half-written. Windows' built-in bsdtar (C:\Windows\System32\tar.exe)
+# has gzip compiled in and does not spawn a child, so prefer it when present.
+if [[ -n "${WINTAR:-}" ]]; then
+  TAR_CZ="$WINTAR"
+elif [[ -x /c/Windows/System32/tar.exe ]]; then
+  TAR_CZ=/c/Windows/System32/tar.exe
+elif [[ -x /c/WINDOWS/System32/tar.exe ]]; then
+  TAR_CZ=/c/WINDOWS/System32/tar.exe
+else
+  TAR_CZ=tar
+fi
+echo "tar_cz=$TAR_CZ"
+
 if [[ "$FRONTEND_BUILD" == "1" ]]; then
   echo "=== Building frontend for Hetzner live backend: $BACKEND_URL ==="
   VITE_SERVER_URL="$BACKEND_URL" VITE_COPY_PUBLIC_DIR=false npm run build
@@ -45,10 +61,12 @@ if [[ "$FRONTEND_FULL_SYNC" == "1" ]]; then
   # Never ship the server-side LanceDB vector memory (data/lancedb) to the public webroot — it is
   # AI/embeddings data the browser never fetches (the Node server reads it from data/lancedb).
   # The vite stripServerData() plugin also removes it post-build; this exclude is belt-and-braces.
-  tar -C dist/renderer --exclude='lancedb' -czf - . | "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "tar xzf - -C '$FRONTEND_REMOTE_PATH'"
+  "$TAR_CZ" -C dist/renderer --exclude='lancedb' -czf - . | "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "tar xzf - -C '$FRONTEND_REMOTE_PATH'"
 else
   echo "=== Uploading code bundle (index.html + assets/) to Hetzner ==="
-  tar -C dist/renderer -czf - index.html assets | "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "rm -rf '$FRONTEND_REMOTE_PATH/assets' && mkdir -p '$FRONTEND_REMOTE_PATH/assets' && tar xzf - -C '$FRONTEND_REMOTE_PATH'"
+  # Extract to a staging dir first, then swap the live files into place. A failed
+  # pipe must never leave the live assets/ removed (see the 2026-06 webroot wipe).
+  "$TAR_CZ" -C dist/renderer -czf - index.html assets | "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "set -e; rm -rf /tmp/fe-upload-$$; mkdir -p /tmp/fe-upload-$$; tar xzf - -C /tmp/fe-upload-$$; test -f /tmp/fe-upload-$$/index.html; test -d /tmp/fe-upload-$$/assets; cd '$FRONTEND_REMOTE_PATH'; rm -rf assets.prev index.html.prev; if [ -d assets ]; then mv assets assets.prev; fi; if [ -f index.html ]; then mv index.html index.html.prev; fi; mv /tmp/fe-upload-$$/assets assets; mv /tmp/fe-upload-$$/index.html index.html; rm -rf /tmp/fe-upload-$$"
 fi
 
 echo "=== Frontend upload complete ==="

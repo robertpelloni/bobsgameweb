@@ -20,6 +20,22 @@ if [[ -n "$DEPLOY_PASSWORD_VALUE" ]] && command -v sshpass >/dev/null 2>&1; then
   SSH_BASE=(sshpass -p "$DEPLOY_PASSWORD_VALUE" ssh "${SSH_OPTS[@]}")
 fi
 
+# Local tar must be able to gzip. MSYS/Git-Bash tar execs gzip as a child and
+# that child fails to start under some Windows launch contexts
+# ("tar (child): gzip: Cannot exec"), which breaks the pipe mid-deploy.
+# Windows' built-in bsdtar has gzip compiled in and does not spawn a child,
+# so prefer it when present.
+if [[ -n "${WINTAR:-}" ]]; then
+  TAR_CZ="$WINTAR"
+elif [[ -x /c/Windows/System32/tar.exe ]]; then
+  TAR_CZ=/c/Windows/System32/tar.exe
+elif [[ -x /c/WINDOWS/System32/tar.exe ]]; then
+  TAR_CZ=/c/WINDOWS/System32/tar.exe
+else
+  TAR_CZ=tar
+fi
+echo "tar_cz=$TAR_CZ"
+
 run_ssh() {
   "${SSH_BASE[@]}" "$BACKEND_USER@$BACKEND_HOST" "$1"
 }
@@ -31,7 +47,7 @@ echo "Target: $BACKEND_USER@$BACKEND_HOST:$BACKEND_REMOTE_PATH"
 
 run_ssh "mkdir -p '$BACKEND_REMOTE_PATH' '$BACKEND_REMOTE_PATH/ops/nginx' '$BACKEND_REMOTE_PATH/ops/systemd'"
 
-tar -C server \
+"$TAR_CZ" -C server \
   --exclude='node_modules' \
   --exclude='profiles.json' \
   --exclude='leaderboards.json' \
