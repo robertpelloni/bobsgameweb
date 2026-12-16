@@ -903,6 +903,10 @@ export class WorldScene extends Scene {
 			// path reads it to identify the sprite source on save/load. Adding the field
 			// via structural widening avoids changing the shared component interface.
 			(spriteComp as unknown as { assetId?: string }).assetId = spriteName;
+			// Render the door panel 1 tile lower than the threshold anchor
+			// (Robert's ruling, Dec 15 2026). Visual only: the entity transform
+			// (and thus the TeleportSystem warp trigger) does not move.
+			spriteComp.renderOffsetY = WorldScene.TILE_PX * 2;
 			this.world.addComponent(entity, spriteComp);
 
 			// Alternate debug trigger-bounds indicator (toggled via F2 hit-layer debug mode).

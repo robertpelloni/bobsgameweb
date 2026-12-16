@@ -29,14 +29,14 @@ export class RenderSystem extends System {
         if (!s.parent) {
           this.stage.addChild(s);
         }
-        s.position.set(transform.x, transform.y);
+        s.position.set(transform.x + spriteComp.renderOffsetX, transform.y + spriteComp.renderOffsetY);
         s.rotation = transform.rotation;
         s.visible = spriteComp.visible;
         s.alpha = spriteComp.alpha;
 
         // Y-based depth sorting for proper overlapping
         // Objects lower on screen (higher Y) should appear in front
-        s.zIndex = transform.y;
+        s.zIndex = transform.y + spriteComp.renderOffsetY;
 
         // Apply facing direction scale from the facingRight flag
         // This allows the movement code to set facing via transform.scaleX
