@@ -1,0 +1,20 @@
+{
+  "marathon": [],
+  "sprint": [],
+  "ultra": [],
+  "daily:2026-12-08": [
+    {
+      "name": "DailyTest",
+      "score": 4242,
+      "lines": 40,
+      "timestamp": 1796801834873
+    },
+    {
+      "name": "DailyTest",
+      "score": 4242,
+      "lines": 40,
+      "timestamp": 1796801847671
+    }
+  ],
+  "daily:2026-12-09": []
+}

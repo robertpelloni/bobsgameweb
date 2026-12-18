@@ -1,0 +1,22 @@
+{
+  "actors": [
+    {
+      "id": 1,
+      "name": "New Actor",
+      "classId": 1,
+      "initialLevel": 1,
+      "faceName": "",
+      "characterName": "",
+      "description": ""
+    }
+  ],
+  "skills": [],
+  "items": [],
+  "weapons": [],
+  "armors": [],
+  "enemies": [],
+  "troops": [],
+  "states": [],
+  "maps": [],
+  "assets": []
+}

@@ -1,0 +1,18 @@
+{
+  "identity": {
+    "profileId": "291046b8-a91a-4ae5-b1a4-5756651bf545",
+    "name": "webplayer"
+  },
+  "snapshot": {
+    "version": "3.0.4",
+    "stats": {
+      "_event_firstBoot": 1,
+      "totalPlayTimeSeconds": 9,
+      "actorsCreated": 1
+    },
+    "unlockedIds": [
+      "first_boot",
+      "first_actor"
+    ]
+  }
+}
