@@ -380,3 +380,17 @@ Confirmation (Robert, main chat, Dec 19, 2026, ~02:37 EST):
   unresolved** in the record. Filed literally as named, unconfirmed.
 
 Mechanics-level, original implementation, standing fence.
+
+## 2026-12-19 — gamelib addendum: Wheelz (dirt-bike family)
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~02:40 EST):
+
+> trials, wheelz
+
+- **Trials** — already filed (dirt-bike family, physics exemplar, from
+  Robert's 02:01 entry). Repeat noted; no duplicate entry.
+- **Wheelz** — added to the **dirt-bike family**: the mobile
+  physics-bike line (balance/throttle trials over obstacle courses) —
+  the touch-era branch of the family.
+
+Mechanics-level, original implementation, standing fence.
