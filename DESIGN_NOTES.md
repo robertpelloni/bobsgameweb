@@ -346,3 +346,16 @@ Addendum (Robert, main chat, Dec 19, 2026, ~02:04 EST), verbatim:
   guessed.
 
 Mechanics-level, standing fence.
+
+## 2026-12-19 — gamelib: Katamari Damacy
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~02:36 EST):
+
+> katamari damacy
+
+- **Katamari Damacy** — exemplar of the **roll-up absorption** mechanic:
+  a small sticky ball rolled over a world, absorbing everything smaller
+  than itself, growing by thresholds until it can absorb the landscape
+  itself. Growth-by-accumulation as the core loop.
+
+Mechanics-level, original implementation, standing fence.
