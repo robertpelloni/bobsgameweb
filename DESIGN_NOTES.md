@@ -135,3 +135,28 @@ isn't lost:
 
 Filed under the puzzle-mechanics section of the mechanics catalog;
 original implementations and levels, nothing lifted.
+
+## 2026-12-19 — Mechanics family: CRIME & ETHICS
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~01:08 EST):
+
+> gta crime ethics system drug dealing trade merchant system information
+> compression break into rules laws
+
+Filed under the mechanics catalog as a **CRIME & ETHICS** mechanics family.
+Main's reading (flagged as interpretation): GTA-style crime/ethics
+simulation mechanics —
+
+- **Laws-as-data**: an enforceable ruleset the player can break into /
+  break.
+- **Offenses, detection, enforcement escalation** (wanted/heat).
+- An **ethics/reputation state** that responds to the player's actions.
+- A **contraband trade economy** on the merchant system (supply/demand,
+  risk premium, the legal storefront as the boundary).
+- **Information compression as a resource mechanic** (compressed knowledge
+  trades faster, loses fidelity).
+
+The same note is appended to the super-system design note in the BDK
+registry, where this layer connects the government/laws, store, and game
+modules. Mechanics-level only, original bob's-game-native implementations,
+per the standing fence.
