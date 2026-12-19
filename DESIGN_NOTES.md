@@ -224,3 +224,18 @@ Best-exemplar entries (per the per-mechanic principle):
 - **Roguelike** → its own family: procedural runs, permadeath.
 
 Mechanics-level only, original implementations, standing fence.
+
+## 2026-12-19 — Evolution wing: Dragon Quest Monsters: Joker; Slime Rancher (tentative)
+
+(Robert, main chat, Dec 19, 2026, ~01:29 EST.)
+
+- **Dragon Quest Monsters: Joker** — Robert's verdict: "very good." Filed
+  as the monster-breeding/synthesis exemplar: scouting + breeding fusion
+  producing new monsters. Sits in the evolution wing with Cubivore and
+  Spore.
+- **Slime Rancher** — Robert's "maybe": filed as a **tentative**
+  creature-keeping/ranching-economy exemplar (slime corralling; plort
+  market prices that crash when flooded — a supply/demand price mechanic),
+  flagged as his maybe, **not a ruling**.
+
+Mechanics-level, original implementations, standing fence.
