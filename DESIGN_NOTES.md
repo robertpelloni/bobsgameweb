@@ -85,3 +85,27 @@ Added to the catalog:
 
 Same fence: original native implementation in the spirit of the mechanics;
 nothing lifted.
+
+Addendum 3, verbatim (Robert, main chat, Dec 19, 2026, 00:39 EST):
+
+> add all high level rpg/action game puzzle mehcnics fighting mechanics
+> gambling mechaniscs gaemplay game mechanics game theory game
+
+The catalog expands from named-game tributes to a **mechanics-level
+catalog**: add ALL high-level mechanics across —
+
+- **RPG** mechanics
+- **Action** game mechanics
+- **Puzzle** mechanics
+- **Fighting** mechanics
+- **Gambling** mechanics
+- General **gameplay / game mechanics**, grounded in **game theory**
+
+Organizing principle from here on: **the library is organized by
+mechanic.** The named classics from the notes above (Incredible Machine,
+Oxyd, SimCity, Railroad Tycoon, Spore, Cubivore, Rocky's Boots, the Klik &
+Play era, NES/Mac classics) become instances filed under the mechanics they
+exemplify.
+
+Same fence throughout: original native implementations of the mechanics;
+nothing lifted.
