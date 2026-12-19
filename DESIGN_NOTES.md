@@ -28,3 +28,25 @@ Reading (interpretation, main chat): the portal isn't a door to one
 party-game surface — through it you can basically play **across the
 metaverse**. Cross-metaverse play is the portal's general property; the nD
 and DANCE are its doors.
+
+## 2026-12-19 — The nD minigame library: the classics Robert grew up on
+
+Verbatim (Robert, main chat, Dec 19, 2026, 00:24 EST):
+
+> nd needs to contain old minigames i used to like old puzzle games klik n
+> play the incredible machine oxyd other mac games nes games etc
+
+The nD's minigame library target list — the influences the library is built
+toward:
+
+- **Klik & Play**-era minigames
+- **The Incredible Machine**-style contraption puzzles
+- **Oxyd**-style marble/landscape puzzles
+- Classic **Mac** games
+- **NES**-era games
+- Old puzzle games generally
+
+Standing fence (as everywhere in this program): these enter as **original,
+bob's-game-native minigames in the spirit of the mechanics** — no ROMs, no
+lifted assets, no copied levels or branding. Genre and feel are the
+inheritance; the implementations are ours.
