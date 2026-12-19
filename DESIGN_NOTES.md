@@ -292,3 +292,17 @@ Verbatim (Robert, main chat, Dec 19, 2026, ~02:00 EST):
   point-and-click / interactive-fiction branches that descend from it).
 
 Mechanics-level, original implementation, standing fence.
+
+## 2026-12-19 — gamelib: the dirt-bike family
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~02:01 EST):
+
+> dirt bike
+
+- **Dirt-bike family**, founding entry: **Excitebike** — side-view
+  dirt-bike racing; it also shipped a track editor, an early user-built-
+  course mechanic.
+- **Trials** line — the physics exemplar: lean/balance throttle control
+  over obstacle courses.
+
+Mechanics-level, original implementations, standing fence.
