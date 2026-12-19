@@ -756,6 +756,30 @@ export class MainMenuScene extends Scene {
 
 			// --- SECTION 5: SYSTEM, UNIFIED SETTINGS, HETZNER CLOUD & TECH DEMOS ---
 			{
+				// Extras — the visible entry point into the Advanced/Full layer
+				// (Robert's Dec 15, 2026 ruling for this game: Settings switch
+				// AND an Extras entry; confirmed as this lane's own case under
+				// the Dec 18, 2026 case-by-case mode rule). Always visible in
+				// Simple mode so the way in is discoverable; in Advanced mode
+				// it simply reports that Extras are already showing. Flipping
+				// back lives on the Display Mode card below and in Settings.
+				label: "Extras \u2014 Advanced Features",
+				description: "The vault door: editors, deep RPG systems, the nD handheld & tech demos \u2014 everything beyond the standard surface.",
+				tooltip:
+					"EXTRAS are everything we\u2019ve built beyond the standard (Simple) surface: the Custom Game, World/Map, Sprite and Event editors, deep RPG systems, the Generative AI manager, the nD handheld, and the cloud/tech demos. Nothing is removed in Simple mode \u2014 it is all here, behind this door. Click to switch the dashboard to ADVANCED (Full) and reveal every Extras card. Switch back any time via Display Mode or Settings \u2192 Interface Mode.",
+				section: "system",
+				tier: "parity",
+				action: () => {
+					if (UIParity.isInnovation()) {
+						ToastManager.showInfo("Extras are already showing \u2014 you are in ADVANCED mode.");
+					} else {
+						UIParity.set("innovation");
+						ToastManager.showInfo("ADVANCED mode: Extras revealed. Display Mode flips back to SIMPLE.");
+					}
+					this.buildLayout();
+				},
+			},
+			{
 				label: "Display Mode \u2014 Parity \u21c4 Innovation",
 				description: "Flip the switch: competitor-matching view \u21c4 our full super-power set.",
 				tooltip:

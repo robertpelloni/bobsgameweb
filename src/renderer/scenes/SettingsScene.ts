@@ -11,6 +11,7 @@
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { APP_VERSION } from "../../shared/Config";
 import { readPreferWebGPU, writePreferWebGPU } from "../../shared/GraphicsPreference";
+import { UIParity } from "../../shared/UIParity";
 import { UISurface } from "../../shared/UISurface";
 import { AudioManager } from "../audio/AudioManager";
 import {
@@ -488,6 +489,35 @@ export class SettingsScene extends Scene<SettingsSceneConfig> {
 		);
 		autoLoginToggle.position.set(rightX, ry);
 		this.container.addChild(autoLoginToggle);
+		ry += 44;
+
+		// Interface Mode — the Simple/Advanced switch (Robert's Dec 15, 2026
+		// ruling for this game: BOTH a Settings Standard/Full switch AND an
+		// Extras entry point on the dashboard; confirmed as this lane's own
+		// case under the Dec 18, 2026 case-by-case mode rule). SIMPLE is the
+		// parity surface (what comparable products show); ADVANCED reveals
+		// everything beyond it — editors, deep RPG systems, tech demos.
+		// Nothing is removed in either mode; the choice persists via UIParity.
+		const modeToggle = this.createToggleRow(
+			"Interface Mode",
+			() =>
+				UIParity.isInnovation()
+					? "ADVANCED (Full — everything shown)"
+					: "SIMPLE (Standard surface)",
+			"SIMPLE shows the standard surface — the same features comparable games and platforms show. ADVANCED (Full) reveals everything beyond that: the Custom Game / World / Sprite / Event editors, deep RPG systems, the nD handheld, cloud & tech demos — the dashboard's Extras. Nothing is ever deleted; Advanced features are simply tucked away until you flip this switch. Also flippable from the dashboard's Display Mode / Extras cards.",
+			UIParity.isInnovation(),
+			() => {
+				const next = UIParity.toggle() === "innovation";
+				ToastManager.showInfo(
+					next
+						? "ADVANCED mode: Extras revealed on the dashboard."
+						: "SIMPLE mode: standard surface only — Extras are under the dashboard's Extras entry.",
+				);
+				return next;
+			},
+		);
+		modeToggle.position.set(rightX, ry);
+		this.container.addChild(modeToggle);
 		ry += 50;
 
 		const resetBtn = this.createActionPill(
@@ -497,6 +527,7 @@ export class SettingsScene extends Scene<SettingsSceneConfig> {
 			"Restore default volume, ghost piece, pixel-perfect, and control settings.",
 			() => {
 				this.globalSettings.reset();
+				UIParity.set("parity");
 				AudioManager.masterVolume = this.globalSettings.getMasterVolume();
 				AudioManager.musicVolume = this.globalSettings.getMusicVolume();
 				AudioManager.sfxVolume = this.globalSettings.getSFXVolume();

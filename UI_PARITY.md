@@ -19,6 +19,13 @@ The switch lives in the dashboard's **System -> "Display Mode -- Parity <-> Inno
 implemented in [`src/shared/UIParity.ts`](src/shared/UIParity.ts) (persisted per user). Every
 customer-facing element carries a `tier`:
 
+> **Simple/Advanced entry points (Dec 18, 2026 — Robert's Dec 15 ruling for this game, held as
+> this surface's own case under the Dec 18 case-by-case mode rule):** the same switch is ALSO
+> exposed as **Settings & Options -> "Interface Mode"** (SIMPLE ⇄ ADVANCED, in
+> `SettingsScene.ts`), and the dashboard carries an always-visible **"Extras — Advanced
+> Features"** card (System section) that flips the dashboard into Advanced and reveals every
+> advanced-tier card. Three doors, one switch (`UIParity`), nothing removed in either mode.
+
 - `parity` -- has a 1:1 counterpart on a competing product. Visible in **both** modes.
 - `advanced` -- beyond the competition / unique to us. Visible in **Innovation** only.
 
@@ -170,6 +177,7 @@ The dashboard's 43 cards, classified under the **2B platform baseline (Roblox pl
 | Help & Controls Manual | Reference | help / controls |
 | Daily Challenge | Rotating challenge | modern dashboards |
 | Display Mode -- Parity <-> Innovation | The switch itself | (our parity framework control) |
+| Extras -- Advanced Features | Entry point into the Advanced/Full layer (Dec 18, 2026) | (our parity framework control) |
 | Dashboard / Leaderboard / Inventory / Help Layout switches | A/B layout harness | (our variation framework control) |
 | Surface Profile switch | Surface capability probe | (our surface framework control) |
 
