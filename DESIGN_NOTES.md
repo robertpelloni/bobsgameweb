@@ -335,3 +335,14 @@ Addendum (Robert, main chat, Dec 19, 2026, ~02:04 EST), verbatim:
   branch.
 
 Mechanics-level, original implementation, standing fence.
+
+Addendum (Robert, main chat, Dec 19, 2026, ~02:04 EST), verbatim:
+
+> ryans marbles
+
+- **"Ryan's Marbles"** — filed in the marble family's spectator/stream
+  branch, entered as Robert named it. Which Ryan or which stream/game
+  this refers to is **unverified** — recorded as his naming; no referent
+  guessed.
+
+Mechanics-level, standing fence.
