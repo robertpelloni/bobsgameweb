@@ -86,6 +86,16 @@ export class EntityData {
             initialFrame: (data.initialFrame as number) ?? 0,
             pushable: (data.pushable as boolean) ?? false,
             nonWalkable: (data.nonWalkable as boolean) ?? false,
+            // Collision-interaction flags (legacy EntityData semantics). These MUST be
+            // parsed here: before this wiring, fromJSON silently dropped them, so an
+            // entity authored as pass-through in map data arrived in the engine with
+            // all three flags false and blocked the player like a wall.
+            // `ignoreHitLayer` is the Java-era name for this class's `hitLayerDisabled`.
+            ignoreHitPlayer: (data.ignoreHitPlayer as boolean) ?? false,
+            ignoreHitEntities: (data.ignoreHitEntities as boolean) ?? false,
+            hitLayerDisabled:
+                ((data.hitLayerDisabled as boolean) ?? false) ||
+                ((data.ignoreHitLayer as boolean) ?? false),
             layer: (data.layer as number) ?? 0,
             ticksPerPixelMoved: (data.ticksPerPixelMoved as number) ?? 10,
             disableShadow: (data.disableShadow as boolean) ?? false,

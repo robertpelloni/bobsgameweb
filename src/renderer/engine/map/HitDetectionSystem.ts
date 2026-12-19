@@ -180,6 +180,7 @@ export class HitDetectionSystem {
 		mapYPixels: number,
 		excludePlayer = false,
 		playerCollider?: Collider,
+		forPlayer = false,
 	): boolean {
 		if (!this.hitLayerEnabled) return false;
 
@@ -190,6 +191,11 @@ export class HitDetectionSystem {
 			if (excludePlayer && playerCollider && col === playerCollider) {
 				continue;
 			}
+
+			// `ignoreHitPlayer` entities (ghosts, pass-through props) never block
+			// the PLAYER's movement. They still block other entities, so the skip
+			// applies only when this check runs on the player's behalf.
+			if (forPlayer && col.ignoreHitPlayer) continue;
 
 			// Open/non-walkable doors pass through
 			if (col.isOpen) continue;
@@ -224,6 +230,7 @@ export class HitDetectionSystem {
 		mapYPixels: number,
 		excludePlayer = false,
 		playerCollider?: Collider,
+		forPlayer = false,
 	): boolean {
 		return (
 			this.getHitLayerValueAtPixels(mapXPixels, mapYPixels) ||
@@ -232,6 +239,7 @@ export class HitDetectionSystem {
 				mapYPixels,
 				excludePlayer,
 				playerCollider,
+				forPlayer,
 			)
 		);
 	}
@@ -262,12 +270,22 @@ export class HitDetectionSystem {
 		dir: HitDir,
 		excludePlayer = false,
 		playerCollider?: Collider,
+		forPlayer = false,
+		mover?: Collider,
 	): boolean {
-		// If entity ignores hit layer entirely, movement is always allowed
-		const col = this.colliders.find(
-			(c) => c.x === x && c.y === y && c.w === w && c.h === h,
-		);
+		// If the moving entity ignores the hit layer entirely (ghost etc.),
+		// movement is always allowed. The mover may be passed explicitly; the
+		// coordinate-match lookup is kept as a fallback for legacy callers
+		// that only supply the hit box.
+		const col =
+			mover ??
+			this.colliders.find(
+				(c) => c.x === x && c.y === y && c.w === w && c.h === h,
+			);
 		if (col?.ignoreHitLayer) return false;
+
+		const blocked = (px: number, py: number): boolean =>
+			this.checkXYBlocked(px, py, excludePlayer, playerCollider, forPlayer);
 
 		const left = x;
 		const right = x + w;
@@ -279,70 +297,33 @@ export class HitDetectionSystem {
 		// Java probe points per direction
 		switch (dir) {
 			case HitDir.UP:
-				return this.checkXYBlocked(
-					left + 1,
-					top,
-					excludePlayer,
-					playerCollider,
-				) ||
-					this.checkXYBlocked(midX - 1, top, excludePlayer, playerCollider) ||
-					this.checkXYBlocked(midX, top, excludePlayer, playerCollider) ||
-					this.checkXYBlocked(right - 1, top, excludePlayer, playerCollider)
-					? true
-					: false;
+				return (
+					blocked(left + 1, top) ||
+					blocked(midX - 1, top) ||
+					blocked(midX, top) ||
+					blocked(right - 1, top)
+				);
 
 			case HitDir.DOWN:
-				return this.checkXYBlocked(
-					left + 1,
-					bottom,
-					excludePlayer,
-					playerCollider,
-				) ||
-					this.checkXYBlocked(
-						midX - 1,
-						bottom,
-						excludePlayer,
-						playerCollider,
-					) ||
-					this.checkXYBlocked(midX, bottom, excludePlayer, playerCollider) ||
-					this.checkXYBlocked(right - 1, bottom, excludePlayer, playerCollider)
-					? true
-					: false;
+				return (
+					blocked(left + 1, bottom) ||
+					blocked(midX - 1, bottom) ||
+					blocked(midX, bottom) ||
+					blocked(right - 1, bottom)
+				);
 
 			case HitDir.LEFT:
 				// Java checks (left, bottom-1) and (left, bottom-4) for LEFT
-				return this.checkXYBlocked(
-					left,
-					bottom - 1,
-					excludePlayer,
-					playerCollider,
-				) ||
-					this.checkXYBlocked(left, bottom - 4, excludePlayer, playerCollider)
-					? true
-					: false;
+				return blocked(left, bottom - 1) || blocked(left, bottom - 4);
 
 			case HitDir.RIGHT:
 				// Java checks (right-1, bottom-1) and (right-1, bottom-4) for RIGHT
-				return this.checkXYBlocked(
-					right - 1,
-					bottom - 1,
-					excludePlayer,
-					playerCollider,
-				) ||
-					this.checkXYBlocked(
-						right - 1,
-						bottom - 4,
-						excludePlayer,
-						playerCollider,
-					)
-					? true
-					: false;
+				return blocked(right - 1, bottom - 1) || blocked(right - 1, bottom - 4);
 
 			default:
 				return false;
 		}
 	}
-
 	/**
 	 * Simplified probe for 8×8 player hit-box using the Java corner-probe pattern.
 	 * This checks the full bounding box against the hit layer, not just the
@@ -365,7 +346,7 @@ export class HitDetectionSystem {
 		];
 
 		for (const [cx, cy] of corners) {
-			if (this.checkXYBlocked(cx, cy, excludePlayer, playerCollider)) {
+			if (this.checkXYBlocked(cx, cy, excludePlayer, playerCollider, true)) {
 				return true; // blocked
 			}
 		}
