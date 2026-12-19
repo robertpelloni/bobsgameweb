@@ -160,3 +160,14 @@ The same note is appended to the super-system design note in the BDK
 registry, where this layer connects the government/laws, store, and game
 modules. Mechanics-level only, original bob's-game-native implementations,
 per the standing fence.
+
+## 2026-12-19 — Mechanics family: GATHERING & CRAFTING
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~01:09 EST):
+
+> crafting mining
+
+Filed as the **gathering/crafting** mechanics family: resource extraction
+(mining) and crafting (materials → goods), feeding the merchant/trade
+economy in the super-system note. Mechanics-level, original
+implementations, per the standing fence.
