@@ -171,3 +171,28 @@ Filed as the **gathering/crafting** mechanics family: resource extraction
 (mining) and crafting (materials → goods), feeding the merchant/trade
 economy in the super-system note. Mechanics-level, original
 implementations, per the standing fence.
+
+## 2026-12-19 — Cataloging principle: PER-MECHANIC BEST EXEMPLARS
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~01:26 EST):
+
+> worms armageddon, original gta, best scorches earth mechanic, best
+> drugwar mechanic, best rpg mechanics, best fihtinggame mechanic, etc
+
+**Cataloging principle: each mechanics family gets its best-in-class
+implementation named as the reference instance** for that mechanic.
+
+First entries:
+
+- **Worms Armageddon** — artillery/trajectory + terrain destruction.
+- **Original GTA** — top-down open-city crime.
+- **Scorched Earth** — the artillery mechanic's prototype.
+- **Drugwars** — the contraband-market economy: price swings, buy-low /
+  sell-high, debt clock, enforcement risk. Pairs with the CRIME & ETHICS
+  family's dealing economy.
+
+Open directive (Robert's "etc"): extend the same treatment across the RPG
+family and the fighting-game family — and any other family in the catalog —
+naming the best exemplar per mechanic, filed as instances under their
+mechanics per the catalog's organizing principle. Mechanics-level only,
+original implementations, standing fence.
