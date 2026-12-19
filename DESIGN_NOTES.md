@@ -109,3 +109,14 @@ exemplify.
 
 Same fence throughout: original native implementations of the mechanics;
 nothing lifted.
+
+Addendum 4, verbatim (Robert, main chat, Dec 19, 2026, 00:41 EST):
+
+> sokeban
+
+Added to the catalog:
+
+- **Sokoban** — the original box-pushing warehouse puzzle (1982): push
+  crates onto targets, no pulling, deadlock by design. Filed under the
+  puzzle-mechanics core of the mechanics catalog; original levels and
+  implementation, nothing lifted.
