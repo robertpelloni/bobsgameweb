@@ -306,3 +306,20 @@ Verbatim (Robert, main chat, Dec 19, 2026, ~02:01 EST):
   over obstacle courses.
 
 Mechanics-level, original implementations, standing fence.
+
+## 2026-12-19 — gamelib: the marble / balance-rolling family
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~02:03 EST):
+
+> super monkeyball, marble madness, marble blast, neverball, other
+
+- **Marble Madness** — founding entry: isometric marble navigation,
+  hazards, time pressure.
+- **Super Monkey Ball** — tilt-the-world balance control.
+- **Marble Blast** (the Gold/Ultra line) — powerups, gem collection,
+  level times.
+- **Neverball** — open-source tilt-physics line; Robert has his own
+  neverball work in the fleet.
+
+His trailing "other": the family stays open for further entries of the
+class. Mechanics-level, original implementations, standing fence.
