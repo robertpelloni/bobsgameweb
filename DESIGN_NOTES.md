@@ -323,3 +323,15 @@ Verbatim (Robert, main chat, Dec 19, 2026, ~02:03 EST):
 
 His trailing "other": the family stays open for further entries of the
 class. Mechanics-level, original implementations, standing fence.
+
+Addendum (Robert, main chat, Dec 19, 2026, ~02:04 EST), verbatim:
+
+> marble race stream game
+
+- **Marbles on Stream** — exemplar for stream-integrated marble racing:
+  viewers enter their own marble into physics races run live on stream —
+  the audience-participation mechanic (the crowd as players, the streamer
+  as host/referee). Extends the marble family with a spectator-play
+  branch.
+
+Mechanics-level, original implementation, standing fence.
