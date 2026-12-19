@@ -253,3 +253,15 @@ Verbatim (Robert, main chat, Dec 19, 2026, ~01:29 EST):
   narrative machine component.
 
 Mechanics-level, original implementation, standing fence.
+
+## 2026-12-19 — Racing family: Gran Turismo
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~01:31 EST):
+
+> gran turismo
+
+- **Gran Turismo** — the driving/racing-simulation exemplar: realistic
+  driving physics, the license-test progression gate, car collection and
+  tuning economy. Racing family.
+
+Mechanics-level, original implementation, standing fence.
