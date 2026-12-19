@@ -68,7 +68,11 @@ else
   echo "=== Uploading code bundle (index.html + assets/) to Hetzner ==="
   # Extract to a staging dir first, then swap the live files into place. A failed
   # pipe must never leave the live assets/ removed (see the 2026-06 webroot wipe).
-  "$TAR_CZ" -C dist/renderer -czf - index.html assets | "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "set -e; rm -rf /tmp/fe-upload-$$; mkdir -p /tmp/fe-upload-$$; tar xzf - -C /tmp/fe-upload-$$; test -f /tmp/fe-upload-$$/index.html; test -d /tmp/fe-upload-$$/assets; cd '$FRONTEND_REMOTE_PATH'; rm -rf assets.prev index.html.prev; if [ -d assets ]; then mv assets assets.prev; fi; if [ -f index.html ]; then mv index.html index.html.prev; fi; mv /tmp/fe-upload-$$/assets assets; mv /tmp/fe-upload-$$/index.html index.html; rm -rf /tmp/fe-upload-$$"
+  "$TAR_CZ" -C dist/renderer -czf - index.html assets | "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "set -e; rm -rf /tmp/fe-upload-$$; mkdir -p /tmp/fe-upload-$$; tar xzf - -C /tmp/fe-upload-$$; test -f /tmp/fe-upload-$$/index.html; test -d /tmp/fe-upload-$$/assets; cd '$FRONTEND_REMOTE_PATH'; rm -rf assets.prev index.html.prev; if [ -d assets ]; then mv assets assets.prev; fi; if [ -f index.html ]; then mv index.html index.html.prev; fi; mv /tmp/fe-upload-$$/assets assets; mv /tmp/fe-upload-$$/index.html index.html; rm -rf /tmp/fe-upload-$$; chmod 644 index.html; find assets -type f -exec chmod 644 {} +; find assets -type d -exec chmod 755 {} +"
+  # The chmod pass above is load-bearing: tar preserves the build machine's
+  # file modes, and a 660-mode bundle is unreadable by nginx/www-data (the
+  # Dec 19, 2026 FIX ALL deploy shipped 660s and every asset 404'd until
+  # chmod'd by hand).
 fi
 
 # === Site pages + durable /play/ (Dec 18, 2026, FIX ALL item (f)) ===
@@ -90,7 +94,7 @@ mkdir -p dist/site-stage/music dist/site-stage/play
 cp site/index.html dist/site-stage/index.html
 cp site/music/index.html dist/site-stage/music/index.html
 cp dist/play-page/index.html dist/site-stage/play/index.html
-"$TAR_CZ" -C dist/site-stage -czf - index.html music/index.html play/index.html | "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "set -e; rm -rf /tmp/fe-site-$$; mkdir -p /tmp/fe-site-$$; tar xzf - -C /tmp/fe-site-$$; cd '$FRONTEND_REMOTE_PATH'; mkdir -p play music; for f in index.html music/index.html play/index.html; do [ -f $f ] && cp -f $f $f.prev || true; cp -f /tmp/fe-site-$$/$f $f; done; rm -rf /tmp/fe-site-$$"
+"$TAR_CZ" -C dist/site-stage -czf - index.html music/index.html play/index.html | "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "set -e; rm -rf /tmp/fe-site-$$; mkdir -p /tmp/fe-site-$$; tar xzf - -C /tmp/fe-site-$$; cd '$FRONTEND_REMOTE_PATH'; mkdir -p play music; for f in index.html music/index.html play/index.html; do [ -f $f ] && cp -f $f $f.prev || true; cp -f /tmp/fe-site-$$/$f $f; done; chmod 644 index.html music/index.html play/index.html; rm -rf /tmp/fe-site-$$"
 
 echo "=== Frontend upload complete ==="
 echo "Remote path: $FRONTEND_USER@$FRONTEND_HOST:$FRONTEND_REMOTE_PATH"
