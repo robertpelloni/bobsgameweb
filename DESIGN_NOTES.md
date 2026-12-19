@@ -19,3 +19,12 @@ Reading (interpretation, main chat — Robert has not corrected it yet):
 
 If Robert corrects this reading, the correction replaces the interpretation;
 the verbatim line stands.
+
+Addendum, verbatim (Robert, main chat, Dec 18, 2026, 23:17 EST):
+
+> can play cross metaverse basically
+
+Reading (interpretation, main chat): the portal isn't a door to one
+party-game surface — through it you can basically play **across the
+metaverse**. Cross-metaverse play is the portal's general property; the nD
+and DANCE are its doors.
