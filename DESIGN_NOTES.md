@@ -71,3 +71,17 @@ Added to the catalog:
 
 Same fence: original native implementations in the spirit of the mechanics;
 no ROMs, assets, levels, or branding lifted.
+
+Addendum 2, verbatim (Robert, main chat, Dec 19, 2026, 00:26 EST):
+
+> cubivore??
+
+Added to the catalog:
+
+- **Cubivore** — the cube-beast evolution/survival loop: eat other
+  creatures, mutate and grow limbs, breed stronger generations, climb to
+  King of the Cubivores. Pairs naturally with the Spore entry as the
+  evolution wing of the library.
+
+Same fence: original native implementation in the spirit of the mechanics;
+nothing lifted.
