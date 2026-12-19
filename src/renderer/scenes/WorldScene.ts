@@ -131,6 +131,9 @@ export class WorldScene extends Scene {
 	private minimapLastPlayerTile = "";
 	/** Minimap px-per-tile scale (set in updateMinimap) so click-to-teleport can invert it. */
 	private minimapScale = 1;
+	/** Minimap layer centering offsets within the 140px panel (set in updateMinimap). */
+	private minimapOffsetX = 0;
+	private minimapOffsetY = 0;
 	private hudContainer: Container | null = null;
 	private vignetteOverlay: Sprite | null = null;
 	private hpText: Text | null = null;
@@ -1468,9 +1471,10 @@ export class WorldScene extends Scene {
 	private onMinimapClick(e: FederatedPointerEvent): void {
 		if (!this.minimapContainer || !this.playerTransform || !this.map) return;
 		const local = e.getLocalPosition(this.minimapContainer);
-		// Invert the minimap projection: pixel -> tile coordinate.
-		const rawTx = Math.floor(local.x / this.minimapScale);
-		const rawTy = Math.floor(local.y / this.minimapScale);
+		// Invert the minimap projection: pixel -> tile coordinate (the map
+		// layer is centered in the panel, so subtract the centering offsets).
+		const rawTx = Math.floor((local.x - this.minimapOffsetX) / this.minimapScale);
+		const rawTy = Math.floor((local.y - this.minimapOffsetY) / this.minimapScale);
 		const target = this.findNearestWalkableTile(rawTx, rawTy);
 		if (!target) return; // clicked outside any walkable area — ignore
 		// Center the player on the target tile (tile coord -> world pixels).
@@ -2007,11 +2011,24 @@ export class WorldScene extends Scene {
 		if (!this.minimapGraphics || !this.playerTransform || !this.map) return;
 		const totalTiles = this.map.data.widthTiles1X * this.map.data.heightTiles1X;
 		const skip = totalTiles > 20000 ? 4 : totalTiles > 5000 ? 2 : 1;
+		// Scale = px per tile so the map FILLS the 140px panel on its limiting
+		// dimension. (The old formula divided by an extra 2, so the map baked
+		// at half size, anchored top-left, leaving most of the panel empty —
+		// the panel read as blank/broken, Stage 1 defect (b), live pass
+		// 2026-12-19.) The layers are centered via minimapOffsetX/Y below.
 		const scale = Math.min(
-			140 / (this.map.data.widthTiles1X * 2 * skip),
-			140 / (this.map.data.heightTiles1X * 2 * skip),
+			140 / this.map.data.widthTiles1X,
+			140 / this.map.data.heightTiles1X,
 		);
 		this.minimapScale = scale; // remember for click-to-teleport inversion
+		this.minimapOffsetX = (140 - this.map.data.widthTiles1X * scale) / 2;
+		this.minimapOffsetY = (140 - this.map.data.heightTiles1X * scale) / 2;
+		if (this.minimapStaticGraphics) {
+			this.minimapStaticGraphics.position.set(this.minimapOffsetX, this.minimapOffsetY);
+		}
+		if (this.minimapGraphics) {
+			this.minimapGraphics.position.set(this.minimapOffsetX, this.minimapOffsetY);
+		}
 
 		// PERF (Stage 1 audit, Dec 18, 2026): this used to clear() and re-emit
 		// one rect+fill per tile EVERY FRAME — thousands of Graphics path ops
@@ -2098,17 +2115,20 @@ export class WorldScene extends Scene {
 					y,
 				);
 				const obj = this.map.data.getTileIndex(MapData.MAP_OBJECT_LAYER, x, y);
+				// Each drawn tile covers a skip×skip block of map tiles, so its
+				// rect is skip*scale px — no gaps between stepped tiles.
+				const cell = scale * skip;
 				if (extra === 0) {
-					g.rect(x * scale, y * scale, scale, scale);
+					g.rect(x * scale, y * scale, cell, cell);
 					g.fill(0x222233); // void/exterior
 				} else if (obj === 839) {
-					g.rect(x * scale, y * scale, scale, scale);
+					g.rect(x * scale, y * scale, cell, cell);
 					g.fill(0x444466); // wall top
 				} else if (ground === 839) {
-					g.rect(x * scale, y * scale, scale, scale);
+					g.rect(x * scale, y * scale, cell, cell);
 					g.fill(0x444466); // wall ground
 				} else if (ground !== 0) {
-					g.rect(x * scale, y * scale, scale, scale);
+					g.rect(x * scale, y * scale, cell, cell);
 					g.fill(0x886644); // floor
 				}
 			}
