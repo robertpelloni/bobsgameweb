@@ -265,3 +265,17 @@ Verbatim (Robert, main chat, Dec 19, 2026, ~01:31 EST):
   tuning economy. Racing family.
 
 Mechanics-level, original implementation, standing fence.
+
+## 2026-12-19 — gamelib: Core War
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~01:58 EST):
+
+> corewar
+
+- **Core War** — exemplar of **programming-as-gameplay**: code warriors
+  (Redcode) battling inside a shared virtual memory core (MARS), winning
+  by making the opponent's process execute your data. The code-vs-code
+  combat mechanic; pairs naturally with Rocky's Boots' logic play on the
+  learning end.
+
+Mechanics-level, original implementation, standing fence.
