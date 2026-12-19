@@ -31,6 +31,9 @@ and DANCE are its doors.
 
 ## 2026-12-19 — The nD minigame library: the classics Robert grew up on
 
+**Name (Robert, Dec 19, 2026, ~01:26 EST): this library is "gamelib"** —
+the nD minigame/mechanics library cataloged in this file carries that name.
+
 Verbatim (Robert, main chat, Dec 19, 2026, 00:24 EST):
 
 > nd needs to contain old minigames i used to like old puzzle games klik n
