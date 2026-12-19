@@ -394,3 +394,20 @@ Verbatim (Robert, main chat, Dec 19, 2026, ~02:40 EST):
   the touch-era branch of the family.
 
 Mechanics-level, original implementation, standing fence.
+
+## 2026-12-19 — gamelib addendum: marble run (marble family, spectacle branch)
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~02:42 EST):
+
+> marble son stream marble run
+
+Read as two entries:
+
+- **Marbles on Stream** — already filed (marble family's spectator
+  branch, from Robert's 02:04 entry). Repeat noted; no duplicate entry.
+- **Marble run** — new **spectacle branch** of the marble family, with
+  **Jelle's Marble Runs** as the exemplar: produced marble racing as a
+  spectator sport — built courses, named marble teams, commentary,
+  league seasons; racing nobody plays, everybody watches.
+
+Mechanics-level, original implementation, standing fence.
