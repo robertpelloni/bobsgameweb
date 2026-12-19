@@ -279,3 +279,16 @@ Verbatim (Robert, main chat, Dec 19, 2026, ~01:58 EST):
   learning end.
 
 Mechanics-level, original implementation, standing fence.
+
+## 2026-12-19 — gamelib: the adventure family
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~02:00 EST):
+
+> adventure
+
+- **Adventure family**, founding exemplar: **Colossal Cave Adventure** —
+  text exploration, parser-driven interaction, treasure hunting in an
+  interconnected cave system; the root of the adventure family (and of the
+  point-and-click / interactive-fiction branches that descend from it).
+
+Mechanics-level, original implementation, standing fence.
