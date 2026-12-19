@@ -4,22 +4,32 @@
  * Provides a node-based interface for building event scripts:
  * - Drag-and-drop command nodes
  * - Connect nodes with wires
- * - Preview event execution
- * - Export to EventManager-compatible JSON
+ * - Preview event execution: P compiles the sheet to a CutsceneCommand[]
+ *   script (EventSheetCompiler) and plays it on the Cutscene Stage through
+ *   the real CutsceneEngine
+ * - Save writes the sheet AND its compiled script into the shared cutscene
+ *   library (CutsceneScriptStore), where the Cutscene Editor can open it —
+ *   no more localStorage dead end.
  *
  * Keyboard shortcuts:
  *   A — Add node
  *   D — Delete selected node
  *   C — Connect selected nodes
- *   S — Save to localStorage
- *   L — Load from localStorage
- *   P — Preview/test event
- *   ESC — Back
+ *   S — Save sheet + compiled script
+ *   L — Load sheet
+ *   P — Preview/test event (compiles + plays on the Cutscene Stage)
+ *   ESC — Back (auto-saves)
  */
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { Scene, type SceneConfig } from "../state/Scene";
 import { StateManager } from "../state/StateManager";
+import { SceneTransition } from "../state/SceneTransition";
 import { InputManager, Key } from "../input/InputManager";
+import { compileEventSheet } from "../editor/EventSheetCompiler";
+import {
+	saveCutsceneScript,
+	defaultStageCharacters,
+} from "../engine/cinematics/CutsceneScriptStore";
 
 interface EditorNode {
 	id: string;
@@ -58,6 +68,7 @@ export class EventSheetEditorScene extends Scene {
 	private wireContainer!: Container;
 	private paletteContainer!: Container;
 	private statusText!: Text;
+	private messageText!: Text;
 	private scrollX = 0;
 	private scrollY = 0;
 	private nodeIdCounter = 0;
@@ -149,6 +160,19 @@ export class EventSheetEditorScene extends Scene {
 		});
 		this.statusText.position.set(10, this.height - 22);
 		this.container.addChild(this.statusText);
+
+		this.messageText = new Text({
+			text: "",
+			style: new TextStyle({ fill: 0x88cc88, fontSize: 11 }),
+		});
+		this.messageText.position.set(10, this.height - 42);
+		this.container.addChild(this.messageText);
+	}
+
+	private showMessage(text: string, isWarning = false): void {
+		if (!this.messageText) return;
+		this.messageText.text = text;
+		this.messageText.style.fill = isWarning ? 0xffaa66 : 0x88cc88;
 	}
 
 	private addNode(x: number, y: number, type: string, params: Record<string, unknown> = {}): EditorNode {
@@ -290,6 +314,58 @@ export class EventSheetEditorScene extends Scene {
 			savedAt: Date.now(),
 		};
 		localStorage.setItem("bobsgame_event_sheet", JSON.stringify(sheet));
+
+		// The compiled script joins the shared cutscene library, so saving a
+		// sheet produces an artifact the Cutscene Editor and the stage can
+		// actually load — the round-trip this editor's save never had.
+		const { commands, warnings } = compileEventSheet(this.nodes);
+		if (commands.length > 1) {
+			saveCutsceneScript({
+				name: this.sheetName,
+				characters: defaultStageCharacters(),
+				commands,
+				savedAt: Date.now(),
+			});
+			this.showMessage(
+				`Saved sheet + compiled script "${this.sheetName}" (${commands.length} commands) to the cutscene library.` +
+					(warnings.length > 0 ? ` ${warnings.length} compile warning(s) — press P for details.` : ""),
+				warnings.length > 0,
+			);
+		} else {
+			this.showMessage("Saved sheet (nothing compilable to preview yet).", true);
+		}
+	}
+
+	/** P — compile the sheet and play it on the Cutscene Stage (real engine). */
+	private async previewEvent(): Promise<void> {
+		const { commands, warnings } = compileEventSheet(this.nodes);
+		if (commands.length <= 1) {
+			this.showMessage("Nothing to preview — add nodes that compile to cutscene commands first.", true);
+			return;
+		}
+		for (const w of warnings) {
+			console.warn(`[EventSheet compile] ${w}`);
+		}
+		this.showMessage(
+			`Previewing ${commands.length} commands…` +
+				(warnings.length > 0 ? ` (${warnings.length} warning(s), see console)` : ""),
+			warnings.length > 0,
+		);
+		const { CutsceneStageScene } = await import("./CutsceneStageScene");
+		SceneTransition.pushWithFade(
+			this.app,
+			new CutsceneStageScene({
+				name: "cutscene-stage",
+				app: this.app,
+				camera: this.camera ?? undefined,
+				script: {
+					name: this.sheetName,
+					characters: defaultStageCharacters(),
+					commands,
+					savedAt: Date.now(),
+				},
+			}),
+		);
 	}
 
 	private loadFromStorage(): void {
@@ -341,6 +417,10 @@ export class EventSheetEditorScene extends Scene {
 		if (InputManager.isKeyPressed(Key.L)) {
 			this.loadFromStorage();
 			this.renderNodes();
+			this.showMessage(`Loaded sheet "${this.sheetName}" (${this.nodes.length} nodes).`);
+		}
+		if (InputManager.isKeyPressed(Key.P)) {
+			void this.previewEvent();
 		}
 
 		if (InputManager.isCancelPressed()) {

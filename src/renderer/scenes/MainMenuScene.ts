@@ -213,7 +213,7 @@ export class MainMenuScene extends Scene {
 				"Author custom puzzle physics/pieces, edit RPG maps & warp doors, animate pixel sprites, script events & chain campaigns",
 			accentColor: 0x10b981,
 			tooltip:
-				"Jump to Section 3 (Shortcut: 3): Custom Game Rule Editor, World Database Editor, Sprite Studio, Event Sheets & Sequence Editor.",
+				"Jump to Section 3 (Shortcut: 3): Custom Game Rule Editor, World Database Editor, Sprite Studio, Event Sheets, Cutscene Editor & Sequence Editor.",
 		},
 		{
 			key: "community",
@@ -617,6 +617,16 @@ export class MainMenuScene extends Scene {
 				section: "editors",
 				action: () => this.openEventEditor(),
 				prefetch: () => void import("./EventSheetEditorScene"),
+			},
+			{
+				label: "Cutscene Editor",
+				tier: 'advanced',
+				description: "Author & preview real cutscenes, record them to video",
+				tooltip:
+					"Write CutsceneCommand scripts (dialogue, camera, actors, fades, flags) against the live cutscene engine, preview them on the test stage, and record a preview to .webm. Shares its script library with the Event Sheet Editor.",
+				section: "editors",
+				action: () => this.openCutsceneEditor(),
+				prefetch: () => void import("./CutsceneEditorScene"),
 			},
 			{
 				label: "Game Sequence Editor",
@@ -2255,6 +2265,18 @@ export class MainMenuScene extends Scene {
 			this.app,
 			new EventSheetEditorScene({
 				name: "event-editor",
+				app: this.app,
+				camera: this.camera ?? undefined,
+			}),
+		);
+	}
+
+	private async openCutsceneEditor(): Promise<void> {
+		const { CutsceneEditorScene } = await import("./CutsceneEditorScene");
+		SceneTransition.pushWithFade(
+			this.app,
+			new CutsceneEditorScene({
+				name: "cutscene-editor",
 				app: this.app,
 				camera: this.camera ?? undefined,
 			}),
