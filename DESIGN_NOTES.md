@@ -406,8 +406,247 @@ Read as two entries:
 - **Marbles on Stream** — already filed (marble family's spectator
   branch, from Robert's 02:04 entry). Repeat noted; no duplicate entry.
 - **Marble run** — new **spectacle branch** of the marble family, with
-  **Jelle's Marble Runs** as the exemplar: produced marble racing as a
+  **Jelle's Marble Runs** as exemplar: produced marble racing as a
   spectator sport — built courses, named marble teams, commentary,
   league seasons; racing nobody plays, everybody watches.
 
 Mechanics-level, original implementation, standing fence.
+
+## 2026-12-19 — Multiplayer design primitives: PvP & co-op catalog
+
+Tasking (Robert, main chat, Dec 19, 2026, ~02:47 EST), verbatim:
+
+> try t gather all pvp and coop gmae deisgng tropes and elements and primitives
+
+A primitives library for the nD gamelib: the reusable multiplayer
+mechanics, named by what they DO, each with the exemplar that proves
+it (per the catalog's per-mechanic best-exemplar principle).
+Mechanics-level throughout, original implementations, standing fence.
+
+### 1. Competition structures (the frame a PvP match hangs on)
+
+- **Deathmatch (frag count)** — score by eliminations; respawn keeps
+  pressure constant. Exemplar: Quake III Arena.
+- **Team deathmatch** — same, aggregated by side; individual plays feed
+  a shared score. Exemplar: Unreal Tournament.
+- **Capture the flag** — steal an object from the enemy base, return it
+  to yours while defending your own; splits every team into offense /
+  defense / escort. Exemplar: Tribes / Quake CTF.
+- **King of the hill** — hold a zone against all comers; the hill is a
+  magnet that forces fights. Exemplar: Halo (KotH).
+- **Domination / territory control** — multiple hold-points tick score
+  while held; spreads the fight across the map. Exemplar: Battlefield
+  Conquest.
+- **Battle royale** — large-field elimination under a shrinking safe
+  zone; the zone, not the players, sets the pace. Exemplar: PUBG /
+  Fortnite.
+- **Elimination / last-standing rounds** — no respawn inside the round;
+  death converts a player into a spectator or a gambler on teammates.
+  Exemplar: Counter-Strike.
+- **Bomb defusal / plant-and-defend** — one side plants a timed
+  objective, the other must prevent or undo it; asymmetric goals on a
+  shared clock. Exemplar: Counter-Strike.
+- **Payload / escort push** — move a slow object along a track by
+  standing near it; progress is presence. Exemplar: Team Fortress 2
+  Payload.
+- **Tug-of-war** — a single contested progress bar both sides push;
+  every gain is the opponent's loss. Exemplar: Splatoon Turf War (ink
+  coverage as the bar).
+- **Score attack / time trial vs ghosts** — indirect PvP: beat a
+  recorded performance rather than a live body. Exemplar: Mario Kart
+  ghost racing.
+- **Racing (positional)** — first to finish; contact optional, line
+  choice is the duel. Exemplar: Mario Kart (with items as the
+  equalizer layer).
+- **Fighting-game duel** — 1v1 health bars, rounds, spacing and reads
+  as the whole game. Exemplar: Street Fighter II.
+- **Artillery duel** — turn-based trajectory shots, terrain as armor.
+  Exemplar: Worms Armageddon (already filed in this catalog).
+- **MOBA lane push** — destroy the enemy base via lanes, minion waves,
+  and escalating hero power; the map is a clock. Exemplar: Dota 2.
+- **Hero shooter roles** — team PvP where the roster pick is half the
+  strategy. Exemplar: Overwatch.
+- **Extraction shooter** — enter a shared hostile space, loot, and get
+  out alive; dying forfeits what you carried. Exemplar: Escape from
+  Tarkov / Hunt: Showdown.
+- **Arena survival (PvPvE)** — players fight each other AND escalating
+  environment threats. Exemplar: Hunt: Showdown.
+
+### 2. Interaction verbs (what players can DO to each other)
+
+- **Attack / damage** — reduce the other's state (health, units,
+  economy). Everywhere; tuned by range, cost, and counterplay.
+- **Defend / block / guard** — negate or tax incoming action;
+  creates the read/guess layer. Exemplar: fighting-game blocking.
+- **Capture / convert** — take control of a point, unit, or player.
+  Exemplar: domination points; Pokémon-style capture in creature PvP.
+- **Escort / bodyguard** — protect a moving asset (player or NPC).
+  Exemplar: TF2 Payload (the asset is the cart); VIP modes.
+- **Revive / rescue** — return a downed ally to play; the rescuer is
+  vulnerable while doing it, which manufactures drama. Exemplar:
+  Gears of War down-but-not-out.
+- **Heal / support** — restore ally state; the healer becomes the
+  priority target. Exemplar: TF2 Medic.
+- **Trade / gift** — voluntary exchange; the social contract as a
+  mechanic. Exemplar: Diablo II trading.
+- **Betray / backstab** — defect from an alliance for advantage; only
+  works where alliances were real. Exemplar: Diplomacy (the board
+  game); Rust.
+- **Vote / exile** — the group removes a member by majority.
+  Exemplar: Among Us emergency meetings.
+- **Bid / auction** — compete by staking resources for contested
+  goods. Exemplar: Mario Party minigame auctions; EVE market PvP.
+- **Bluff / hidden bid** — commit under uncertainty, win by being
+  misread. Exemplar: poker; Liar's Bar.
+- **Taunt / emote** — costless (or risky) communication; morale and
+  mind games. Exemplar: TF2 taunts (kill-taunts make it a wager).
+- **Draft / ban** — pre-game removal and selection as competition.
+  Exemplar: Dota 2 captain's draft.
+- **Steal / grief-tax** — take progress directly from a rival.
+  Exemplar: Mario Party star steal (Chance Time as forced version).
+- **Ping / mark** — nonverbal targeting callouts. Exemplar: Apex
+  Legends ping system.
+- **Spectate / coach** — participate by watching with tools (free cam,
+  replay scrub). Exemplar: Counter-Strike GOTV.
+
+### 3. Team & social structures
+
+- **Free-for-all** — everyone is the enemy; temporary truces are
+  emergent and unstable. Exemplar: Quake FFA.
+- **Fixed teams** — two (or more) sides, symmetric start. Exemplar:
+  TF2 RED vs BLU.
+- **Asymmetric sides** — different rosters, goals, or counts per side.
+  Exemplar: Evolve / Dead by Daylight (4v1); Natural Selection
+  (marines vs aliens, different economies).
+- **Hidden traitor** — one team member secretly plays for the other
+  outcome. Exemplar: Trouble in Terrorist Town; Among Us (impostor
+  as the pure form).
+- **Role specialization** — tank / damage / support / scout splits;
+  the team is the unit, not the player. Exemplar: Overwatch role
+  queue; MMO holy trinity.
+- **Commander structure** — one player directs, others execute; two
+  different games stacked. Exemplar: Natural Selection commander;
+  Savage.
+- **Shared vs split resources** — one pool forces negotiation; split
+  pools force generosity. Exemplar: shared team gold in RTS co-op vs
+  per-player gold in MOBAs.
+- **Drop-in / drop-out** — sessions survive membership churn; bots or
+  scaling fill gaps. Exemplar: Left 4 Dead bot takeover.
+- **Permadeath stakes in team play** — your death taxes the whole
+  team's run. Exemplar: roguelike co-op (already filed); Helldivers 2
+  shared reinforcement budget.
+- **Guild / clan persistence** — identity and assets outlive the
+  match. Exemplar: EVE Online corporations.
+
+### 4. Win / lose conditions
+
+- **Last standing** — win by being the final survivor. Exemplar:
+  battle royale (above); Tetris 99 (attack-targeting as its twist).
+- **Score threshold** — first to N points/frags/caps. Exemplar: most
+  arena modes.
+- **Timed high score** — best total when the clock ends. Exemplar:
+  Turf War's 3-minute ink count.
+- **Objective completion race** — first side to finish the task wins,
+  combat is interference. Exemplar: CTF cap limits; speedrun races.
+- **Survival waves** — lose only by degrees; score is how long / how
+  far. Exemplar: Gears Horde; CoD Zombies rounds.
+- **Extraction** — winning is leaving with the goods; overstaying is
+  the greed lever. Exemplar: Deep Rock Galactic (co-op form); Tarkov
+  (PvP form).
+- **Elimination bracket** — lose once (or twice) and you're out of the
+  event, not just the match. Exemplar: fighting-game tournaments.
+- **Economic victory** — win by out-accumulating, no kill required.
+  Exemplar: Drugwars-lineage trade games (filed in this catalog);
+  Monopoly as the board form.
+
+### 5. Co-op specifics
+
+- **Complementary abilities** — kits designed to need each other
+  (one reveals, one strikes; one carries, one covers). Exemplar:
+  Portal 2 co-op (two robots, four portals); A Way Out.
+- **Revive chains** — downed players, rescue windows, escalating cost
+  per failure. Exemplar: Left 4 Dead incap system; Helldivers
+  reinforce budget.
+- **Shared health / shared fate** — one pool, one screen, one fail
+  state for all. Exemplar: classic beat-'em-ups (shared continues);
+  Keep Talking and Nobody Explodes (shared strike count).
+- **Horde escalation** — enemy count/danger scales with time and
+  player count. Exemplar: Left 4 Dead's AI Director (pacing as a
+  system, not a script); Deep Rock swarm scaling.
+- **Synchronized actions** — two players must act in the same window
+  (dual levers, double jumps off each other). Exemplar: Portal 2
+  co-op buttons; It Takes Two set pieces.
+- **Asymmetric information co-op** — each player sees what the other
+  needs; communication IS the mechanic. Exemplar: Keep Talking and
+  Nobody Explodes (defuser vs manual); We Were Here.
+- **Split tasks / division of labor** — parallel jobs under one clock.
+  Exemplar: Overcooked (kitchen stations); Deep Rock class jobs.
+- **Carry the newbie** — difficulty and loot tuned so a veteran can
+  drag a novice through; mentorship as a system. Exemplar: Monster
+  Hunter SOS flares.
+- **Friendly-fire tension** — allies as hazards; discipline becomes
+  gameplay. Exemplar: Helldivers 2; Magicka (FF as comedy engine).
+- **Shared base / build** — the group constructs one persistent
+  thing. Exemplar: Minecraft / Terraria co-op worlds (both filed in
+  this catalog); Valheim.
+- **Combo / assist systems** — attacks that only exist between
+  players (throws, launches, linked supers). Exemplar: fighting-game
+  assists (Marvel vs Capcom); Double Dragon revive-and-fight loops.
+
+### 6. Session shapes
+
+- **Rounds** — short resets inside one match; side-swaps equalize
+  map advantage. Exemplar: Counter-Strike halves.
+- **Matches (best-of)** — win the set, not the game. Exemplar:
+  fighting-game FT3/FT5.
+- **Tournaments / ladders** — matches nested in an event with
+  standings. Exemplar: StarCraft ladders; FGC brackets.
+- **Persistent worlds** — the session never ends; territory and
+  reputation accrue. Exemplar: EVE Online; Rust wipe cycles as the
+  bounded form.
+- **Seasons / wipes** — scheduled resets that re-level the field and
+  re-sell the climb. Exemplar: Diablo seasons; Tarkov wipes.
+- **Daily / rotating modes** — scarcity of availability as the hook.
+  Exemplar: Splatoon Splatfests (timed faction wars); Fortnite LTMs.
+- **Spectating & replays** — the session as content for non-players.
+  Exemplar: Jelle's Marble Runs (filed above — the spectacle branch
+  is this primitive with no players at all); Dota TV.
+- **Asynchronous PvP** — compete against recorded or simulated
+  opponents on your own schedule. Exemplar: Mario Kart ghosts;
+  Clash of Clans base raids; Wordle-score rivalries as the social
+  minimal form.
+
+### 7. Balance & information primitives
+
+- **Rubber-banding / catch-up** — the leader is taxed, the trailer
+  is armed. Exemplar: Mario Kart item distribution (blue shell as
+  the famous blunt form).
+- **Handicap settings** — voluntary asymmetry to equalize skill.
+  Exemplar: Smash Bros. handicap; golf handicaps as the ancestor.
+- **Draft order / snake picks** — later picks compensated by order
+  reversal. Exemplar: fantasy sports; MOBA pick order.
+- **Side selection / map veto** — choosing where to fight as a
+  strategic layer. Exemplar: CS map vetoes.
+- **Fog of war / hidden information** — you fight the map's silence
+  as much as the enemy. Exemplar: StarCraft; poker hole cards as
+  the card-table form.
+- **Perfect vs imperfect information games** — chess (nothing hidden)
+  vs poker (almost everything hidden) as the two poles everything
+  else mixes.
+- **Skill-based matchmaking / ELO** — the invisible primitive that
+  decides who the other primitives happen to. Exemplar: TrueSkill;
+  chess ratings as the ancestor.
+- **Comeback mechanics** — a systemized reversal window (super meter
+  earned by losing). Exemplar: fighting-game comeback meters;
+  Tetris 99 badge scaling.
+
+### Thin spots (flagged, not padded)
+
+- **Synchronized-action co-op** has few pure exemplars beyond Portal 2
+  and It Takes Two — the primitive is real but under-proven.
+- **Commander structures** are nearly a one-genre shelf (Natural
+  Selection, Savage) — high design interest, thin proof base.
+- **Nonverbal communication primitives** (ping/mark) are young — Apex
+  is close to the only full proof; expect this shelf to grow.
+- Everything else above is deep-benched: multiple proven exemplars
+  exist per primitive and were trimmed to the best.
