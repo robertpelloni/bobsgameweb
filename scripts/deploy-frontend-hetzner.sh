@@ -71,5 +71,26 @@ else
   "$TAR_CZ" -C dist/renderer -czf - index.html assets | "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "set -e; rm -rf /tmp/fe-upload-$$; mkdir -p /tmp/fe-upload-$$; tar xzf - -C /tmp/fe-upload-$$; test -f /tmp/fe-upload-$$/index.html; test -d /tmp/fe-upload-$$/assets; cd '$FRONTEND_REMOTE_PATH'; rm -rf assets.prev index.html.prev; if [ -d assets ]; then mv assets assets.prev; fi; if [ -f index.html ]; then mv index.html index.html.prev; fi; mv /tmp/fe-upload-$$/assets assets; mv /tmp/fe-upload-$$/index.html index.html; rm -rf /tmp/fe-upload-$$"
 fi
 
+# === Site pages + durable /play/ (Dec 18, 2026, FIX ALL item (f)) ===
+# The webroot root is a LANDING PAGE (site/index.html, in this repo) and the
+# game lives at /play/. Every deploy must therefore, after uploading the game
+# bundle + assets:
+#   1. regenerate play/index.html from the JUST-BUILT game index
+#      (scripts/build-play-page.mjs) — never a hand-maintained static copy;
+#      the Dec 16, 2026 deploy rotated hashed bundle names and orphaned the
+#      old static /play/ page on a 404'd bundle (two days of black screen);
+#   2. (re)install the landing page at / and the music page at /music/ from
+#      site/ in this repo — the Dec 16 deploy overwrote the landing page at
+#      the root with the game index because it lived only in the webroot.
+# Each replaced file keeps a .prev sibling, matching the assets/index swap.
+echo "=== Installing site pages (/, /music/) + regenerated /play/ ==="
+node ./scripts/build-play-page.mjs dist/renderer/index.html dist/play-page/index.html
+rm -rf dist/site-stage
+mkdir -p dist/site-stage/music dist/site-stage/play
+cp site/index.html dist/site-stage/index.html
+cp site/music/index.html dist/site-stage/music/index.html
+cp dist/play-page/index.html dist/site-stage/play/index.html
+"$TAR_CZ" -C dist/site-stage -czf - index.html music/index.html play/index.html | "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "set -e; rm -rf /tmp/fe-site-$$; mkdir -p /tmp/fe-site-$$; tar xzf - -C /tmp/fe-site-$$; cd '$FRONTEND_REMOTE_PATH'; mkdir -p play music; for f in index.html music/index.html play/index.html; do [ -f $f ] && cp -f $f $f.prev || true; cp -f /tmp/fe-site-$$/$f $f; done; rm -rf /tmp/fe-site-$$"
+
 echo "=== Frontend upload complete ==="
 echo "Remote path: $FRONTEND_USER@$FRONTEND_HOST:$FRONTEND_REMOTE_PATH"

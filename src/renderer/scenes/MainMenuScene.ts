@@ -1072,6 +1072,18 @@ export class MainMenuScene extends Scene {
 		ax += 64;
 
 		for (const sec of this.sections) {
+			// No pill for a section that renders nothing in the current mode —
+			// its target doesn't exist in the scroll content (Stage 1 audit:
+			// pills for empty sections highlighted but could not scroll).
+			const secVisibleCount = this.allMenuItems.filter(
+				(item) =>
+					item.section === sec.key &&
+					UISurface.allows(
+						UIParity.visible(item.tier ?? "parity"),
+						item.requires ?? [],
+					),
+			).length;
+			if (secVisibleCount === 0) continue;
 			const pw = Math.max(128, sec.shortLabel.length * 7.6 + 22);
 			if (ax + pw > w - 20) {
 				ax = 20;
@@ -1137,6 +1149,21 @@ export class MainMenuScene extends Scene {
 		let cursorY = 14;
 
 		for (const sec of this.sections) {
+			// Compute this section's visible items BEFORE drawing anything:
+			// a section whose cards are all hidden in the current mode (e.g.
+			// Combat & Creation Studio in SIMPLE/parity mode, where every card
+			// is advanced-tier) must not render a lonely header banner with
+			// zero cards under it (Stage 1 audit defect, Dec 18, 2026).
+			const secItems = this.allMenuItems.filter(
+				(item) =>
+					item.section === sec.key &&
+					UISurface.allows(
+						UIParity.visible(item.tier ?? "parity"),
+						item.requires ?? [],
+					),
+			);
+			if (secItems.length === 0) continue;
+
 			this.sectionOffsets[sec.key] = Math.max(0, cursorY - 10);
 
 			// Section Banner
@@ -1175,14 +1202,6 @@ export class MainMenuScene extends Scene {
 			this.scrollContent.addChild(secBanner);
 			cursorY += 46;
 
-			const secItems = this.allMenuItems.filter(
-				(item) =>
-					item.section === sec.key &&
-					UISurface.allows(
-						UIParity.visible(item.tier ?? "parity"),
-						item.requires ?? [],
-					),
-			);
 			for (const [idx, item] of secItems.entries()) {
 				const col = idx % this.gridCols;
 				const row = Math.floor(idx / this.gridCols);
@@ -1252,6 +1271,19 @@ export class MainMenuScene extends Scene {
 			Math.max(0, this.cards.length - 1),
 		);
 		this.updateSelectionVisuals();
+		// The filter bar is built (step 1b) before the cards exist (step 3),
+		// so its count badge would read "0 cards" until the user types.
+		// Refresh it now that this.cards is populated (Stage 1 audit defect).
+		if (this.filterResultCount) {
+			this.filterResultCount.text = this.filterCountText();
+		}
+		if (this.filterBarLabel) {
+			this.filterBarLabel.text = this.filterDisplayText();
+		}
+		if (this.filterQuery.length === 0) {
+			this.filteredCards = [...this.cards];
+		}
+
 		this.updateServerPillsVisuals();
 		this.updateActiveAnchorVisuals();
 	}

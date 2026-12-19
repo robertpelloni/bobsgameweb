@@ -10,6 +10,9 @@ set -eu
 #   EDITOR_MARKERS='Saved Template Slots|preset-slots-panel|block-conversion-list'
 
 FRONTEND_URL="${FRONTEND_URL:-https://bobsgame.com}"
+# Game HTML lives at /play/ since the Dec 18, 2026 site split (FIX ALL (f));
+# assets still resolve from the webroot root via FRONTEND_URL.
+GAME_URL="${GAME_URL:-${FRONTEND_URL%/}/play/}"
 EDITOR_MARKERS="${EDITOR_MARKERS:-Saved Template Slots|preset-slots-panel|block-conversion-list|Saved current ruleset to preset slot|Loaded preset slot}"
 
 TMP_HTML=$(mktemp)
@@ -19,7 +22,7 @@ TMP_EXTRA=$(mktemp)
 trap 'rm -f "$TMP_HTML" "$TMP_SCAN" "$TMP_ASSETS" "$TMP_EXTRA"' EXIT
 
 echo "=== Checking production editor markers: $FRONTEND_URL ==="
-curl -Lk --max-time 60 "$FRONTEND_URL" -o "$TMP_HTML"
+curl -Lk --max-time 60 "$GAME_URL" -o "$TMP_HTML"
 
 grep -o 'assets/[^"]*\.js' "$TMP_HTML" | head -20 | sort -u > "$TMP_ASSETS" || true
 if [[ ! -s "$TMP_ASSETS" ]]; then

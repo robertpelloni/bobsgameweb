@@ -18,6 +18,9 @@ set -eu
 #   back a good deploy. Discover across hops and both reference forms.
 
 FRONTEND_URL="${FRONTEND_URL:-https://bobsgame.com}"
+# Game HTML lives at /play/ since the Dec 18, 2026 site split (FIX ALL (f));
+# assets still resolve from the webroot root via FRONTEND_URL.
+GAME_URL="${GAME_URL:-${FRONTEND_URL%/}/play/}"
 REQUIRED_RUNTIME_CHUNKS="${REQUIRED_RUNTIME_CHUNKS:-CustomGameEditorScene|AchievementsScene|WorldScene|WorldEditorScene|LobbyScene}"
 DISCOVERY_HOPS="${DISCOVERY_HOPS:-3}"
 
@@ -28,7 +31,7 @@ TMP_NEXT=$(mktemp)
 trap 'rm -f "$TMP_HTML" "$TMP_SCAN" "$TMP_SEEN" "$TMP_NEXT" "$TMP_NEXT.new" "$TMP_NEXT.discovered"' EXIT
 
 echo "=== Checking production runtime chunks: $FRONTEND_URL ==="
-curl -Lk --max-time 60 "$FRONTEND_URL" -o "$TMP_HTML"
+curl -Lk --max-time 60 "$GAME_URL" -o "$TMP_HTML"
 
 # Seed from every HTML JS reference (do not head -20: MainMenuScene is often
 # past the 20th match and is the parent of required lazy scenes).

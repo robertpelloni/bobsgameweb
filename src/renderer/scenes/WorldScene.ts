@@ -121,6 +121,14 @@ export class WorldScene extends Scene {
 	private touchControls: TouchControls | null = null;
 	private minimapContainer: Container | null = null;
 	private minimapGraphics: Graphics | null = null;
+	/** Static minimap tile layer — baked once per map (see updateMinimap). */
+	private minimapStaticGraphics: Graphics | null = null;
+	/** Map name the static minimap layer was baked for. */
+	private minimapBakedForMap: string | null = null;
+	/** Last minimap dot-layer redraw timestamp (ms) — dots refresh at ~4 Hz. */
+	private minimapLastDotDraw = 0;
+	/** Player tile at the last dot-layer redraw. */
+	private minimapLastPlayerTile = "";
 	/** Minimap px-per-tile scale (set in updateMinimap) so click-to-teleport can invert it. */
 	private minimapScale = 1;
 	private hudContainer: Container | null = null;
@@ -1435,6 +1443,8 @@ export class WorldScene extends Scene {
 		bg.fill({ color: 0x000000, alpha: 0.6 });
 		bg.stroke({ color: 0x3366ff, width: 2 });
 		this.minimapContainer.addChild(bg);
+		this.minimapStaticGraphics = new Graphics();
+		this.minimapContainer.addChild(this.minimapStaticGraphics);
 		this.minimapGraphics = new Graphics();
 		this.minimapContainer.addChild(this.minimapGraphics);
 
@@ -1995,7 +2005,6 @@ export class WorldScene extends Scene {
 	}
 	private updateMinimap(): void {
 		if (!this.minimapGraphics || !this.playerTransform || !this.map) return;
-		this.minimapGraphics.clear();
 		const totalTiles = this.map.data.widthTiles1X * this.map.data.heightTiles1X;
 		const skip = totalTiles > 20000 ? 4 : totalTiles > 5000 ? 2 : 1;
 		const scale = Math.min(
@@ -2003,34 +2012,34 @@ export class WorldScene extends Scene {
 			140 / (this.map.data.heightTiles1X * 2 * skip),
 		);
 		this.minimapScale = scale; // remember for click-to-teleport inversion
-		for (let y = 0; y < this.map.data.heightTiles1X; y += skip) {
-			for (let x = 0; x < this.map.data.widthTiles1X; x += skip) {
-				const ground = this.map.data.getTileIndex(
-					MapData.MAP_GROUND_LAYER,
-					x,
-					y,
-				);
-				const extra = this.map.data.getTileIndex(
-					MapData.MAP_CAMERA_BOUNDS_LAYER,
-					x,
-					y,
-				);
-				const obj = this.map.data.getTileIndex(MapData.MAP_OBJECT_LAYER, x, y);
-				if (extra === 0) {
-					this.minimapGraphics.rect(x * scale, y * scale, scale, scale);
-					this.minimapGraphics.fill(0x222233); // void/exterior
-				} else if (obj === 839) {
-					this.minimapGraphics.rect(x * scale, y * scale, scale, scale);
-					this.minimapGraphics.fill(0x444466); // wall top
-				} else if (ground === 839) {
-					this.minimapGraphics.rect(x * scale, y * scale, scale, scale);
-					this.minimapGraphics.fill(0x444466); // wall ground
-				} else if (ground !== 0) {
-					this.minimapGraphics.rect(x * scale, y * scale, scale, scale);
-					this.minimapGraphics.fill(0x886644); // floor
-				}
-			}
+
+		// PERF (Stage 1 audit, Dec 18, 2026): this used to clear() and re-emit
+		// one rect+fill per tile EVERY FRAME — thousands of Graphics path ops
+		// per frame, the single largest per-frame cost in software rendering
+		// (6–12 FPS in the audit browser) and a flicker source for the panel
+		// itself. Now: tiles bake ONCE per map into a static layer; only the
+		// dots (NPCs / doors / player) redraw, throttled to ~4 Hz or when the
+		// player changes tile.
+		const mapKey = this.currentMapName || "";
+		if (this.minimapBakedForMap !== mapKey && this.minimapStaticGraphics) {
+			this.bakeMinimapTiles(skip, scale);
+			this.minimapBakedForMap = mapKey;
+			this.minimapLastDotDraw = 0; // force a dot redraw over the fresh bake
 		}
+		const playerTile =
+			Math.floor(this.playerTransform.x / WorldScene.TILE_PX) +
+			"," +
+			Math.floor(this.playerTransform.y / WorldScene.TILE_PX);
+		const now = performance.now();
+		if (
+			playerTile === this.minimapLastPlayerTile &&
+			now - this.minimapLastDotDraw < 250
+		) {
+			return;
+		}
+		this.minimapLastPlayerTile = playerTile;
+		this.minimapLastDotDraw = now;
+		this.minimapGraphics.clear();
 		// NPC dots (green)
 		for (const entity of this.map.entities) {
 			const transform = this.world.getComponent(
@@ -2070,6 +2079,42 @@ export class WorldScene extends Scene {
 		this.minimapGraphics.circle(px, py, 3);
 		this.minimapGraphics.fill(0x3366ff);
 	}
+
+	/** Bake the static minimap tile layer for the current map (once per map). */
+	private bakeMinimapTiles(skip: number, scale: number): void {
+		const g = this.minimapStaticGraphics;
+		if (!g || !this.map) return;
+		g.clear();
+		for (let y = 0; y < this.map.data.heightTiles1X; y += skip) {
+			for (let x = 0; x < this.map.data.widthTiles1X; x += skip) {
+				const ground = this.map.data.getTileIndex(
+					MapData.MAP_GROUND_LAYER,
+					x,
+					y,
+				);
+				const extra = this.map.data.getTileIndex(
+					MapData.MAP_CAMERA_BOUNDS_LAYER,
+					x,
+					y,
+				);
+				const obj = this.map.data.getTileIndex(MapData.MAP_OBJECT_LAYER, x, y);
+				if (extra === 0) {
+					g.rect(x * scale, y * scale, scale, scale);
+					g.fill(0x222233); // void/exterior
+				} else if (obj === 839) {
+					g.rect(x * scale, y * scale, scale, scale);
+					g.fill(0x444466); // wall top
+				} else if (ground === 839) {
+					g.rect(x * scale, y * scale, scale, scale);
+					g.fill(0x444466); // wall ground
+				} else if (ground !== 0) {
+					g.rect(x * scale, y * scale, scale, scale);
+					g.fill(0x886644); // floor
+				}
+			}
+		}
+	}
+
 	private createDialogueUI(): void {
 		this.dialogueContainer = new Container();
 		this.dialogueContainer.visible = false;

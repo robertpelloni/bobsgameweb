@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <title>bob's game — a 2D action RPG / puzzle game by Robert Pelloni</title>
+    <meta
+      name="description"
+      content="bob's game is a 2D action RPG and puzzle game created by independent developer Robert Pelloni, built on a custom game engine. In development — play the current web build in your browser."
+    />
+    <link rel="icon" type="image/png" href="/bobsgame.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://bobsgame.com/#website",
+        "name": "bob's game",
+        "url": "https://bobsgame.com/",
+        "inLanguage": "en-US"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "@id": "https://bobsgame.com/#game",
+        "name": "bob's game",
+        "alternateName": "bobsgame",
+        "url": "https://bobsgame.com/",
+        "genre": ["Action RPG", "Puzzle"],
+        "gamePlatform": "PC",
+        "description": "bob's game is a 2D action RPG and puzzle game created by Robert Pelloni and built on a custom game engine. It is known for its long independent development history and its nested, genre-crossing design.",
+        "author": { "@type": "Person", "name": "Robert Pelloni", "url": "https://robertpelloni.com/" },
+        "creator": { "@type": "Person", "name": "Robert Pelloni", "url": "https://robertpelloni.com/" }
+      }
+    </script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        background: #0b0b10;
+        color: #e8e8e8;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.6;
+      }
+      a { color: #ffd700; }
+      header {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
+        padding: 14px 20px; border-bottom: 2px solid #ffd700;
+        background: #000;
+      }
+      header .brand { font-size: 1.25rem; font-weight: bold; color: #fff; text-decoration: none; }
+      nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-left: auto; }
+      nav a { text-decoration: none; font-size: 0.95rem; }
+      nav a:hover { text-decoration: underline; }
+      main { max-width: 880px; margin: 0 auto; padding: 32px 20px 48px; }
+      h1 { font-size: 2.6rem; margin-bottom: 0.4rem; color: #fff; }
+      .tagline { font-size: 1.15rem; color: #ccc; margin-bottom: 1.2rem; }
+      .status {
+        display: inline-block; background: #1c1c26; border: 1px solid #ffd700;
+        border-radius: 4px; padding: 6px 12px; font-size: 0.9rem; margin-bottom: 1.6rem;
+      }
+      .play-btn {
+        display: inline-block; background: #ffd700; color: #000; font-weight: bold;
+        font-size: 1.2rem; text-decoration: none; padding: 14px 34px; border-radius: 6px;
+        margin: 0.4rem 0 2rem;
+      }
+      .play-btn:hover { background: #ffe44d; }
+      h2 { font-size: 1.4rem; color: #fff; margin: 2rem 0 0.6rem; }
+      p { margin-bottom: 1rem; }
+      .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 1rem 0; }
+      .shots figure { background: #14141c; border: 1px solid #2a2a38; border-radius: 6px; overflow: hidden; }
+      .shots img { width: 100%; display: block; image-rendering: pixelated; }
+      .shots figcaption { padding: 8px 10px; font-size: 0.85rem; color: #bbb; }
+      footer {
+        border-top: 1px solid #2a2a38; padding: 20px; text-align: center;
+        font-size: 0.9rem; color: #999;
+      }
+      footer nav { justify-content: center; margin: 0 0 8px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">bob's game</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/play/">Play</a>
+        <a href="/music/">Music</a>
+        <a href="https://robertpelloni.com/">Robert Pelloni</a>
+        <a href="https://github.com/UnitedBeatsLLC/bobsgameweb">Source (GitHub)</a>
+      </nav>
+    </header>
+    <main>
+      <h1>bob's game</h1>
+      <p class="tagline">
+        A 2D action RPG and puzzle game, created by independent developer
+        Robert Pelloni and built on a custom game engine — known for its long
+        independent development history and its nested, genre-crossing design:
+        an RPG with a puzzle game inside it, and more inside that.
+      </p>
+      <p class="status">
+        <strong>Status: in development.</strong> The game is still being built —
+        it has been in development across two decades. There is no release date.
+        What you can play right now is the current in-development web build, in
+        your browser, for free.
+      </p>
+      <br />
+      <a class="play-btn" href="/play/">&#9654; Play the web build</a>
+
+      <h2>Screenshots — from the actual game</h2>
+      <div class="shots">
+        <figure>
+          <img src="/preview_neighborhood.png" alt="The neighborhood in bob's game — the town map around Yuu's house" />
+          <figcaption>The neighborhood — the town the game opens in.</figcaption>
+        </figure>
+        <figure>
+          <img src="/preview_TOWNYUUDownstairs.png" alt="Downstairs inside Yuu's house in bob's game" />
+          <figcaption>Inside Yuu's house, downstairs.</figcaption>
+        </figure>
+        <figure>
+          <img src="/preview_yuus_room.png" alt="Yuu's room in bob's game" />
+          <figcaption>Yuu's room.</figcaption>
+        </figure>
+        <figure>
+          <img src="/preview_TOWNYUUUpstairsYuusRoom.png" alt="Upstairs in Yuu's house in bob's game" />
+          <figcaption>Upstairs in Yuu's house.</figcaption>
+        </figure>
+      </div>
+
+      <h2>What it is</h2>
+      <p>
+        bob's game combines action RPG and puzzle gameplay in a custom-built
+        engine. You explore a town, talk to its people, and play the puzzle
+        game the whole town is obsessed with — a falling-block game designed to
+        be able to become every other puzzle game, with its own custom game
+        editor. The web version is the current version of the game: everything
+        from the earlier PC and Java versions is being ported to it, and it is
+        being finished out as it goes.
+      </p>
+      <p>
+        Development is ongoing and the build at
+        <a href="/play/">/play/</a> changes as work lands. If something in it
+        looks unfinished, that's because it is — this page won't pretend
+        otherwise.
+      </p>
+
+      <h2>More</h2>
+      <p>
+        <a href="/music/">Music</a> — the psytrance sets that used to play in a
+        mini player overlaid on this homepage (Ajja, Jumpstreet) now live on
+        their own page.<br />
+        <a href="https://robertpelloni.com/">robertpelloni.com</a> — the
+        creator's site and blog.<br />
+        <a href="https://github.com/UnitedBeatsLLC/bobsgameweb">bobsgameweb on GitHub</a>
+        — the web version's source repository.
+      </p>
+    </main>
+    <footer>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/play/">Play</a>
+        <a href="/music/">Music</a>
+        <a href="https://robertpelloni.com/">Robert Pelloni</a>
+        <a href="https://github.com/UnitedBeatsLLC/bobsgameweb">GitHub</a>
+      </nav>
+      bob's game &middot; created by Robert Pelloni &middot; in development
+    </footer>
+  </body>
+</html>

@@ -68,8 +68,12 @@ function sanitizeToFragment(html: string): DocumentFragment {
 		sanitizeNode(child);
 	}
 	// Import sanitized nodes into our document so they can be adopted safely.
-	while (wrapper.firstChild) {
-		frag.appendChild(document.importNode(wrapper.firstChild, true));
+	// NOTE: importNode() COPIES a node — it does not remove it from the parsed
+	// document. Looping on `wrapper.firstChild` here never terminates (the
+	// first child never changes), which hung the tab in an infinite clone loop
+	// on every PuzzleScene open. Iterate a snapshot instead.
+	for (const child of [...wrapper.childNodes]) {
+		frag.appendChild(document.importNode(child, true));
 	}
 	return frag;
 }

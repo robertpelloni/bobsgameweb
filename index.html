@@ -213,13 +213,21 @@
     </div>
     <script>
       (function () {
+        // Title MUST travel with the id: the iframe's static `title` attribute
+        // used to say "Ajja" even when the random pick was the Jumpstreet set
+        // (Stage 1 audit defect, Dec 18, 2026) — assistive tech and embed
+        // metadata read the title, so set both from the same record.
         const videos = [
-          "V0CKz6f1JqQ", // Ajja 2026 @ Dimension Festival NZ
-          "qY3YLdgkzT8", // Alternative video
+          { id: "V0CKz6f1JqQ", title: "Ajja 2026 @ Dimension Festival NZ" },
+          {
+            id: "qY3YLdgkzT8",
+            title: "Jumpstreet @ Sunlight Festival 2025 Full Set Movie 4K",
+          },
         ];
         const selected = videos[Math.floor(Math.random() * videos.length)];
         const iframe = document.getElementById("yt-player");
-        iframe.src = `https://www.youtube.com/embed/${selected}?autoplay=1&mute=1&enablejsapi=1&modestbranding=1&rel=0`;
+        iframe.title = selected.title;
+        iframe.src = `https://www.youtube.com/embed/${selected.id}?autoplay=1&mute=1&enablejsapi=1&modestbranding=1&rel=0`;
       })();
     </script>
 

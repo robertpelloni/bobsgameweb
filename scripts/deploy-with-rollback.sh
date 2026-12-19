@@ -26,7 +26,7 @@ TIMESTAMP=$(date +%Y%m%d%H%M%S)
 BACKUP_PATH="/tmp/bobsgame_frontend_backup_${TIMESTAMP}"
 
 echo "=== 1. Creating Fast Remote Code Backup ($BACKUP_PATH) ==="
-"${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "mkdir -p '$BACKUP_PATH' && cp -f '$FRONTEND_REMOTE_PATH/index.html' '$BACKUP_PATH/' 2>/dev/null || true; [ -d '$FRONTEND_REMOTE_PATH/assets' ] && cp -r '$FRONTEND_REMOTE_PATH/assets' '$BACKUP_PATH/assets' || true"
+"${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "mkdir -p '$BACKUP_PATH/play' '$BACKUP_PATH/music' && cp -f '$FRONTEND_REMOTE_PATH/index.html' '$BACKUP_PATH/' 2>/dev/null || true; cp -f '$FRONTEND_REMOTE_PATH/play/index.html' '$BACKUP_PATH/play/' 2>/dev/null || true; cp -f '$FRONTEND_REMOTE_PATH/music/index.html' '$BACKUP_PATH/music/' 2>/dev/null || true; [ -d '$FRONTEND_REMOTE_PATH/assets' ] && cp -r '$FRONTEND_REMOTE_PATH/assets' '$BACKUP_PATH/assets' || true"
 
 if [[ "${FORCE_BUILD:-0}" == "1" ]] || [[ ! -f "dist/renderer/index.html" ]]; then
   echo "=== 2. Building Frontend for Hetzner Live ($BACKEND_URL, v$EXPECTED_VERSION) ==="
@@ -43,14 +43,14 @@ BACKEND_HOST="$BACKEND_HOST" BACKEND_USER="$BACKEND_USER" BACKEND_INSTALL_DEPS=1
 echo "=== 4. Deploying Frontend to Hetzner Live ($FRONTEND_HOST) ==="
 if ! bash ./scripts/deploy-frontend-hetzner.sh; then
   echo "[error] Frontend deployment failed. Rolling back..."
-  "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "[ -f '$BACKUP_PATH/index.html' ] && cp -f '$BACKUP_PATH/index.html' '$FRONTEND_REMOTE_PATH/index.html'; [ -d '$BACKUP_PATH/assets' ] && rm -rf '$FRONTEND_REMOTE_PATH/assets' && cp -r '$BACKUP_PATH/assets' '$FRONTEND_REMOTE_PATH/assets'"
+  "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "[ -f '$BACKUP_PATH/index.html' ] && cp -f '$BACKUP_PATH/index.html' '$FRONTEND_REMOTE_PATH/index.html'; [ -f '$BACKUP_PATH/play/index.html' ] && cp -f '$BACKUP_PATH/play/index.html' '$FRONTEND_REMOTE_PATH/play/index.html'; [ -f '$BACKUP_PATH/music/index.html' ] && cp -f '$BACKUP_PATH/music/index.html' '$FRONTEND_REMOTE_PATH/music/index.html'; [ -d '$BACKUP_PATH/assets' ] && rm -rf '$FRONTEND_REMOTE_PATH/assets' && cp -r '$BACKUP_PATH/assets' '$FRONTEND_REMOTE_PATH/assets'"
   exit 1
 fi
 
 echo "=== 5. Verifying Live Production Stack ($FRONTEND_URL & $BACKEND_URL) ==="
 if ! BACKEND_URL="$BACKEND_URL" FRONTEND_URL="$FRONTEND_URL" EXPECTED_BACKEND_VERSION="$EXPECTED_VERSION" bash ./scripts/verify-production-stack.sh; then
   echo "[error] Verification failed. Rolling back frontend..."
-  "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "[ -f '$BACKUP_PATH/index.html' ] && cp -f '$BACKUP_PATH/index.html' '$FRONTEND_REMOTE_PATH/index.html'; [ -d '$BACKUP_PATH/assets' ] && rm -rf '$FRONTEND_REMOTE_PATH/assets' && cp -r '$BACKUP_PATH/assets' '$FRONTEND_REMOTE_PATH/assets'"
+  "${SSH_BASE[@]}" "$FRONTEND_USER@$FRONTEND_HOST" "[ -f '$BACKUP_PATH/index.html' ] && cp -f '$BACKUP_PATH/index.html' '$FRONTEND_REMOTE_PATH/index.html'; [ -f '$BACKUP_PATH/play/index.html' ] && cp -f '$BACKUP_PATH/play/index.html' '$FRONTEND_REMOTE_PATH/play/index.html'; [ -f '$BACKUP_PATH/music/index.html' ] && cp -f '$BACKUP_PATH/music/index.html' '$FRONTEND_REMOTE_PATH/music/index.html'; [ -d '$BACKUP_PATH/assets' ] && rm -rf '$FRONTEND_REMOTE_PATH/assets' && cp -r '$BACKUP_PATH/assets' '$FRONTEND_REMOTE_PATH/assets'"
   exit 1
 fi
 

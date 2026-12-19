@@ -7,6 +7,9 @@ set -eu
 #   FRONTEND_URL=https://bobsgame.com EXPECTED_BACKEND=https://ws.bobsgame.com ./scripts/check-production-frontend.sh
 
 FRONTEND_URL="${FRONTEND_URL:-https://bobsgame.com}"
+# Game HTML lives at /play/ since the Dec 18, 2026 site split (FIX ALL (f));
+# assets still resolve from the webroot root via FRONTEND_URL.
+GAME_URL="${GAME_URL:-${FRONTEND_URL%/}/play/}"
 EXPECTED_BACKEND="${EXPECTED_BACKEND:-}"
 
 TMP_HTML=$(mktemp)
@@ -17,7 +20,7 @@ TMP_NEXT=$(mktemp)
 trap 'rm -f "$TMP_HTML" "$TMP_SCAN" "$TMP_SEEN" "$TMP_FETCHED" "$TMP_NEXT" "$TMP_NEXT.new" "$TMP_NEXT.discovered"' EXIT
 
 echo "=== Checking frontend: $FRONTEND_URL ==="
-curl -Lk --max-time 20 "$FRONTEND_URL" -o "$TMP_HTML"
+curl -Lk --max-time 20 "$GAME_URL" -o "$TMP_HTML"
 
 echo "[1/4] Frontend HTML fetched"
 head -40 "$TMP_HTML" || true

@@ -17,6 +17,18 @@ if [[ -z "$BACKEND_URL" ]]; then
 fi
 
 BACKEND_URL="$BACKEND_URL" EXPECTED_BACKEND_VERSION="$EXPECTED_BACKEND_VERSION" ALLOW_BACKEND_RUNTIME_DRIFT="$ALLOW_BACKEND_RUNTIME_DRIFT" ./scripts/check-backend-host.sh
+# Site-split checks (Dec 18, 2026): / must be the landing page (no game
+# bundle, no YouTube embed), /music/ must serve, and /play/ is checked by the
+# game checks below via GAME_URL.
+echo "=== Checking landing page + music page: $FRONTEND_URL ==="
+TMP_LANDING=$(mktemp)
+curl -Lk --max-time 20 "$FRONTEND_URL" -o "$TMP_LANDING"
+grep -q 'href="/play/"' "$TMP_LANDING" || { echo "[error] landing page has no /play/ link"; exit 1; }
+if grep -q 'youtube.com/embed' "$TMP_LANDING"; then echo "[error] landing page carries a YouTube embed (music belongs on /music/)"; exit 1; fi
+curl -Lk --max-time 20 -o /dev/null -w "%{http_code}" "${FRONTEND_URL%/}/music/" | grep -q '^200$' || { echo "[error] /music/ did not return 200"; exit 1; }
+rm -f "$TMP_LANDING"
+echo "[ok] landing page + /music/ verified"
+
 FRONTEND_URL="$FRONTEND_URL" EXPECTED_BACKEND="$BACKEND_URL" ./scripts/check-production-frontend.sh
 FRONTEND_URL="$FRONTEND_URL" ./scripts/check-production-editor.sh
 FRONTEND_URL="$FRONTEND_URL" ./scripts/check-production-runtime-chunks.sh
