@@ -50,3 +50,24 @@ Standing fence (as everywhere in this program): these enter as **original,
 bob's-game-native minigames in the spirit of the mechanics** — no ROMs, no
 lifted assets, no copied levels or branding. Genre and feel are the
 inheritance; the implementations are ours.
+
+Addendum, verbatim (Robert, main chat, Dec 19, 2026, 00:25 EST):
+
+> rocys boot symbol genkeator narrative machine simcity railroad tycoon
+> spore
+
+Added to the catalog:
+
+- **SimCity** — city-builder sim.
+- **Railroad Tycoon** — transport/economy tycoon.
+- **Spore** — creature/evolution arc.
+- **Narrative machine** — a story-generating game/system on the nD.
+- **Symbol generator** — named alongside the narrative machine; cataloged
+  as a component (procedural symbol generation) unless Robert corrects the
+  reading.
+- **"rocys boot"** — main's reading, flagged as interpretation, not record:
+  **Rocky's Boots**, the classic logic-circuit learning game. If that's
+  wrong, Robert's correction replaces it.
+
+Same fence: original native implementations in the spirit of the mechanics;
+no ROMs, assets, levels, or branding lifted.
