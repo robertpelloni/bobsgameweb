@@ -199,3 +199,28 @@ family and the fighting-game family — and any other family in the catalog —
 naming the best exemplar per mechanic, filed as instances under their
 mechanics per the catalog's organizing principle. Mechanics-level only,
 original implementations, standing fence.
+
+## 2026-12-19 — More families + exemplars: crafting/cooking/trading/auction, Disgaea, Dwarf Fortress, Minecraft, Terraria, roguelike
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~01:27 EST):
+
+> crafting cooking trading auction disgaea leveling up system and xp
+> system, roguelike, dwarf fortress, minecrqaft, terrarria
+
+New mechanics families:
+
+- **Crafting** — extends the GATHERING & CRAFTING family.
+- **Cooking**
+- **Trading**
+- **Auction**
+
+Best-exemplar entries (per the per-mechanic principle):
+
+- **Disgaea** → the leveling/XP exemplar: extreme level ceilings,
+  reincarnation/transmigration, item-world leveling.
+- **Dwarf Fortress** → deep simulation exemplar.
+- **Minecraft** → crafting/sandbox exemplar.
+- **Terraria** → 2D sandbox progression exemplar.
+- **Roguelike** → its own family: procedural runs, permadeath.
+
+Mechanics-level only, original implementations, standing fence.
