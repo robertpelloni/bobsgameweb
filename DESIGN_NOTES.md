@@ -359,3 +359,24 @@ Verbatim (Robert, main chat, Dec 19, 2026, ~02:36 EST):
   itself. Growth-by-accumulation as the core loop.
 
 Mechanics-level, original implementation, standing fence.
+
+## 2026-12-19 — gamelib: the slime family
+
+Verbatim (Robert, main chat, Dec 19, 2026, catalog riff):
+
+> slime dungeon
+> slime keeper
+
+Confirmation (Robert, main chat, Dec 19, 2026, ~02:37 EST):
+
+> slime dungeon yes
+
+- **Slime Dungeon** — **CONFIRMED as Robert's referent** (Dec 19, 2026):
+  the literal "Slime Dungeon" entry is what he meant; the earlier
+  candidate identification from the hunt is confirmed, not a guess at
+  some other title. Filed literally as named; no further description of
+  the game or mechanic is in the record, so none is invented here.
+- **Slime Keeper** — named in the same riff; **referent still
+  unresolved** in the record. Filed literally as named, unconfirmed.
+
+Mechanics-level, original implementation, standing fence.
