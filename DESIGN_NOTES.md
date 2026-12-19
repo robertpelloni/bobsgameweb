@@ -120,3 +120,18 @@ Added to the catalog:
   crates onto targets, no pulling, deadlock by design. Filed under the
   puzzle-mechanics core of the mechanics catalog; original levels and
   implementation, nothing lifted.
+
+Addendum 5 — **Bobbi's suggested puzzle canon** (proposed in main chat,
+Dec 19, 2026, 00:41 EST, under Robert's "other puzzle game" prompt).
+**Proposals, not rulings** — Robert's taste governs; filed so the list
+isn't lost:
+
+- Block-falling/matching: Tetris, Dr. Mario, Columns, Puyo Puyo,
+  Panel de Pon / Tetris Attack, Klax, Yoshi's Cookie.
+- Push/block & grid: Boulder Dash, Lode Runner, Chip's Challenge,
+  Adventures of Lolo, Fire 'n Ice.
+- Route/flow: Pipe Dream, Lemmings (route-by-assignment).
+- Physics/deduction: Puzznic, Shanghai (tile-matching solitaire).
+
+Filed under the puzzle-mechanics section of the mechanics catalog;
+original implementations and levels, nothing lifted.
