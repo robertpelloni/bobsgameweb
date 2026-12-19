@@ -239,3 +239,17 @@ Mechanics-level only, original implementations, standing fence.
   flagged as his maybe, **not a ruling**.
 
 Mechanics-level, original implementations, standing fence.
+
+## 2026-12-19 — Creature wing: Seaman
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~01:29 EST):
+
+> seaman
+
+- **Seaman** (Dreamcast) — exemplar in the creature wing: virtual-creature
+  raising driven by **voice conversation** (microphone input; the creature
+  talks back, remembers, and its development responds to how you speak to
+  it) — the voice-interaction / conversational-pet mechanic. Pairs with the
+  narrative machine component.
+
+Mechanics-level, original implementation, standing fence.
